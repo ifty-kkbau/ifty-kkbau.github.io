@@ -182,7 +182,7 @@ let SR=[],SRi=0;
 const attempt=r=>({n:()=>SR.length,grp:s=>{const t=SR[s];return t.t+(t.t=='asg'||t.t=='upd'?t.i:'')},enter(){prep();SRi=r;const run=M.runs[r];SR=stepsOf(run);scene(run.H[0].c)},
  txt:()=>`Start: ${M.runs[r].init.map((c,k)=>`C${k+1} ${pos(c)}`).join(' · ')}. Press Next for every step.`,ap(s){applyRun(M.runs[r],SR,s)}});
 let EL=[],ELk=0;
-const elbow={n:()=>EL.length+2,enter(){prep();const Km=Math.min(6,DATA.length),rn=mk(5);EL=[];
+const elbow={n:()=>EL.length+2,enter(){if(DATA.length<3)load();prep();const Km=Math.min(6,DATA.length),rn=mk(5);EL=[];
   for(let k=1;k<=Km;k++){let b=1e18;for(let r=0;r<40;r++)b=Math.min(b,ssOf(km(rInit(k,rn))));EL.push(b)}
   let bi=1;for(let i=1;i<EL.length-1;i++)if(EL[i-1]-2*EL[i]+EL[i+1]>EL[bi-1]-2*EL[bi]+EL[bi+1])bi=i;ELk=EL.length>=3?bi+1:EL.length;
   svg.style.display='';svg.setAttribute('viewBox','0 0 960 300');svg.innerHTML='';
@@ -213,19 +213,36 @@ function ed(a){
  DATA.sort((p,q)=>p.x-q.x||p.y-q.y);ctl()}
 function ctl(){const b=(a,t,on)=>`<button class="${on?'on':''}" onclick="ed('${a}')">${t}</button>`;
  side.innerHTML=`<div class="panel"><div class="cl">Dimension</div><div class="ctl">${b('d1','1D line',DIM==1)}${b('d2','2D plane',DIM==2)}</div>
- <div class="cl">Click on the plot to</div><div class="ctl">${b('tp','Add / delete points',TOOL=='p')}${b('tc','Place centroids',TOOL=='c')}</div>
+ <div class="cl">On the plot</div><div class="ctl">${b('tp','Draw points',TOOL=='p')}${b('tc','Place centroids',TOOL=='c')}</div>
  <div class="cl">Start of attempt</div><div class="ctl">${[0,1,2].map(i=>b('a'+i,i+1,AT==i)).join('')}${b('rc','Random centroids')}${b('cc','Clear centroids')}</div>
  <div class="cl">Number of clusters K</div><div class="ctl">${b('k-','−')}<b style="min-width:22px;text-align:center">${K}</b>${b('k+','+')}</div>
  <div class="cl">Points</div><div class="ctl">${b('clear','Delete all points')}${b('ex','Example')}${b('rnd','Random points')}</div></div><div id="stat" class="note" style="margin-top:12px"></div>`;draw()}
-function draw(){scene(null);main.className='ed';
- SC.pts.forEach((p,i)=>{p.style.pointerEvents=TOOL=='p'?'auto':'none';p.style.cursor='pointer';p.onclick=e=>{e.stopPropagation();p.classList.add('h');T(()=>{DATA.splice(i,1);draw()},260)}});
- ATT[AT].forEach((c,k)=>{const g=cg(k,c);g.style.opacity=.9;g.style.pointerEvents=TOOL=='c'?'auto':'none';g.style.cursor='pointer';g.onclick=e=>{e.stopPropagation();ATT[AT].splice(k,1);draw()}});
- svg.onclick=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,ux=(e.clientX-r.left)*vb.width/r.width,uy=(e.clientY-r.top)*vb.height/r.height,
-   x=Math.round(DIM==1?(ux-40)/8.8:(ux-45)/4.8),y=DIM==1?0:Math.round((495-uy)/4.8);
-  if(x<0||x>100||y<0||y>100)return;
-  if(TOOL=='p'){if(DATA.length>=40)return;DATA.push(pt(x,y));DATA.sort((p,q)=>p.x-q.x||p.y-q.y);draw();SC.pts[DATA.map(p=>p.x+','+p.y).lastIndexOf(x+','+y)].classList.add('new')}
-  else{if(ATT[AT].length>=K)return toast(`Attempt ${AT+1} already has K = ${K} centroids. Click one to remove it.`);ATT[AT].push(pt(x,y));draw()}};
- const s=$('#stat');if(s)s.innerHTML=`<b>${DATA.length}</b> points · <b>K = ${K}</b> · centroids placed: ${ATT.map((l,i)=>`attempt ${i+1}: <b>${l.length}/${K}</b>`).join(' · ')}${ATT.some(l=>l.length<K)?'<br><span style="color:#b45309;font-weight:600">Missing centroids are filled randomly when you press Next.</span>':''}<br>${TOOL=='p'?'Click the plot to <b>add</b> a point, click a point to <b>delete</b> it.':`Click the plot to <b>place</b> a centroid for attempt ${AT+1}, click a centroid to remove it.`}`}
+function draw(){scene(null);main.className='ed';svg.style.touchAction='none';svg.style.cursor='crosshair';svg.style.userSelect='none';
+ SC.pts.forEach(p=>p.style.cursor=TOOL=='p'?'grab':'crosshair');
+ ATT[AT].forEach((c,k)=>{const g=cg(k,c);g.style.transition='none';g.style.opacity=.9});
+ stat()}
+// pointer editing: drag on empty space draws points, drag a dot moves it, tap a dot deletes it
+const sortData=()=>DATA.sort((p,q)=>p.x-q.x||p.y-q.y);
+function at(e){const m=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+ const x=DIM==1?(m.x-40)/8.8:(m.x-45)/4.8,y=DIM==1?0:(495-m.y)/4.8;return{p:pt(cl(x),cl(y)),ux:m.x,uy:m.y,inside:x>=-2&&x<=102&&y>=-2&&y<=102}}
+const hit=(list,u)=>{let b=-1,d=DIM==1?18:16;list.forEach((p,i)=>{const v=Math.hypot(PX(p)-u.ux,PY(p)-u.uy);if(v<d){d=v;b=i}});return b};
+let DR=null;
+function down(e){if(e.button>0||DR)return;const u=at(e),list=TOOL=='p'?DATA:ATT[AT],i=hit(list,u);
+ if(i<0){if(!u.inside)return;
+  if(TOOL=='p'){if(DATA.length>=40)return toast('Maximum 40 points');DATA.push(u.p);DR={paint:true,last:u}}
+  else{if(ATT[AT].length>=K)return toast(`Attempt ${AT+1} already has K = ${K} centroids. Drag one to move it, or tap it to remove.`);ATT[AT].push(u.p);DR={obj:u.p,moved:true,start:u}}}
+ else DR={obj:list[i],moved:false,start:u};
+ try{svg.setPointerCapture(e.pointerId)}catch(_){}
+ draw()}
+function move(e){if(!DR)return;const u=at(e);
+ if(DR.paint){if(u.inside&&DATA.length<40&&Math.hypot(u.ux-DR.last.ux,u.uy-DR.last.uy)>=(DIM==1?35:28)){DATA.push(u.p);DR.last=u;draw()}return}
+ if(!DR.moved&&Math.hypot(u.ux-DR.start.ux,u.uy-DR.start.uy)<5)return;
+ DR.moved=true;DR.obj.x=u.p.x;DR.obj.y=u.p.y;draw()}
+function up(e){if(!DR)return;
+ if(!DR.paint&&!DR.moved&&e.type=='pointerup'){const list=TOOL=='p'?DATA:ATT[AT];list.splice(list.indexOf(DR.obj),1)}
+ DR=null;sortData();draw()}
+function stat(){svg.onpointerdown=down;svg.onpointermove=move;svg.onpointerup=svg.onpointercancel=up;
+ const s=$('#stat');if(s)s.innerHTML=`<b>${DATA.length}</b> points · <b>K = ${K}</b> · centroids placed: ${ATT.map((l,i)=>`attempt ${i+1}: <b>${l.length}/${K}</b>`).join(' · ')}${ATT.some(l=>l.length<K)?'<br><span style="color:#b45309;font-weight:600">Missing centroids are filled randomly when you press Next.</span>':''}<br>${TOOL=='p'?'Tap to <b>add</b> a point, or <b>drag to draw</b> many. Drag a point to <b>move</b> it, tap it to <b>delete</b> it.':`Tap to <b>place</b> a centroid for attempt ${AT+1}. Drag it to <b>move</b>, tap it to <b>remove</b>.`}`}
 function fillMissing(){let n=0;ATT.forEach(l=>{const used=new Set(l.map(p=>p.x+','+p.y)),pool=DATA.filter(p=>!used.has(p.x+','+p.y));
   while(l.length<K){l.push(pool.length?{...pool.splice(Math.floor(Math.random()*pool.length),1)[0]}:pt(50,DIM==2?50:0));n++}});return n}
 const editor={n:1,enter(){ctl()},ap(){},gate(){if(DATA.length<K+1)return`Add at least ${K+1} points for K = ${K}`;const n=fillMissing();if(n)toast(`Filled ${n} missing centroid${n>1?'s':''} randomly`);return''}};
@@ -289,7 +306,7 @@ const S=[
 let cur=0,st=0,nn=1;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)};
 function ui(){$('#bar').style.width=(cur/(S.length-1)*100)+'%';$('#cnt').textContent=`Slide ${cur+1}/${S.length} · click ${st+1}/${nn}`;$('#nx').textContent=cur==S.length-1&&st==nn-1?'Restart':'Next →'}
-function enter(i,s){timers.forEach(clearTimeout);timers=[];svg.onclick=null;cur=i;const sl=S[i];side.innerHTML='';main.className='';sl.enter();
+function enter(i,s){timers.forEach(clearTimeout);timers=[];svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;svg.style.touchAction=svg.style.cursor=svg.style.userSelect='';DR=null;cur=i;const sl=S[i];side.innerHTML='';main.className='';sl.enter();
  $('#tag').textContent=sl.tag;$('#title').textContent=sl.title;$('#txt').textContent=typeof sl.txt=='function'?sl.txt():sl.txt;
  for(const id of['#tag','#title','#txt']){const e=$(id);e.classList.remove('hin');void e.offsetWidth;e.classList.add('hin')}
  nn=typeof sl.n=='function'?sl.n():sl.n;st=s<0?nn-1:Math.min(s,nn-1);sl.ap(st);ui()}
