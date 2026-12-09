@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Clustering and K-means · CSE0614125</title>
+<meta name="claude:search" content="University lecture slides on clustering and K-means for a Data Warehousing and Mining course. Click-by-click animation on a 1D number line with editable points: algorithm and notation, choosing K with the elbow method, three random starts with standard deviation calculations, and a side-by-side comparison.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:24px 48px 0;max-width:1060px;width:100%;margin:0 auto}
+#tag{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#2563eb;min-height:18px}
+h1{margin:2px 0 6px;font-size:34px;line-height:1.15;letter-spacing:-.02em}
+#txt{margin:0;color:var(--mut);font-size:17px}
+.hin{animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+main{flex:1;padding:14px 48px;max-width:1200px;width:100%;margin:0 auto}
+#stage{width:100%;max-width:960px;height:auto;display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+#side{max-width:960px}main.two{display:grid;grid-template-columns:560px 1fr;gap:24px;align-items:start}main.two #stage{max-width:560px;margin:0}main.two table{font-size:14px}main.two td,main.two th{padding:4px 6px}.cmp.d2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.d2 .pn{display:block}button.on{background:#0f172a;color:#fff;border-color:#0f172a}main.ed{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}main.ed #stage{max-width:none;max-height:72vh;margin:0}main.ed #side{max-width:none}.eq{padding:6px 12px;margin:0 0 6px;border-left:4px solid #cbd5e1;background:#f8fafc;border-radius:6px;font-size:15px;line-height:1.7;animation:rise .4s both}.eq.best{border-left-color:#16a34a;background:#f0fdf4}.eq small{color:#64748b}.panel{border:1px solid var(--line);border-radius:14px;padding:6px 16px 14px}.panel button{font-size:14px;padding:6px 12px}.cl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}.panel .ctl{margin:0 0 6px}
+.pt{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1),fill .6s,opacity .4s}
+.pt.h{transform:scale(0)}.pt.new{animation:pop .4s}
+.cent{transition:transform 1s cubic-bezier(.4,0,.2,1),opacity .6s;pointer-events:none}
+.arc{transition:opacity .5s}
+.seg,.dot,.ring{transition:opacity .6s}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:5px 12px;border-bottom:2px solid var(--line)}
+td{padding:5px 12px;border-bottom:1px solid var(--line)}
+tr.in{animation:rise .45s both}
+td.min{background:#dcfce7;color:#166534;font-weight:700}
+.chip{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:1px 10px;border-radius:99px}
+.note{margin:0 0 12px;padding:10px 14px;background:#f1f5f9;border-radius:10px}
+.note.in{animation:rise .5s both}.tot{background:#eff6ff;margin-top:12px}
+.bl{list-style:none;padding:0;margin:8px 0}
+.bl li{padding:12px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s;font-size:20px}
+.bl li.on{opacity:1;transform:none}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px 20px;opacity:0;transform:translateY(14px) scale(.97);transition:all .5s}
+.card.on{opacity:1;transform:none}.card.hot{border-color:#2563eb;background:#eff6ff}
+.card h3{margin:0;font-size:21px}.card small{color:#2563eb;font-weight:700}.card p{margin:6px 0 0;font-size:16px;color:#334155}
+.mth{font:italic 24px/1.4 "Times New Roman",Georgia,serif}.pl{color:var(--mut);font-size:16px;font-style:normal}
+.ti{text-align:center;padding:40px 0}.ti h2{font-size:54px;margin:14px 0;letter-spacing:-.03em}.cc{color:#2563eb;font-weight:700;letter-spacing:.06em}
+.un{color:var(--mut)}
+.pn{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:12px;opacity:0;transform:translateY(12px);transition:all .6s}
+.pn.on{opacity:1;transform:none}.pn.win{border-color:#16a34a;background:#f0fdf4}.pn.lose{border-color:#fecaca;background:#fff7f7}
+.pn svg{width:100%;height:auto}.vw,.vl{display:none;font-weight:700}.win .vw{display:block;color:#166534}.lose .vl{display:block;color:#b91c1c}
+.bb{height:8px;background:#e2e8f0;border-radius:9px;margin-top:6px}.bb i{display:block;height:100%;background:#64748b;border-radius:9px}.win .bb i{background:#16a34a}
+.vf{opacity:0;transition:opacity .6s}.vf.on{opacity:1}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:16px;font-weight:600;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 18px;cursor:pointer}
+button:hover{background:#f8fafc}button.p{background:#0f172a;color:#fff;border-color:#0f172a}
+footer{position:sticky;bottom:0;z-index:5;background:#fff;display:flex;align-items:center;gap:12px;padding:12px 48px 16px;max-width:1060px;width:100%;margin:0 auto}
+#prog{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}#bar{height:100%;background:#2563eb;transition:width .4s}
+#cnt{color:var(--mut);font-size:14px;min-width:150px;text-align:right}
+#toast{position:fixed;left:50%;top:16px;z-index:9;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:900px){main.two,main.ed{grid-template-columns:1fr}main.ed #stage{max-height:none}.cmp.d2{grid-template-columns:1fr}}
+@media(max-width:800px){header,main,footer{padding-left:16px;padding-right:16px}h1{font-size:26px}.cards,.pn{grid-template-columns:1fr}.bl li{font-size:17px}#cnt{display:none}}
+</style></head><body>
+<header><div id="tag"></div><h1 id="title"></h1><p id="txt"></p></header>
+<main><svg id="stage" viewBox="0 0 960 210"></svg><div id="side"></div></main>
+<div id="toast"></div>
+<footer><button id="pv">← Back</button><button id="rp">↻ Replay</button><button id="sk">Skip ⏭</button><button id="nx" class="p">Next →</button><div id="prog"><div id="bar"></div></div><span id="cnt"></span></footer>
+<script>
+// ===== model: k-means in 1D or 2D. Every number on screen is computed from DATA and the start centroids =====
+const C=['#2563eb','#ef4444','#16a34a','#f59e0b','#8b5cf6'];
+let DIM=1,K=3,DATA=[],ATT=[[],[],[]],AT=0,TOOL='p';
+const pt=(x,y)=>({x,y}),mk1=l=>l.map(x=>pt(x,0)),mk2=l=>l.map(([x,y])=>pt(x,y));
+const EX={1:{d:mk1([5,9,13,19,47,52,57,60,79,84,88,95]),a:[mk1([13,19,47]),mk1([19,47,5]),mk1([10,55,85])]},
+ 2:{d:mk2([[12,18],[18,26],[24,14],[20,30],[70,75],[78,68],[66,84],[82,80],[75,20],[84,28],[68,14],[88,16]]),
+    a:[mk2([[14,20],[22,28],[40,50]]),mk2([[20,20],[26,32],[85,25]]),mk2([[20,20],[75,78],[78,20]])]}};
+function load(){const e=EX[DIM];DATA=e.d.map(p=>({...p}));ATT=e.a.map(l=>l.map(p=>({...p})));K=3}
+load();
+const f=v=>+(+v).toFixed(2),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const mk=s=>()=>(s=s*16807%2147483647)/2147483647;
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const pos=p=>DIM==1?f(p.x):`(${f(p.x)}, ${f(p.y)})`;
+function rInit(k,rn){const a=DATA.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k).map(i=>({...DATA[i]}))}
+function km(init){let c=init.map(p=>({...p})),H=[],prev=null;
+ for(let n=0;n<60;n++){
+  const D=DATA.map(p=>c.map(m=>dist(p,m))),a=D.map(r=>r.indexOf(Math.min(...r)));
+  const nc=c.map((m,k)=>{const g=DATA.filter((_,i)=>a[i]==k);return g.length?{x:mean(g.map(p=>p.x)),y:mean(g.map(p=>p.y))}:m});
+  H.push({c,D,a,nc});if(prev&&a.join()==prev.join())break;prev=a;c=nc}
+ return H}
+// proper SD: SS = sum of squared distances to the centroid (x part + y part), SD = sqrt(SS / n)
+const sdStats=h=>h.nc.map((m,k)=>{const g=DATA.filter((_,i)=>h.a[i]==k),sx=g.reduce((s,p)=>s+(p.x-m.x)**2,0),sy=g.reduce((s,p)=>s+(p.y-m.y)**2,0),ss=sx+sy;return{g,m,sx,sy,ss,sd:g.length?Math.sqrt(ss/g.length):0}});
+const ssOf=H=>sdStats(H[H.length-1]).reduce((t,o)=>t+o.ss,0);
+let MKEY='',M=null;
+function prep(){const key=JSON.stringify([DIM,K,DATA,ATT]);if(key==MKEY)return;MKEY=key;
+ M={runs:ATT.map(init=>{const H=km(init),st=sdStats(H[H.length-1]);return{init,H,st,ss:st.reduce((t,o)=>t+o.ss,0)}})}}
+
+// ===== drawing =====
+const $=s=>document.querySelector(s),svg=$('#stage'),side=$('#side'),main=$('main'),NS='http://www.w3.org/2000/svg';
+const AY=110;let SC,timers=[];
+const PX=p=>DIM==1?40+p.x*8.8:45+p.x*4.8,PY=p=>DIM==1?AY:495-p.y*4.8;
+const T=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function E(t,a={},p=svg){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const place=(g,c)=>g.style.transform=`translate(${PX(c)}px,${PY(c)}px)`;
+const chip=k=>`<span class="chip" style="background:${C[k]}">C${k+1}</span>`;
+function cg(k,c){const g=E('g',{class:'cent'});E('circle',{r:DIM==1?20:15,fill:C[k],stroke:'#fff','stroke-width':3},g);
+ E('text',{y:5,'text-anchor':'middle','font-size':DIM==1?14:12,'font-weight':700,fill:'#fff'},g).textContent='C'+(k+1);place(g,c);g.style.opacity=0;SC.cents.push(g);return g}
+function scene(c0){svg.style.display='';svg.innerHTML='';main.className=DIM==2?'two':'';
+ const tx=(x,y,t,a='middle')=>E('text',{x,y,'text-anchor':a,'font-size':13,fill:'#94a3b8'}).textContent=t;
+ if(DIM==1){svg.setAttribute('viewBox','0 0 960 210');
+  E('line',{x1:30,y1:AY,x2:930,y2:AY,stroke:'#0f172a','stroke-width':3,'stroke-linecap':'round'});
+  for(let v=0;v<=100;v+=10){E('line',{x1:PX({x:v}),y1:AY+30,x2:PX({x:v}),y2:AY+38,stroke:'#cbd5e1'});tx(PX({x:v}),AY+58,v)}}
+ else{svg.setAttribute('viewBox','0 0 560 540');
+  for(let v=0;v<=100;v+=20){E('line',{x1:PX({x:v}),y1:15,x2:PX({x:v}),y2:495,stroke:'#eef2f7'});E('line',{x1:45,y1:PY({y:v}),x2:525,y2:PY({y:v}),stroke:'#eef2f7'});tx(PX({x:v}),515,v);tx(36,PY({y:v})+4,v,'end')}
+  E('line',{x1:45,y1:495,x2:525,y2:495,stroke:'#0f172a','stroke-width':2});E('line',{x1:45,y1:15,x2:45,y2:495,stroke:'#0f172a','stroke-width':2});tx(538,499,'x');tx(45,9,'y')}
+ SC={arcs:DATA.map(()=>E('path',{fill:'none','stroke-width':2.5,class:'arc',style:'opacity:0'})),rays:Array.from({length:K},()=>E('path',{fill:'none','stroke-width':2.5,'stroke-dasharray':'6 5',class:'arc',style:'opacity:0'})),pts:[],cents:[]};
+ DATA.forEach((p,i)=>{SC.pts.push(E('circle',{cx:PX(p),cy:PY(p),r:DIM==1?11:9,fill:'#94a3b8',stroke:'#fff','stroke-width':2,class:'pt'}));
+  if(DATA.length<=24){if(DIM==1)E('text',{x:PX(p),y:AY-22,'text-anchor':'middle','font-size':11,fill:'#64748b'}).textContent=p.x;
+   else E('text',{x:PX(p)+10,y:PY(p)-8,'font-size':10,fill:'#64748b'}).textContent='P'+(i+1)}});
+ if(c0)c0.forEach((c,k)=>cg(k,c))}
+const arcD=(p,c)=>DIM==1?`M${PX(p)} ${AY-12} Q${(PX(p)+PX(c))/2} ${AY-30-Math.abs(PX(p)-PX(c))*.35} ${PX(c)} ${AY-22}`:`M${PX(p)} ${PY(p)} L${PX(c)} ${PY(c)}`;
+function tb(h,rows,last){return `<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${last!==undefined&&i<last?'':'in'}" style="animation-delay:${last===undefined?i*.07:0}s">${r.map(c=>String(c).startsWith('*')?`<td class="min">${c.slice(1)}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+const nt=h=>`<div class="note in">${h}</div>`;
+
+// ===== one run, as a list of click steps =====
+const stepsOf=run=>{const H=run.H,L=H.length-1,s=[{t:'pts'}];
+ H[0].c.forEach((_,k)=>s.push({t:'init',k}));
+ H.forEach((h,i)=>{DATA.forEach((_,p)=>s.push({t:'asg',i,p}));if(i<L)h.c.forEach((_,k)=>s.push({t:'upd',i,k}))});
+ s.push({t:'chk'});run.st.forEach((_,k)=>{s.push({t:'sd',k,part:0});s.push({t:'sd',k,part:1})});s.push({t:'tot',part:0});s.push({t:'tot',part:1});return s};
+function state(run,S_,n){const H=run.H,L=H.length-1,o={show:0,c:null,col:null,arcs:DATA.map(()=>null),ray:-1,hl:null,cur:-1,h:null};
+ for(let j=0;j<=n;j++){const t=S_[j];
+  if(t.t=='init'){o.show=t.k+1;o.c=H[0].c}
+  else if(t.t!='pts')o.show=H[0].c.length;
+  if(t.t=='asg'){const h=H[t.i];o.h=h;o.c=h.c;o.ray=t.p;o.cur=t.p;o.hl=null;
+   o.col=DATA.map((_,q)=>q<=t.p?h.a[q]:(t.i?H[t.i-1].a[q]:null));
+   o.arcs=DATA.map((_,q)=>q<t.p?{to:h.c[h.a[q]],k:h.a[q],op:.25}:null)}
+  if(t.t=='upd'){const h=H[t.i];o.c=h.c.map((m,k)=>k<=t.k?h.nc[k]:m);o.col=h.a;o.ray=-1;o.cur=-1;
+   o.arcs=DATA.map((_,q)=>h.a[q]==t.k?{to:h.c[t.k],k:t.k,op:.55}:null)}
+  if(t.t=='chk'){o.c=H[L].c;o.col=H[L].a;o.ray=-1;o.cur=-1;o.arcs=DATA.map(()=>null)}
+  if(t.t=='sd'){const h=H[L];o.c=h.nc;o.col=h.a;o.ray=-1;o.cur=-1;o.hl=new Set(DATA.map((_,q)=>q).filter(q=>h.a[q]==t.k));
+   o.arcs=DATA.map((_,q)=>h.a[q]==t.k?{to:h.nc[t.k],k:t.k,op:.55}:null)}
+  if(t.t=='tot'){const h=H[L];o.c=h.nc;o.col=h.a;o.hl=null;o.ray=-1;o.cur=-1;o.arcs=DATA.map((_,q)=>({to:h.nc[h.a[q]],k:h.a[q],op:.3}))}}
+ return o}
+const lab=(p,i)=>DIM==1?p.x:`P${i+1} (${p.x}, ${p.y})`;
+const eq=(h,cls='',d=0)=>`<div class="eq ${cls}" style="animation-delay:${d}s">${h}</div>`;
+const dcalc=(p,m)=>{const dx=p.x-m.x,dy=p.y-m.y;return DIM==1?`|${p.x} − ${f(m.x)}| = ${f(Math.abs(dx))}`:`√((${p.x} − ${f(m.x)})² + (${p.y} − ${f(m.y)})²) = √(${f(dx*dx)} + ${f(dy*dy)}) = √${f(dx*dx+dy*dy)} = ${f(Math.hypot(dx,dy))}`};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const meanCalc=(g,m)=>{const n=g.length,one=(v,mm,nm)=>`${nm} = (${v.join(' + ')}) / ${n} = ${f(sum(v))} / ${n} = <b>${f(mm)}</b>`;
+ return DIM==1?one(g.map(p=>p.x),m.x,'μ'):one(g.map(p=>p.x),m.x,'x̄')+'<br>'+one(g.map(p=>p.y),m.y,'ȳ')};
+function sideFor(run,S_,n){const o=S_[n],H=run.H,L=H.length-1,N=DATA.length,st=run.st,d2=DIM==2,idx=(a,k)=>DATA.map((_,i)=>i).filter(i=>a[i]==k);
+ if(o.t=='pts')return nt(`<b>Attempt ${SRi+1}.</b> ${N} points ${d2?'on the xy plane':'on a number line'}, <b>K = ${K}</b>.<br>Plan: place the centers → assign every point → update every center → repeat until nothing changes → measure the spread (SD).`);
+ if(o.t=='init')return nt(`<b>Initialize.</b> Center C${o.k+1} starts at the position you chose: μ<sub>${o.k+1}</sub> = ${pos(H[0].c[o.k])}`)+tb(['Center',d2?'Starts at (x, y)':'Starts at x ='],H[0].c.slice(0,o.k+1).map((c,k)=>[chip(k),pos(c)]),o.k);
+ if(o.t=='asg'){const h=H[o.i],p=DATA[o.p],b=h.a[o.p];
+  return nt(`<b>Round ${o.i+1} · Assign P${o.p+1}</b> ${d2?`(${p.x}, ${p.y})`:`x = ${p.x}`}<br>Distance to every center: ${d2?'d = √((x − μx)² + (y − μy)²)':'d = |x − μ|'}`)+
+   h.c.map((m,k)=>eq(`${chip(k)} d(P${o.p+1}, C${k+1}) = ${dcalc(p,m)}${k==b?' &nbsp;← smallest':''}`,k==b?'best':'',k*.12)).join('')+
+   nt(`The smallest distance is ${f(h.D[o.p][b])}, so P${o.p+1} joins ${chip(b)}.`)+
+   tb(['Point',...h.c.map((_,k)=>`d to C${k+1}`),'Joins'],DATA.slice(0,o.p+1).map((q,i)=>[lab(q,i),...h.D[i].map((v,k)=>(k==h.a[i]?'*':'')+f(v)),chip(h.a[i])]),o.p)}
+ if(o.t=='upd'){const h=H[o.i],k=o.k,ix=idx(h.a,k),g=ix.map(i=>DATA[i]);
+  return nt(`<b>Round ${o.i+1} · Update C${k+1}.</b> The new center is the mean of its members: ${g.length?ix.map(i=>'P'+(i+1)).join(', '):'none'}`)+
+   (g.length?eq(meanCalc(g,h.nc[k]),'best'):nt('Empty cluster, so the center stays where it is.'))+
+   tb(['Center','Old position','New position'],h.c.slice(0,k+1).map((m,j)=>[chip(j),pos(m),'<b>'+pos(h.nc[j])+'</b>']),k)}
+ if(o.t=='chk'){const a=H[L].a,pv=H[L-1].a,ch=DATA.filter((_,i)=>a[i]!=pv[i]).length;
+  return nt(`<b>Check for convergence.</b> Compare these clusters with the previous round. Points that changed: <b>${ch}</b>. ${ch?'':'Nothing changed, so K-means stops.'}`)+tb(['Point','Before','Now','Same?'],DATA.map((q,i)=>[lab(q,i),chip(pv[i]),chip(a[i]),pv[i]==a[i]?'✓':'✗']))}
+ if(o.t=='sd'){const h=H[L],k=o.k,s=st[k],ix=idx(h.a,k),m=s.m,c=s.g.length,sq=v=>f(v*v);
+  if(!c)return nt(`${chip(k)} is empty: SS = 0 and SD = 0.`);
+  if(o.part==0){const rows=ix.map(i=>{const p=DATA[i];return d2?[lab(p,i),`(${p.x} − ${f(m.x)})² = ${sq(p.x-m.x)}`,`(${p.y} − ${f(m.y)})² = ${sq(p.y-m.y)}`,`<b>${f((p.x-m.x)**2+(p.y-m.y)**2)}</b>`]:[lab(p,i),`(${p.x} − ${f(m.x)})² = <b>${sq(p.x-m.x)}</b>`]});
+   return nt(`<b>${chip(k)} · Spread.</b> Squared distance of each member from the center ${pos(m)}: SS = Σ‖x − μ‖²`)+
+    tb(d2?['Point','(x − x̄)²','(y − ȳ)²','Squared distance']:['Point','(x − μ)²'],rows)+
+    eq(`SS = ${s.g.map(p=>f((p.x-m.x)**2+(p.y-m.y)**2)).join(' + ')} = <b>${f(s.ss)}</b>${d2?`<br>(x part ${f(s.sx)} + y part ${f(s.sy)} = ${f(s.ss)})`:''}<br><small>Values are shown rounded to 2 decimals.</small>`,'best')}
+  return nt(`<b>${chip(k)} · Standard deviation.</b> Divide by n because the cluster is the whole group.`)+eq(`SD = √(SS / n) = √(${f(s.ss)} / ${c}) = √${f(s.ss/c)} = <b>${f(s.sd)}</b>`,'best')+
+   tb(['Cluster','n',d2?'Center':'Mean μ','SS','SD'],st.slice(0,k+1).map((q,j)=>[chip(j),q.g.length,pos(q.m),f(q.ss),f(q.sd)]),k)}
+ if(o.part==0)return nt('<b>Total variation of this attempt.</b> Add the SS of every cluster.')+eq(`J = ${st.map((_,j)=>`SS<sub>${j+1}</sub>`).join(' + ')} = ${st.map(s=>f(s.ss)).join(' + ')} = <b>${f(run.ss)}</b>`,'best')+
+  tb(['Cluster','n',d2?'Center':'Mean μ','SS','SD'],st.map((q,j)=>[chip(j),q.g.length,pos(q.m),f(q.ss),f(q.sd)]));
+ return nt('<b>Overall standard deviation.</b> The typical distance of all N points from their own center.')+eq(`SD = √(J / N) = √(${f(run.ss)} / ${N}) = √${f(run.ss/N)} = <b>${f(Math.sqrt(run.ss/N))}</b>`,'best')+
+  `<div class="note tot in">Attempt ${SRi+1}: J = <b>${f(run.ss)}</b> and overall SD = <b>${f(Math.sqrt(run.ss/N))}</b>. Remember these for the comparison.</div>`}
+function applyRun(run,S_,n){const s=state(run,S_,n),h=s.h;
+ DATA.forEach((_,i)=>{const e=SC.pts[i];e.setAttribute('fill',s.col&&s.col[i]!=null?C[s.col[i]]:'#94a3b8');e.setAttribute('stroke',i==s.cur?'#0f172a':'#fff');e.setAttribute('stroke-width',i==s.cur?3.5:2);e.style.opacity=!s.hl||s.hl.has(i)?1:.25});
+ SC.cents.forEach((g,k)=>{g.style.opacity=k<s.show?.9:0;if(s.c)place(g,s.c[k])});
+ SC.arcs.forEach((p,i)=>{const a=s.arcs[i];if(a){p.setAttribute('d',arcD(DATA[i],a.to));p.setAttribute('stroke',C[a.k]);p.style.opacity=a.op}else p.style.opacity=0});
+ SC.rays.forEach((p,k)=>{if(s.ray>=0){const b=h.a[s.ray]==k;p.setAttribute('d',arcD(DATA[s.ray],h.c[k]));p.setAttribute('stroke',C[k]);p.setAttribute('stroke-width',b?3.5:2);p.style.opacity=b?.95:.4}else p.style.opacity=0});
+ side.innerHTML=sideFor(run,S_,n)}
+
+// ===== slide kinds =====
+const bullets=items=>({n:items.length+1,enter(){svg.style.display='none';side.innerHTML='<ul class="bl">'+items.map(t=>`<li>${t}</li>`).join('')+'</ul>'},
+ ap(s){side.querySelectorAll('.bl li').forEach((l,i)=>l.classList.toggle('on',i<s))}});
+const cards=items=>({n:items.length+1,enter(){svg.style.display='none';side.innerHTML='<div class="cards">'+items.map(c=>`<div class="card${c[3]?' hot':''}"><small>${c[1]}</small><h3>${c[0]}</h3><p>${c[2]}</p></div>`).join('')+'</div>'},
+ ap(s){side.querySelectorAll('.card').forEach((l,i)=>l.classList.toggle('on',i<s))}});
+let SR=[],SRi=0;
+const attempt=r=>({n:()=>SR.length,grp:s=>{const t=SR[s];return t.t+(t.t=='asg'||t.t=='upd'?t.i:'')},enter(){prep();SRi=r;const run=M.runs[r];SR=stepsOf(run);scene(run.H[0].c)},
+ txt:()=>`Start: ${M.runs[r].init.map((c,k)=>`C${k+1} ${pos(c)}`).join(' · ')}. Press Next for every step.`,ap(s){applyRun(M.runs[r],SR,s)}});
+let EL=[],ELk=0;
+const elbow={n:()=>EL.length+2,enter(){prep();const Km=Math.min(6,DATA.length),rn=mk(5);EL=[];
+  for(let k=1;k<=Km;k++){let b=1e18;for(let r=0;r<40;r++)b=Math.min(b,ssOf(km(rInit(k,rn))));EL.push(b)}
+  let bi=1;for(let i=1;i<EL.length-1;i++)if(EL[i-1]-2*EL[i]+EL[i+1]>EL[bi-1]-2*EL[bi]+EL[bi+1])bi=i;ELk=EL.length>=3?bi+1:EL.length;
+  svg.style.display='';svg.setAttribute('viewBox','0 0 960 300');svg.innerHTML='';
+  const px=k=>110+(k-1)*(780/Math.max(1,EL.length-1)),py=v=>255-v/EL[0]*215;
+  E('line',{x1:70,y1:255,x2:920,y2:255,stroke:'#94a3b8'});E('line',{x1:70,y1:30,x2:70,y2:255,stroke:'#94a3b8'});
+  E('text',{x:495,y:292,'text-anchor':'middle','font-size':14,fill:'#475569'}).textContent='K (number of clusters)';
+  E('text',{x:20,y:140,'font-size':14,fill:'#475569','text-anchor':'middle',transform:'rotate(-90 20 140)'}).textContent='Total variation J';
+  SC={seg:[],dot:[],ring:[]};
+  EL.forEach((v,i)=>{E('text',{x:px(i+1),y:276,'text-anchor':'middle','font-size':14,fill:'#475569'}).textContent=i+1;
+   if(i)SC.seg.push(E('line',{x1:px(i),y1:py(EL[i-1]),x2:px(i+1),y2:py(v),stroke:'#2563eb','stroke-width':3,class:'seg',style:'opacity:0'}));
+   SC.dot.push(E('circle',{cx:px(i+1),cy:py(v),r:7,fill:'#2563eb',class:'dot',style:'opacity:0'}))});
+  SC.ring=[E('circle',{cx:px(ELk),cy:py(EL[ELk-1]),r:20,fill:'none',stroke:'#ef4444','stroke-width':3,class:'ring',style:'opacity:0'}),
+   E('text',{x:px(ELk)+28,y:py(EL[ELk-1])-16,'font-size':16,'font-weight':700,fill:'#ef4444',class:'ring',style:'opacity:0'})];SC.ring[1].textContent='elbow'},
+ ap(s){const m=EL.length;SC.dot.forEach((d,i)=>d.style.opacity=i<s?1:0);SC.seg.forEach((d,i)=>d.style.opacity=i+1<s?1:0);SC.ring.forEach(r=>r.style.opacity=s>m?1:0);
+  const rows=EL.slice(0,Math.min(s,m)).map((v,i)=>[i+1,f(v)]);
+  side.innerHTML=(s?tb(['K','Total variation J'],rows,Math.min(s,m)-1):nt('Press Next to add K = 1, 2, 3 … one by one.'))+
+   (s>m?`<div class="note tot in">J falls quickly until <b>K = ${ELk}</b>, then improves only a little. The bend is the <b>elbow</b>, so we choose K = ${ELk}.<br><small>Other ways: silhouette score, and knowledge of the problem.</small></div>`:'')}};
+function ed(a){
+ if(a=='d1'||a=='d2'){DIM=a=='d1'?1:2;load()}
+ else if(a=='tp')TOOL='p';else if(a=='tc')TOOL='c';else if(a[0]=='a'&&a.length==2)AT=+a[1];
+ else if(a=='clear')DATA=[];else if(a=='ex')load();
+ else if(a=='cc')ATT[AT]=[];
+ else if(a=='rc'){const xs=DATA.map(p=>p.x),ys=DATA.map(p=>p.y),lo=v=>v.length?Math.min(...v):0,hi=v=>v.length?Math.max(...v):100,r=(v)=>Math.round(lo(v)+Math.random()*(hi(v)-lo(v)));
+  ATT[AT]=Array.from({length:K},()=>pt(r(xs),DIM==2?r(ys):0))}
+ else if(a=='rnd'){const g=DIM==1?[[20,0],[55,0],[85,0]]:[[20,20],[75,75],[75,25]];DATA=[];
+  g.forEach(([cx,cy])=>{for(let i=0;i<4;i++){const j=()=>Math.round((Math.random()-.5)*16);DATA.push(pt(Math.max(0,Math.min(100,cx+j())),DIM==2?Math.max(0,Math.min(100,cy+j())):0))}})}
+ else if(a=='k+'||a=='k-'){K=Math.max(2,Math.min(5,K+(a=='k+'?1:-1)));ATT.forEach(l=>l.length=Math.min(l.length,K))}
+ DATA.sort((p,q)=>p.x-q.x||p.y-q.y);ctl()}
+function ctl(){const b=(a,t,on)=>`<button class="${on?'on':''}" onclick="ed('${a}')">${t}</button>`;
+ side.innerHTML=`<div class="panel"><div class="cl">Dimension</div><div class="ctl">${b('d1','1D line',DIM==1)}${b('d2','2D plane',DIM==2)}</div>
+ <div class="cl">Click on the plot to</div><div class="ctl">${b('tp','Add / delete points',TOOL=='p')}${b('tc','Place centroids',TOOL=='c')}</div>
+ <div class="cl">Start of attempt</div><div class="ctl">${[0,1,2].map(i=>b('a'+i,i+1,AT==i)).join('')}${b('rc','Random centroids')}${b('cc','Clear centroids')}</div>
+ <div class="cl">Number of clusters K</div><div class="ctl">${b('k-','−')}<b style="min-width:22px;text-align:center">${K}</b>${b('k+','+')}</div>
+ <div class="cl">Points</div><div class="ctl">${b('clear','Delete all points')}${b('ex','Example')}${b('rnd','Random points')}</div></div><div id="stat" class="note" style="margin-top:12px"></div>`;draw()}
+function draw(){scene(null);main.className='ed';
+ SC.pts.forEach((p,i)=>{p.style.pointerEvents=TOOL=='p'?'auto':'none';p.style.cursor='pointer';p.onclick=e=>{e.stopPropagation();p.classList.add('h');T(()=>{DATA.splice(i,1);draw()},260)}});
+ ATT[AT].forEach((c,k)=>{const g=cg(k,c);g.style.opacity=.9;g.style.pointerEvents=TOOL=='c'?'auto':'none';g.style.cursor='pointer';g.onclick=e=>{e.stopPropagation();ATT[AT].splice(k,1);draw()}});
+ svg.onclick=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,ux=(e.clientX-r.left)*vb.width/r.width,uy=(e.clientY-r.top)*vb.height/r.height,
+   x=Math.round(DIM==1?(ux-40)/8.8:(ux-45)/4.8),y=DIM==1?0:Math.round((495-uy)/4.8);
+  if(x<0||x>100||y<0||y>100)return;
+  if(TOOL=='p'){if(DATA.length>=40)return;DATA.push(pt(x,y));DATA.sort((p,q)=>p.x-q.x||p.y-q.y);draw();SC.pts[DATA.map(p=>p.x+','+p.y).lastIndexOf(x+','+y)].classList.add('new')}
+  else{if(ATT[AT].length>=K)return toast(`Attempt ${AT+1} already has K = ${K} centroids. Click one to remove it.`);ATT[AT].push(pt(x,y));draw()}};
+ const s=$('#stat');if(s)s.innerHTML=`<b>${DATA.length}</b> points · <b>K = ${K}</b> · centroids placed: ${ATT.map((l,i)=>`attempt ${i+1}: <b>${l.length}/${K}</b>`).join(' · ')}${ATT.some(l=>l.length<K)?'<br><span style="color:#b45309;font-weight:600">Missing centroids are filled randomly when you press Next.</span>':''}<br>${TOOL=='p'?'Click the plot to <b>add</b> a point, click a point to <b>delete</b> it.':`Click the plot to <b>place</b> a centroid for attempt ${AT+1}, click a centroid to remove it.`}`}
+function fillMissing(){let n=0;ATT.forEach(l=>{const used=new Set(l.map(p=>p.x+','+p.y)),pool=DATA.filter(p=>!used.has(p.x+','+p.y));
+  while(l.length<K){l.push(pool.length?{...pool.splice(Math.floor(Math.random()*pool.length),1)[0]}:pt(50,DIM==2?50:0));n++}});return n}
+const editor={n:1,enter(){ctl()},ap(){},gate(){if(DATA.length<K+1)return`Add at least ${K+1} points for K = ${K}`;const n=fillMissing();if(n)toast(`Filled ${n} missing centroid${n>1?'s':''} randomly`);return''}};
+const strip=r=>{const h=r.H[r.H.length-1];
+ if(DIM==2){const sx=x=>10+x*2.8,sy=y=>290-y*2.8;return `<svg viewBox="0 0 300 300" style="border:1px solid #e2e8f0;border-radius:8px">`+DATA.map((p,i)=>`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5" fill="${C[h.a[i]]}"/>`).join('')+h.nc.map((m,k)=>`<circle cx="${sx(m.x)}" cy="${sy(m.y)}" r="11" fill="${C[k]}" opacity=".85" stroke="#fff" stroke-width="2"/>`).join('')+'</svg>'}
+ return `<svg viewBox="0 0 960 100"><line x1="30" y1="50" x2="930" y2="50" stroke="#0f172a" stroke-width="3"/>`+
+ DATA.map((p,i)=>`<circle cx="${PX(p)}" cy="50" r="11" fill="${C[h.a[i]]}" stroke="#fff" stroke-width="2"/>`).join('')+
+ h.nc.map((m,k)=>`<circle cx="${PX(m)}" cy="50" r="19" fill="${C[k]}" opacity=".85" stroke="#fff" stroke-width="3"/><text x="${PX(m)}" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">C${k+1}</text>`).join('')+'</svg>'};
+const compare={n:5,enter(){prep();svg.style.display='none';const N=DATA.length,mx=Math.max(...M.runs.map(r=>r.ss)),best=Math.min(...M.runs.map(r=>r.ss)),tie=M.runs.every(r=>Math.abs(r.ss-best)<1e-6);
+  side.innerHTML=`<div class="cmp${DIM==2?' d2':''}">`+M.runs.map((r,i)=>{const w=Math.abs(r.ss-best)<1e-6;return `<div class="pn" data-w="${w?1:0}"><div><b>Attempt ${i+1}</b><br>Start: ${r.init.map(pos).join(' ')}<br>J = <b>${f(r.ss)}</b><br>Overall SD = <b>${f(Math.sqrt(r.ss/N))}</b><div class="bb"><i style="width:${r.ss/mx*100}%"></i></div><span class="vw">${tie?'Same result':'✓ Lowest variation'}</span><span class="vl">Higher variation</span></div>${strip(r)}</div>`}).join('')+'</div>'+
+   `<div class="note tot vf" data-t="${tie?1:0}">${tie?'All starts reached the same clusters. This data has one clear grouping, so the start did not matter.':'Same data, same K, different start positions, different results. We keep the run with the <b>lowest J</b>, so K-means is run several times.'}</div>`},
+ ap(s){const tie=side.querySelector('.vf').dataset.t=='1';side.querySelectorAll('.pn').forEach((p,i)=>{p.classList.toggle('on',i<s);p.classList.toggle('win',s>3&&p.dataset.w=='1');p.classList.toggle('lose',s>3&&p.dataset.w=='0'&&!tie)});
+  side.querySelector('.vf').classList.toggle('on',s>3)}};
+const title={n:1,enter(){svg.style.display='none';side.innerHTML='<div class="ti"><div class="cc">Data Warehousing and Mining · CSE0614125</div><h2>Clustering and K-means</h2><p style="font-size:22px;margin:4px">Imran Ifty</p><p class="un">Khulna Khan Bahadur Ahsanullah University</p></div>'},ap(){}};
+
+const S=[
+ {tag:'',title:'',txt:'',...title},
+ {tag:'Introduction',title:'What is clustering?',txt:'',...bullets([
+  '<b>Clustering</b> groups objects so that objects in the same group are <b>similar</b>, and objects in different groups are <b>different</b>.',
+  'It is <b>unsupervised</b>: we give no labels or correct answers. The algorithm finds the structure by itself.',
+  '<b>Why we use it:</b> customer segmentation, grouping news or documents, image compression, fraud and anomaly detection.',
+  '<b>In data warehousing:</b> millions of rows are summarised into a few meaningful groups before deeper mining.',
+  'Similarity is measured with a <b>distance</b>, for example the Euclidean distance.'])},
+ {tag:'Introduction',title:'Types of clustering',txt:'We study K-means in detail today. DBSCAN is the other method we will compare with.',...cards([
+  ['K-means','Partitioning','Split the data into K groups. We choose K. Each group has a centroid.',1],
+  ['DBSCAN','Density-based','Dense regions become clusters, isolated points are noise. No K needed, finds any shape.',1],
+  ['Agglomerative','Hierarchical','Merge the closest groups step by step. The result is a tree (dendrogram).'],
+  ['Gaussian mixture','Model-based','Assume the data comes from a mix of distributions. Points belong softly to groups.']])},
+ {tag:'K-means',title:'The idea',txt:'',...bullets([
+  'A <b>partitioning</b> method: n objects are split into K groups, and each object is in exactly one group.',
+  'Each group is represented by its <b>centroid</b>, which is the mean of its points.',
+  'A point belongs to the group whose centroid is <b>nearest</b>.',
+  'Two simple steps repeat: <b>assign</b>, then <b>update</b>, until nothing changes.',
+  '<b>Strengths:</b> simple and fast. <b>Weaknesses:</b> we must choose K, the result depends on the starting centroids, and outliers pull the means.'])},
+ {tag:'K-means',title:'Algorithm and notation',txt:'Points xᵢ (a number in 1D, a pair (x, y) in 2D) · K clusters · centroids μ₁ … μK · cluster Sk',...bullets([
+  '<div class="mth">Choose K and K initial centroids μ<sub>1</sub>, …, μ<sub>K</sub></div><span class="pl">Initialize: pick K random data points.</span>',
+  '<div class="mth">c<sub>i</sub> = argmin<sub>k</sub> ‖ x<sub>i</sub> − μ<sub>k</sub> ‖</div><span class="pl">Assign: every point goes to its nearest centroid. 1D: ‖x − μ‖ = |x − μ|. 2D: ‖x − μ‖ = √((x − μ<sub>x</sub>)² + (y − μ<sub>y</sub>)²).</span>',
+  '<div class="mth">μ<sub>k</sub> = ( 1 / |S<sub>k</sub>| ) · Σ<sub>x ∈ S<sub>k</sub></sub> x</div><span class="pl">Update: move each centroid to the mean of its cluster.</span>',
+  '<div class="mth">Repeat the assign and update steps</div><span class="pl">Stop when no point changes cluster.</span>',
+  '<div class="mth">J = Σ<sub>k</sub> SS<sub>k</sub>, &nbsp; SS<sub>k</sub> = Σ<sub>x ∈ S<sub>k</sub></sub> ‖ x − μ<sub>k</sub> ‖²</div><span class="pl">Objective: total variation. In 2D, ‖x − μ‖² = (x − μ<sub>x</sub>)² + (y − μ<sub>y</sub>)². Smaller J means tighter clusters.</span>',
+  '<div class="mth">SD<sub>k</sub> = √( SS<sub>k</sub> / n<sub>k</sub> )</div><span class="pl">Standard deviation of one cluster: the typical distance of its points from the centroid. We divide by n because the cluster is the whole group. We calculate it in the problem.</span>'])},
+ {tag:'K-means',title:'What is K?',txt:'',...bullets([
+  '<b>K</b> is the number of clusters we ask the algorithm to find.',
+  'We must decide K <b>before</b> running K-means.',
+  'K too small: different groups are forced together.',
+  'K too large: one real group is split. If K = n, every point is its own cluster and J = 0, which tells us nothing.',
+  'So how do we choose a good K? Next slide.'])},
+ {tag:'K-means',title:'How to find K: the elbow method',txt:'Run K-means for K = 1, 2, 3 … and plot the total variation J.',...elbow},
+ {tag:'The problem',title:'Build your own data',txt:'Choose 1D or 2D, set the points and each attempt’s starting centroids. Then press Next to play it.',...editor},
+ ...[0,1,2].map(r=>({tag:`The problem · Attempt ${r+1} of 3`,title:`Random start ${r+1}`,...attempt(r)})),
+ {tag:'The problem',title:'Compare the three attempts',txt:'Same data, same K, different random starts.',...compare},
+ {tag:'Summary',title:'What we learned',txt:'',...bullets([
+  'K-means repeats <b>assign</b> and <b>update</b> until no point changes cluster.',
+  'It minimises the total variation J = Σ ‖x − μ‖², but only reaches a <b>local</b> best.',
+  'The starting centroids matter. Run it <b>several times</b> and keep the lowest J.',
+  'Choose K with the <b>elbow method</b>, silhouette score, or domain knowledge.',
+  'Limits: needs K, sensitive to outliers, finds round clusters. For arbitrary shapes and noise, use <b>DBSCAN</b>.',
+  '<b>Questions?</b>'])}];
+
+// ===== navigation: nothing plays by itself, every step waits for a click =====
+let cur=0,st=0,nn=1;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)};
+function ui(){$('#bar').style.width=(cur/(S.length-1)*100)+'%';$('#cnt').textContent=`Slide ${cur+1}/${S.length} · click ${st+1}/${nn}`;$('#nx').textContent=cur==S.length-1&&st==nn-1?'Restart':'Next →'}
+function enter(i,s){timers.forEach(clearTimeout);timers=[];svg.onclick=null;cur=i;const sl=S[i];side.innerHTML='';main.className='';sl.enter();
+ $('#tag').textContent=sl.tag;$('#title').textContent=sl.title;$('#txt').textContent=typeof sl.txt=='function'?sl.txt():sl.txt;
+ for(const id of['#tag','#title','#txt']){const e=$(id);e.classList.remove('hin');void e.offsetWidth;e.classList.add('hin')}
+ nn=typeof sl.n=='function'?sl.n():sl.n;st=s<0?nn-1:Math.min(s,nn-1);sl.ap(st);ui()}
+function next(){const sl=S[cur];if(st<nn-1){st++;sl.ap(st);ui()}else{const m=sl.gate&&sl.gate();if(m)return toast(m);enter(cur<S.length-1?cur+1:0,0)}}
+function skip(){const sl=S[cur];if(st>=nn-1)return;let t=nn-1;if(sl.grp){const g=sl.grp(st);for(let j=st+1;j<nn;j++)if(sl.grp(j)!=g){t=j;break}}st=t;sl.ap(st);ui()}
+function back(){if(st>0){st--;S[cur].ap(st);ui()}else if(cur>0)enter(cur-1,-1)}
+$('#nx').onclick=next;$('#pv').onclick=back;$('#rp').onclick=()=>enter(cur,0);$('#sk').onclick=skip;
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key))back();else if(e.key=='s')skip()});
+enter(0,0);
+</script></body></html>
