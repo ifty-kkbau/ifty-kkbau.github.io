@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JK flip-flop race-around condition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --panel: #EEF2F7;
+  --ink: #0E1726;
+  --mute: #52627F;
+  --amber: #FFB547;
+  --cyan: #0E8F85;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: #0E1726; }
+
+section {
+  background: #FFFFFF;
+  color: #0E1726;
+  font-family: 'Inter', Arial, sans-serif;
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  
+}
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; }
+h2 { font-size: 64px; line-height: 1.1; font-weight: 700; }
+h3 { font-size: 40px; line-height: 1.15; font-weight: 600; }
+
+.eyebrow { font-size: 28px; font-weight: 600; color:#A65E00; letter-spacing: 3px; margin: 0 0 32px; }
+.lead { font-size: 32px; line-height: 1.35; color: #52627F; margin: 14px 0 0; }
+.mute { color: #52627F; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 900px; font-size: 24px; color: #52627F; }
+.pg { position: absolute; right: 128px; bottom: 64px; width: 200px; text-align: right; font-size: 24px; color: #52627F; }
+.pg::after { content: attr(data-n); }
+
+/* cover */
+.cover { justify-content: center; }
+.cover-h { font-size: 104px; line-height: 1.05; font-weight: 700; width: 960px; }
+.cover-sub { font-size: 36px; width: 880px; margin-top: 40px; }
+
+/* diagram hosts */
+.plot { position: relative; width: 1664px; height: 540px; margin-top: 32px; }
+.circ { position: relative; width: 1664px; height: 560px; margin-top: 28px; }
+.pl { position: absolute; font-size: 28px; line-height: 1.2; color: #0E1726; margin: 0; }
+.pl.m { color: #52627F; }
+.pl.c { text-align: center; }
+.pl.big { font-size: 56px; font-weight: 700; font-family: 'Space Grotesk', Arial, sans-serif; line-height: 1.1; }
+.cap { font-size: 28px; line-height: 1.35; color: #52627F; margin: 24px 0 0; width: 1664px; }
+
+/* cards */
+.card { background: #EEF2F7; border-radius: 24px; padding: 40px; }
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i) * 160ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* truth table slide */
+.tbl { width: 980px; font-size: 32px; color: #0E1726; margin-top: 48px; }
+.hot { background: #FFF1D6; }
+.callout { width: 580px; margin-left: 104px; margin-top: 48px; background: #EEF2F7; border-radius: 24px; padding: 48px; }
+.callout .k { font-size: 80px; font-weight: 700; color:#A65E00; font-family: 'Space Grotesk', Arial, sans-serif; line-height: 1.1; margin: 0; }
+.callout .t { font-size: 32px; line-height: 1.4; color: #0E1726; margin: 24px 0 0; }
+.row2 { display: flex; flex-direction: row; }
+
+/* cause slide */
+.cause { display: flex; flex-direction: row; gap: 48px; margin-top: 56px; }
+.cond { width: 620px; background: #EEF2F7; border-radius: 24px; padding: 48px; display: flex; flex-direction: column; justify-content: center; }
+.cond .a { font-size: 28px; font-weight: 600; letter-spacing: 3px; color: #52627F; margin: 0 0 20px; }
+.cond .f { font-size: 80px; font-weight: 700; line-height: 1.1; font-family: 'Space Grotesk', Arial, sans-serif; margin: 0 0 12px; }
+.cond .f.hi { color:#A65E00; }
+.cond .n { font-size: 28px; line-height: 1.4; color: #52627F; margin: 28px 0 0; }
+.steps { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+.step { display: flex; flex-direction: row; align-items: center; gap: 32px; background: #EEF2F7; border-radius: 24px; padding: 36px 40px; flex: 1; }
+.badge { width: 80px; height: 80px; border-radius: 40px; background: #FFB547; display: flex; align-items: center; justify-content: center; }
+.badge p { font-size: 40px; font-weight: 700; color: #0E1726; margin: 0; }
+.step p.s { font-size: 32px; line-height: 1.35; margin: 0; width: 760px; }
+
+/* fixes (amber statement slide) */
+.amber { background: #FFB547; color: #0E1726; }
+.amber .foot, .amber .pg { color: #0E1726; }
+.amber h2 { width: 1500px; }
+.fixrow { display: flex; flex-direction: row; gap: 32px; margin-top: 56px; }
+.fix { flex: 1; background: #FFFFFF; border-radius: 24px; padding: 40px; color: #0E1726; }
+.fix .tag { font-size: 28px; font-weight: 600; letter-spacing: 3px; color:#A65E00; margin: 0 0 20px; }
+.fix h3 { font-size: 40px; margin: 0 0 20px; }
+.fix .d { font-size: 30px; line-height: 1.4; color: #3A4A68; margin: 0; }
+
+/* summary table */
+.cmp { width: 1664px; font-size: 30px; color: #0E1726; margin-top: 48px; }
+.good { background: #DDF4F1; }
+
+/* css-driven phase labels */
+.pa { animation: pa 4s linear infinite; }
+.pb { animation: pb 4s linear infinite; }
+@keyframes pa { 0% { opacity: 1; } 48% { opacity: 1; } 52% { opacity: 0.35; } 98% { opacity: 0.35; } 100% { opacity: 1; } }
+@keyframes pb { 0% { opacity: 0.35; } 48% { opacity: 0.35; } 52% { opacity: 1; } 98% { opacity: 1; } 100% { opacity: 0.35; } }
+
+html,body{margin:0;height:100%;background:#E9EDF4;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage section{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;display:none;overflow:hidden}
+#stage section.active{display:flex}
+section.amber{background:#FFB547}
+aside{display:none}
+p{margin:0}
+table{border-collapse:collapse}
+th{text-align:left;font-weight:600;color:#52627F;padding:16px 20px;border-bottom:2px solid #C9D2E0}
+td{padding:16px 20px;border-bottom:1px solid #D5DDEA}
+svg{overflow:visible}
+#hud{position:fixed;left:0;right:0;bottom:0;height:6px;background:#EEF2F7}
+#bar{height:100%;width:0;background:#FFB547;transition:width .3s}
+#hint{position:fixed;right:16px;bottom:14px;font:14px Inter,Arial,sans-serif;color:#52627F;opacity:.8}
+</style></head><body>
+<div id="stage">
+<section id="cover" class="cover" data-transition="fade">
+<p class="eyebrow">DIGITAL ELECTRONICS · SEQUENTIAL CIRCUITS</p>
+<h1 class="cover-h">The race-around condition in JK flip-flops</h1>
+<p class="lead cover-sub">Why the output keeps toggling, and how to stop it</p>
+<svg width="760" height="680" viewBox="0 0 760 680" aria-label="A wire loop with current dots circling around a JK flip-flop block and an LED that flickers" style="position:absolute;left:1032px;top:200px">
+<path d="M100 100 H660 V580 H100 Z" fill="none" stroke="#3A4A68" stroke-width="6"/>
+<rect x="280" y="250" width="200" height="180" rx="20" fill="#EEF2F7" stroke="#4A5B7C" stroke-width="6"/>
+<circle cx="380" cy="100" r="62" fill="#FFB547" opacity="0.28"><animate attributeName="opacity" values="0.28;0.28;0;0" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="380" cy="100" r="38" fill="#FFB547" stroke="#0E1726" stroke-width="4"><animate attributeName="fill" values="#FFB547;#FFB547;#C9D2E0;#C9D2E0" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="100" cy="100" r="10" fill="#FFB547"><animateMotion path="M0 0 H560 V480 H0 Z" dur="5s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="100" cy="100" r="10" fill="#FFB547"><animateMotion path="M0 0 H560 V480 H0 Z" dur="5s" begin="1.25s" repeatCount="indefinite"/></circle>
+<circle cx="100" cy="100" r="10" fill="#FFB547"><animateMotion path="M0 0 H560 V480 H0 Z" dur="5s" begin="2.5s" repeatCount="indefinite"/></circle>
+<circle cx="100" cy="100" r="10" fill="#FFB547"><animateMotion path="M0 0 H560 V480 H0 Z" dur="5s" begin="3.75s" repeatCount="indefinite"/></circle>
+</svg>
+<p class="pl big c" style="left:1312px;top:505px;width:200px">JK</p>
+<p class="foot">Race-around in JK flip-flops</p>
+<aside>Open with the one-line promise: a JK flip-flop can toggle many times in a single clock pulse. Today we see why, watch it happen in a circuit with an LED, and then fix it.</aside>
+</section>
+<section id="truth" data-transition="fade">
+<h2>The JK flip-flop truth table</h2>
+<div class="row2">
+<table class="tbl">
+<tr><th style="width:14%">J</th><th style="width:14%">K</th><th style="width:30%">Q next</th><th style="width:42%">Action</th></tr>
+<tr><td>0</td><td>0</td><td>Q (no change)</td><td>Hold</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr>
+<tr class="hot"><td style="color:#A65E00">1</td><td style="color:#A65E00">1</td><td style="color:#A65E00">Q′ (flips)</td><td style="color:#A65E00">Toggle</td></tr>
+</table>
+<div class="callout rise" style="--i:1">
+<p class="k">J = K = 1</p>
+<p class="t">The output should flip once per clock pulse. That last row is where the trouble starts.</p>
+</div>
+</div>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Walk the four rows. Stress that J = K = 1 is the only case where the output depends on its own previous value, which means the output is fed back to the inputs.</aside>
+</section>
+<section id="problem" data-transition="fade">
+<h2>One clock pulse, many toggles</h2>
+<p class="lead">J = K = 1 and CLK stays high for longer than the propagation delay.</p>
+<div class="plot">
+<svg width="1664" height="540" viewBox="0 0 1664 540" aria-label="Timing diagram: with J = K = 1 and CLK held high, Q toggles six times during one clock pulse" style="position:absolute;left:0;top:0">
+<path d="M300 100 V470" fill="none" stroke="#FFB547" stroke-width="3" stroke-dasharray="10 10" opacity="0.6"/>
+<path d="M1230 100 V470" fill="none" stroke="#FFB547" stroke-width="3" stroke-dasharray="10 10" opacity="0.6"/>
+<path d="M300 48 V72 M300 60 H1230 M1230 48 V72" fill="none" stroke="#52627F" stroke-width="3"/>
+<path d="M300 288 V312 M300 300 H450 M450 288 V312" fill="none" stroke="#52627F" stroke-width="3"/>
+<path d="M180 220 H300 V110 H1230 V220 H1560" fill="none" stroke="#0E1726" stroke-width="6" stroke-linejoin="round" stroke-dasharray="1700" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" from="1700" to="0" dur="2s" begin="0s"/>
+</path>
+<path d="M180 450 H450 V340 H600 V450 H750 V340 H900 V450 H1050 V340 H1200 V450 H1560" fill="none" stroke="#FFB547" stroke-width="6" stroke-linejoin="round" stroke-dasharray="2100" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" values="2100;2100;0" keyTimes="0;0.25;1" dur="4.5s" begin="0s"/>
+</path>
+<path d="M180 90 V470" fill="none" stroke="#0E1726" stroke-width="3" opacity="0.5">
+<animateTransform attributeName="transform" type="translate" from="0 0" to="1380 0" dur="6s" begin="0s" repeatCount="indefinite"/>
+</path>
+</svg>
+<p class="pl c m" style="left:300px;top:6px;width:930px">tp: the clock pulse stays high</p>
+<p class="pl c m" style="left:300px;top:256px;width:150px">tpd</p>
+<p class="pl" style="left:0;top:148px;width:150px;font-weight:600">CLK</p>
+<p class="pl" style="left:0;top:378px;width:150px;font-weight:600;color:#A65E00">Q</p>
+<p class="pl c" style="left:450px;top:492px;width:750px;color:#A65E00">Q flips every tpd until CLK falls</p>
+</div>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Read the diagram left to right. The clock rises, and after one propagation delay Q toggles. Because J and K are both 1 and the clock is still high, the new Q causes another toggle, again and again. The final state depends on exactly when the clock falls, so it is unpredictable.</aside>
+</section>
+<section id="circuit" data-transition="fade">
+<h2>Current flowing, LED toggling</h2>
+<div class="circ">
+<svg width="1664" height="560" viewBox="0 0 1664 560" aria-label="Circuit: J, K and CLK all held at 1 feed a JK flip-flop. Q drives an LED through a resistor and is fed back to the inputs, so current dots alternate between the Q path and the Q-bar path and the LED flickers" style="position:absolute;left:0;top:0">
+<g fill="none" stroke="#4A5B7C" stroke-width="6" stroke-linejoin="round">
+<path d="M80 170 H640"/>
+<path d="M80 290 H640"/>
+<path d="M80 410 H640"/>
+<path d="M960 170 H1500 V266"/>
+<path d="M1500 334 V470"/>
+<path d="M1460 470 H1540 M1475 486 H1525 M1490 502 H1510"/>
+<path d="M1040 170 V50 H800 V110"/>
+<path d="M960 410 H1040 V520 H800 V470"/>
+</g>
+<polygon points="800,112 788,94 812,94" fill="#4A5B7C"/>
+<polygon points="800,468 788,486 812,486" fill="#4A5B7C"/>
+<polygon points="642,170 624,158 624,182" fill="#4A5B7C"/>
+<polygon points="642,290 624,278 624,302" fill="#4A5B7C"/>
+<polygon points="642,410 624,398 624,422" fill="#4A5B7C"/>
+<circle cx="1040" cy="170" r="9" fill="#0E1726"/>
+<circle cx="1040" cy="410" r="9" fill="#0E1726"/>
+<rect x="640" y="110" width="320" height="360" rx="20" fill="#EEF2F7" stroke="#6B7C99" stroke-width="6"/>
+<rect x="1180" y="150" width="120" height="40" rx="6" fill="#FFFFFF" stroke="#52627F" stroke-width="5"/>
+
+<circle cx="1500" cy="300" r="64" fill="#FFB547" opacity="0.28"><animate attributeName="opacity" values="0.28;0.28;0;0" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="300" r="34" fill="#FFB547" stroke="#0E1726" stroke-width="4"><animate attributeName="fill" values="#FFB547;#FFB547;#C9D2E0;#C9D2E0" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+
+<g>
+<circle cx="80" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0.53s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="1.07s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="290" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0.2s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="290" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0.73s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="290" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="1.27s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="0.93s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 H540" dur="1.6s" begin="1.47s" repeatCount="indefinite"/></circle>
+</g>
+
+<g>
+<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/>
+<circle cx="960" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540 V96" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="960" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540 V96" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></circle>
+<circle cx="960" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 H540 V96" dur="2.4s" begin="1.6s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="334" r="9" fill="#FFB547"><animateMotion path="M0 0 V136" dur="0.8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="334" r="9" fill="#FFB547"><animateMotion path="M0 0 V136" dur="0.8s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="1040" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 V-120 H-240 V60" dur="1.8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1040" cy="170" r="9" fill="#FFB547"><animateMotion path="M0 0 V-120 H-240 V60" dur="1.8s" begin="0.9s" repeatCount="indefinite"/></circle>
+</g>
+
+<g opacity="0">
+<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.49;0.5;1" dur="1.2s" begin="0s" repeatCount="indefinite"/>
+<circle cx="960" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 H80" dur="0.6s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1040" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 V110 H-240 V-50" dur="1.8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1040" cy="410" r="9" fill="#FFB547"><animateMotion path="M0 0 V110 H-240 V-50" dur="1.8s" begin="0.9s" repeatCount="indefinite"/></circle>
+</g>
+</svg>
+
+<p class="pl m" style="left:80px;top:118px;width:200px">J = 1</p>
+<p class="pl m" style="left:80px;top:238px;width:420px">CLK = 1 (held high)</p>
+<p class="pl m" style="left:80px;top:358px;width:200px">K = 1</p>
+<p class="pl m" style="left:664px;top:153px;width:80px">J</p>
+<p class="pl m" style="left:664px;top:273px;width:100px">CLK</p>
+<p class="pl m" style="left:664px;top:393px;width:80px">K</p>
+<p class="pl c" style="left:880px;top:153px;width:60px;text-align:right">Q</p>
+<p class="pl c" style="left:860px;top:393px;width:80px;text-align:right">Q′</p>
+<p class="pl big c" style="left:740px;top:259px;width:120px">JK</p>
+<p class="pl m c" style="left:800px;top:8px;width:240px">feedback</p>
+<p class="pl m c" style="left:800px;top:524px;width:240px">feedback</p>
+<p class="pl m c" style="left:1180px;top:200px;width:120px">R</p>
+<p class="pl m" style="left:1568px;top:283px;width:96px">LED</p>
+<p class="pl m c" style="left:1430px;top:512px;width:140px">GND</p>
+</div>
+<p class="cap">Bright LED means Q = 1. With the clock held high, every new output feeds back and toggles again. Shown slowed down: real chips do this at MHz, so the LED looks dim and the final state is unpredictable.</p>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Follow the current dots. J, K and the clock are all held at logic 1, so current keeps flowing in from the left. Q lights the LED through the resistor and is also fed back to the input gates. Because the clock never lets go, that feedback toggles the output again, so the LED flips back and forth. In real hardware this happens in nanoseconds, which is why it is a design bug rather than a visible blink.</aside>
+</section>
+<section id="cause" data-transition="fade">
+<h2>Why the output keeps toggling</h2>
+<div class="cause">
+<div class="cond rise" style="--i:0">
+<p class="a">THE CONDITION</p>
+<p class="f">J = K = 1</p>
+<p class="f hi">tp &gt; tpd</p>
+<p class="n">tp is how long the clock pulse stays high. tpd is the propagation delay through the flip-flop.</p>
+</div>
+<div class="steps">
+<div class="step rise" style="--i:1"><div class="badge"><p>1</p></div><p class="s">CLK rises. After tpd, Q toggles.</p></div>
+<div class="step rise" style="--i:2"><div class="badge"><p>2</p></div><p class="s">The new Q feeds back to the input gates while CLK is still 1.</p></div>
+<div class="step rise" style="--i:3"><div class="badge"><p>3</p></div><p class="s">J = K = 1 asks for another toggle, so Q flips again, and keeps flipping until CLK falls.</p></div>
+</div>
+</div>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Two things must be true: both inputs are 1, and the clock pulse is longer than the delay through the flip-flop. Break either one and the race-around disappears. We cannot change J = K = 1 because toggling is the whole point, so the fixes attack the second condition.</aside>
+</section>
+<section id="fixes" class="amber" data-transition="fade" style="background:#FFB547">
+<h2>Stop the output from toggling more than once per clock pulse</h2>
+<div class="fixrow">
+<div class="fix rise" style="--i:0">
+<p class="tag">FIX 1</p>
+<h3>Narrow the clock pulse</h3>
+<p class="d">Keep tp shorter than tpd with an RC differentiator on the clock. It works on paper but is hard to guarantee across devices and temperature.</p>
+</div>
+<div class="fix rise" style="--i:1">
+<p class="tag">FIX 2</p>
+<h3>Edge triggering</h3>
+<p class="d">Sample J and K only at the clock edge and ignore them for the rest of the pulse.</p>
+</div>
+<div class="fix rise" style="--i:2">
+<p class="tag">FIX 3</p>
+<h3>Master-slave design</h3>
+<p class="d">Two latches on opposite clock phases, so the new output cannot reach the inputs while the clock is high.</p>
+</div>
+</div>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>All three fixes do the same thing in different ways: they make sure the new output cannot cause a second toggle in the same clock pulse. Fixes 2 and 3 are what real chips use.</aside>
+</section>
+<section id="edge" data-transition="fade">
+<h2>Fix 2: edge triggering</h2>
+<p class="lead">J and K are sampled only at the clock edge, so the long high level cannot re-trigger Q.</p>
+<div class="plot">
+<svg width="1664" height="540" viewBox="0 0 1664 540" aria-label="Timing diagram: with an edge-triggered flip-flop, Q toggles once after the rising clock edge and stays put while CLK remains high" style="position:absolute;left:0;top:0">
+<rect x="330" y="100" width="900" height="370" rx="16" fill="#0E8F85" opacity="0.08"/>
+<path d="M300 100 V470" fill="none" stroke="#0E8F85" stroke-width="3" stroke-dasharray="10 10" opacity="0.8"/>
+<path d="M1230 100 V470" fill="none" stroke="#52627F" stroke-width="3" stroke-dasharray="10 10" opacity="0.5"/>
+<path d="M300 48 V72 M300 60 H1230 M1230 48 V72" fill="none" stroke="#52627F" stroke-width="3"/>
+<path d="M300 288 V312 M300 300 H450 M450 288 V312" fill="none" stroke="#52627F" stroke-width="3"/>
+<path d="M180 220 H300 V110 H1230 V220 H1560" fill="none" stroke="#0E1726" stroke-width="6" stroke-linejoin="round" stroke-dasharray="1700" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" from="1700" to="0" dur="2s" begin="0s"/>
+</path>
+<path d="M180 450 H450 V340 H1560" fill="none" stroke="#0E8F85" stroke-width="6" stroke-linejoin="round" stroke-dasharray="1500" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" values="1500;1500;0" keyTimes="0;0.3;1" dur="3.5s" begin="0s"/>
+</path>
+<circle cx="300" cy="110" r="14" fill="#0E8F85">
+<animate attributeName="opacity" values="1;0.3;1" keyTimes="0;0.5;1" dur="1.6s" begin="0s" repeatCount="indefinite"/>
+</circle>
+</svg>
+<p class="pl c m" style="left:300px;top:6px;width:930px">tp: the clock pulse can stay high as long as it likes</p>
+<p class="pl c m" style="left:300px;top:256px;width:150px">tpd</p>
+<p class="pl" style="left:0;top:148px;width:150px;font-weight:600">CLK</p>
+<p class="pl" style="left:0;top:378px;width:150px;font-weight:600;color:#0E8F85">Q</p>
+<p class="pl c" style="left:500px;top:148px;width:340px;color:#0E8F85">J, K sampled here</p>
+<p class="pl c" style="left:620px;top:228px;width:520px;color:#0E8F85;font-weight:600">Feedback ignored</p>
+<p class="pl c" style="left:450px;top:492px;width:750px;color:#0E8F85">Q toggles once per clock edge</p>
+</div>
+<p class="cap" style="margin-top:20px">Edge-triggered JK chips: 74LS112 (negative edge) and CD4027 (positive edge).</p>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>An edge-triggered flip-flop only looks at J and K for a tiny window around the clock edge. After that, the inputs are ignored until the next edge, so the clock being high for a long time no longer matters. tp can be longer than tpd and nothing bad happens.</aside>
+</section>
+<section id="masterslave" data-transition="fade">
+<h2>Fix 3: master-slave design</h2>
+<div class="circ">
+<svg width="1664" height="560" viewBox="0 0 1664 560" aria-label="Master-slave JK flip-flop: the master latch is open while CLK is 1 and the slave latch is open while CLK is 0, so the LED toggles once per clock cycle" style="position:absolute;left:0;top:0">
+<g fill="none" stroke="#4A5B7C" stroke-width="6" stroke-linejoin="round">
+<path d="M60 150 H360"/>
+<path d="M60 330 H360"/>
+<path d="M640 240 H800"/>
+<path d="M1080 150 H1500 V266"/>
+<path d="M1500 334 V470"/>
+<path d="M1460 470 H1540 M1475 486 H1525 M1490 502 H1510"/>
+<path d="M1180 150 V50 H500 V90"/>
+<path d="M60 480 H660"/>
+<path d="M500 480 V390"/>
+<path d="M736 480 H940 V390"/>
+</g>
+<polygon points="362,150 344,138 344,162" fill="#4A5B7C"/>
+<polygon points="362,330 344,318 344,342" fill="#4A5B7C"/>
+<polygon points="802,240 784,228 784,252" fill="#4A5B7C"/>
+<polygon points="500,92 488,74 512,74" fill="#4A5B7C"/>
+<circle cx="1180" cy="150" r="9" fill="#0E1726"/>
+<circle cx="500" cy="480" r="9" fill="#0E1726"/>
+<polygon points="660,455 660,505 720,480" fill="#EEF2F7" stroke="#52627F" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="728" cy="480" r="8" fill="#EEF2F7" stroke="#52627F" stroke-width="5"/>
+
+<rect x="360" y="90" width="280" height="300" rx="20" fill="#CDEFEC" stroke="#0E8F85" stroke-width="6">
+<animate attributeName="fill" values="#CDEFEC;#CDEFEC;#EEF2F7;#EEF2F7" keyTimes="0;0.49;0.5;1" dur="4s" begin="0s" repeatCount="indefinite"/>
+</rect>
+<rect x="800" y="90" width="280" height="300" rx="20" fill="#EEF2F7" stroke="#0E8F85" stroke-width="6">
+<animate attributeName="fill" values="#EEF2F7;#EEF2F7;#CDEFEC;#CDEFEC" keyTimes="0;0.49;0.5;1" dur="4s" begin="0s" repeatCount="indefinite"/>
+</rect>
+<rect x="1200" y="130" width="120" height="40" rx="6" fill="#FFFFFF" stroke="#52627F" stroke-width="5"/>
+
+<circle cx="1500" cy="300" r="64" fill="#FFB547" opacity="0.28"><animate attributeName="opacity" values="0;0;0.28;0.28;0;0" keyTimes="0;0.24;0.25;0.75;0.76;1" dur="8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="300" r="34" fill="#FFB547" stroke="#0E1726" stroke-width="4"><animate attributeName="fill" values="#C9D2E0;#C9D2E0;#FFB547;#FFB547;#C9D2E0;#C9D2E0" keyTimes="0;0.24;0.25;0.75;0.76;1" dur="8s" begin="0s" repeatCount="indefinite"/></circle>
+
+<g>
+<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.49;0.5;1" dur="4s" begin="0s" repeatCount="indefinite"/>
+<circle cx="60" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="330" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="0.2s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="330" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="330" r="9" fill="#FFB547"><animateMotion path="M0 0 H300" dur="1.2s" begin="1s" repeatCount="indefinite"/></circle>
+</g>
+
+<g opacity="0">
+<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.49;0.5;1" dur="4s" begin="0s" repeatCount="indefinite"/>
+<circle cx="640" cy="240" r="9" fill="#FFB547"><animateMotion path="M0 0 H160" dur="0.8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="640" cy="240" r="9" fill="#FFB547"><animateMotion path="M0 0 H160" dur="0.8s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="736" cy="480" r="9" fill="#FFB547"><animateMotion path="M0 0 H204 V-90" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="736" cy="480" r="9" fill="#FFB547"><animateMotion path="M0 0 H204 V-90" dur="1.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+</g>
+
+<g opacity="0">
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.25;0.75;0.76;1" dur="8s" begin="0s" repeatCount="indefinite"/>
+<circle cx="1080" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H420 V116" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1080" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H420 V116" dur="2s" begin="0.7s" repeatCount="indefinite"/></circle>
+<circle cx="1080" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 H420 V116" dur="2s" begin="1.4s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="334" r="9" fill="#FFB547"><animateMotion path="M0 0 V136" dur="0.8s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1500" cy="334" r="9" fill="#FFB547"><animateMotion path="M0 0 V136" dur="0.8s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="1180" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 V-100 H-680 V40" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="1180" cy="150" r="9" fill="#FFB547"><animateMotion path="M0 0 V-100 H-680 V40" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+</g>
+
+<g>
+<circle cx="60" cy="480" r="9" fill="#FFB547"><animateMotion path="M0 0 H440 V-90" dur="1.6s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="480" r="9" fill="#FFB547"><animateMotion path="M0 0 H440 V-90" dur="1.6s" begin="0.8s" repeatCount="indefinite"/></circle>
+</g>
+</svg>
+
+<p class="pl m" style="left:60px;top:98px;width:200px">J = 1</p>
+<p class="pl m" style="left:60px;top:278px;width:200px">K = 1</p>
+<p class="pl m" style="left:60px;top:428px;width:200px">CLK</p>
+<p class="pl m" style="left:380px;top:133px;width:60px">J</p>
+<p class="pl m" style="left:380px;top:313px;width:60px">K</p>
+<p class="pl c" style="left:360px;top:160px;width:280px;font-family:'Space Grotesk',Arial,sans-serif;font-size:40px;font-weight:700">Master</p>
+<p class="pl c" style="left:360px;top:220px;width:280px;font-size:26px;color:#0E1726">open when CLK = 1</p>
+<p class="pl c" style="left:800px;top:160px;width:280px;font-family:'Space Grotesk',Arial,sans-serif;font-size:40px;font-weight:700">Slave</p>
+<p class="pl c" style="left:800px;top:220px;width:280px;font-size:26px;color:#0E1726">open when CLK = 0</p>
+<p class="pl m" style="left:1020px;top:133px;width:40px;text-align:right">Q</p>
+<p class="pl m c" style="left:640px;top:512px;width:120px;font-size:24px">NOT</p>
+<p class="pl m c" style="left:800px;top:8px;width:240px">feedback</p>
+<p class="pl m" style="left:1568px;top:283px;width:96px">LED</p>
+<p class="pl m c" style="left:1430px;top:512px;width:140px">GND</p>
+<p class="pl m c" style="left:1200px;top:180px;width:120px">R</p>
+<p class="pl pa" style="left:1180px;top:0;width:470px;color:#0E8F85;font-weight:600">CLK = 1: master reads J, K</p>
+<p class="pl pb" style="left:1180px;top:44px;width:470px;color:#A65E00;font-weight:600">CLK = 0: slave drives Q</p>
+</div>
+<p class="cap">The master and slave are never open together, so the new Q cannot race back to the inputs. The LED toggles once per clock cycle.</p>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Watch the highlighted block. While the clock is high the master is open and reads J and K, but the slave is closed, so Q cannot change. When the clock falls, the master closes and the slave opens, copying the master to Q. By the time the new Q feeds back, the master is already closed. One cycle, one toggle: the LED changes state once every clock cycle, not many times.</aside>
+</section>
+<section id="summary" data-transition="fade">
+<h2>Comparing the approaches</h2>
+<table class="cmp">
+<tr><th style="width:24%">Approach</th><th style="width:50%">How it behaves with J = K = 1</th><th style="width:26%">Result</th></tr>
+<tr><td>Level-triggered JK</td><td>Q follows J, K for the whole high level</td><td style="color:#A65E00">Race-around when tp &gt; tpd</td></tr>
+<tr><td>Narrow clock pulse</td><td>tp kept shorter than tpd</td><td>Fragile across devices</td></tr>
+<tr class="good"><td style="color:#0E8F85">Edge-triggered JK</td><td>Inputs sampled only at the clock edge</td><td style="color:#0E8F85">Race-free</td></tr>
+<tr class="good"><td style="color:#0E8F85">Master-slave JK</td><td>Master reads at CLK = 1, slave outputs at CLK = 0</td><td style="color:#0E8F85">Race-free</td></tr>
+</table>
+<p class="foot">Race-around in JK flip-flops</p>
+<p class="pg"></p>
+<aside>Takeaway: the race-around is a timing problem caused by feedback while the clock is high. Use an edge-triggered or master-slave JK flip-flop and the problem is gone.</aside>
+</section>
+</div>
+<div id="hud"><div id="bar"></div></div>
+<div id="hint">← → to navigate · F fullscreen</div>
+<script>
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll('section')];
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-'+(960*s)+'px,-'+(540*s)+'px) scale('+s+')';}
+function show(n){
+  cur=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.querySelectorAll('.pg').forEach(p=>p.setAttribute('data-n',i+1));});
+  slides[cur].querySelectorAll('svg').forEach(v=>{try{v.setCurrentTime(0);v.unpauseAnimations();}catch(e){}});
+  // restart CSS animations
+  slides[cur].querySelectorAll('.rise,.pa,.pb').forEach(e=>{e.style.animation='none';e.offsetHeight;e.style.animation='';});
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(cur+1));
+}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>show(e.clientX>innerWidth/2?cur+1:cur-1));
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));tx=null;});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
