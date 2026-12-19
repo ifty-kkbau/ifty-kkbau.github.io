@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Density-based clustering: DBSCAN · CSE0614125</title>
+<meta name="claude:search" content="University lecture slides on DBSCAN density-based clustering for a Data Warehousing and Mining course. Click-by-click animation on a 1D number line or 2D plane with editable points: epsilon and MinPts, core, border and noise points, neighbourhood counting with distance calculations, cluster expansion, the k-distance graph, three parameter settings and a comparison with K-means.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:24px 48px 0;max-width:1060px;width:100%;margin:0 auto}
+#tag{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#2563eb;min-height:18px}
+h1{margin:2px 0 6px;font-size:34px;line-height:1.15;letter-spacing:-.02em}
+#txt{margin:0;color:var(--mut);font-size:17px}
+.hin{animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+main{flex:1;padding:14px 48px;max-width:1200px;width:100%;margin:0 auto}
+#stage{width:100%;max-width:960px;height:auto;display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+#side{max-width:960px}main.two{display:grid;grid-template-columns:560px 1fr;gap:24px;align-items:start}main.two #stage{max-width:560px;margin:0}main.two table{font-size:14px}main.two td,main.two th{padding:4px 6px}.cmp.d2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.d2 .pn{display:block}button.on{background:#0f172a;color:#fff;border-color:#0f172a}main.ed{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}main.ed #stage{max-width:none;max-height:72vh;margin:0}main.ed #side{max-width:none}.eq{padding:6px 12px;margin:0 0 6px;border-left:4px solid #cbd5e1;background:#f8fafc;border-radius:6px;font-size:15px;line-height:1.7;animation:rise .4s both}.eq.best{border-left-color:#16a34a;background:#f0fdf4}.eq small{color:#64748b}.panel{border:1px solid var(--line);border-radius:14px;padding:6px 16px 14px}.panel button{font-size:14px;padding:6px 12px}.cl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}.panel .ctl{margin:0 0 6px}
+.pt{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1),fill .6s,opacity .4s}
+.pt.h{transform:scale(0)}.pt.new{animation:pop .4s}
+.cent{transition:transform 1s cubic-bezier(.4,0,.2,1),opacity .6s;pointer-events:none}
+.arc{transition:opacity .5s}
+.seg,.dot,.ring{transition:opacity .6s}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:5px 12px;border-bottom:2px solid var(--line)}
+td{padding:5px 12px;border-bottom:1px solid var(--line)}
+tr.in{animation:rise .45s both}
+td.min{background:#dcfce7;color:#166534;font-weight:700}
+.chip{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:1px 10px;border-radius:99px}
+.note{margin:0 0 12px;padding:10px 14px;background:#f1f5f9;border-radius:10px}
+.note.in{animation:rise .5s both}.tot{background:#eff6ff;margin-top:12px}
+.bl{list-style:none;padding:0;margin:8px 0}
+.bl li{padding:12px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s;font-size:20px}
+.bl li.on{opacity:1;transform:none}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px 20px;opacity:0;transform:translateY(14px) scale(.97);transition:all .5s}
+.card.on{opacity:1;transform:none}.card.hot{border-color:#2563eb;background:#eff6ff}
+.card h3{margin:0;font-size:21px}.card small{color:#2563eb;font-weight:700}.card p{margin:6px 0 0;font-size:16px;color:#334155}
+.mth{font:italic 24px/1.4 "Times New Roman",Georgia,serif}.pl{color:var(--mut);font-size:16px;font-style:normal}
+.ti{text-align:center;padding:40px 0}.ti h2{font-size:54px;margin:14px 0;letter-spacing:-.03em}.cc{color:#2563eb;font-weight:700;letter-spacing:.06em}
+.un{color:var(--mut)}
+.pn{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:12px;opacity:0;transform:translateY(12px);transition:all .6s}
+.pn.on{opacity:1;transform:none}.pn.win{border-color:#16a34a;background:#f0fdf4}.pn.lose{border-color:#fecaca;background:#fff7f7}
+.pn svg{width:100%;height:auto}.vw,.vl{display:none;font-weight:700}.win .vw{display:block;color:#166534}.lose .vl{display:block;color:#b91c1c}
+.bb{height:8px;background:#e2e8f0;border-radius:9px;margin-top:6px}.bb i{display:block;height:100%;background:#64748b;border-radius:9px}.win .bb i{background:#16a34a}
+.vf{opacity:0;transition:opacity .6s}.vf.on{opacity:1}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:16px;font-weight:600;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 18px;cursor:pointer}
+button:hover{background:#f8fafc}button.p{background:#0f172a;color:#fff;border-color:#0f172a}
+footer{position:sticky;bottom:0;z-index:5;background:#fff;display:flex;align-items:center;gap:12px;padding:12px 48px 16px;max-width:1060px;width:100%;margin:0 auto}
+#prog{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}#bar{height:100%;background:#2563eb;transition:width .4s}
+#cnt{color:var(--mut);font-size:14px;min-width:150px;text-align:right}
+#toast{position:fixed;left:50%;top:16px;z-index:9;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:900px){main.two,main.ed{grid-template-columns:1fr}main.ed #stage{max-height:none}.cmp.d2{grid-template-columns:1fr}}
+@media(max-width:800px){header,main,footer{padding-left:16px;padding-right:16px}h1{font-size:26px}.cards,.pn{grid-template-columns:1fr}.bl li{font-size:17px}#cnt{display:none}}
+</style>
+<style>
+.cmp.k2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.k2 .pn{display:block}
+.lg{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:14px;white-space:nowrap}.lg svg{width:16px;height:16px}
+.ty-core{color:#0f172a;font-weight:700}.ty-border{color:#b45309;font-weight:700}.ty-noise{color:#64748b;font-weight:700}
+.ct{width:100%;font-size:16px}.ct td,.ct th{vertical-align:top;padding:9px 12px}.ct tr.rw{opacity:0;transition:opacity .5s}.ct tr.rw.on{opacity:1}.ct td:first-child{font-weight:700;width:22%}
+.stp{display:inline-block;min-width:34px;text-align:center}
+@media(max-width:900px){.cmp.k2{grid-template-columns:1fr}}
+</style></head><body>
+<header><div id="tag"></div><h1 id="title"></h1><p id="txt"></p></header>
+<main><svg id="stage" viewBox="0 0 960 210"></svg><div id="side"></div></main>
+<div id="toast"></div>
+<footer><button id="pv">← Back</button><button id="rp">↻ Replay</button><button id="sk">Skip ⏭</button><button id="nx" class="p">Next →</button><div id="prog"><div id="bar"></div></div><span id="cnt"></span></footer>
+<script>
+// ===== model: DBSCAN in 1D or 2D. Every number on screen is computed from DATA, ε and MinPts =====
+const C=['#2563eb','#ef4444','#16a34a','#f59e0b','#8b5cf6','#0891b2','#db2777','#65a30d'],col=k=>C[k%C.length];
+const NAVY='#0f172a',GREY='#94a3b8',AMB='#f59e0b',NZ='#64748b';
+let DIM=1,DATA=[],SETS=[],SET=0,RINGS=true;
+const pt=(x,y)=>({x,y}),mk1=l=>l.map(x=>pt(x,0)),mk2=l=>l.map(([x,y])=>pt(x,y));
+const EX={1:{d:mk1([3,8,13,18,23,33,43,49,55,61,73,82,86,90,94]),s:[[6,3],[5,3],[10,3]]},
+ 2:{d:mk2([[10,15],[16,22],[22,14],[15,30],[24,26],[30,20],[62,70],[70,64],[66,80],[76,76],[72,88],[82,68],[80,18],[88,24],[94,14],[45,50],[50,90],[40,10]]),s:[[12,3],[12,4],[22,3]]}};
+const sortData=()=>DATA.sort((p,q)=>p.x-q.x||p.y-q.y);
+function load(){const e=EX[DIM];DATA=e.d.map(p=>({...p}));SETS=e.s.map(([e,m])=>({e,m}));sortData()}
+load();
+const f=v=>+(+v).toFixed(2),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const ord=k=>k+(k%10==1&&k%100!=11?'st':k%10==2&&k%100!=12?'nd':k%10==3&&k%100!=13?'rd':'th');
+const mk=s=>()=>(s=s*16807%2147483647)/2147483647;
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+// DBSCAN, written the way it is taught: (1) count every ε-neighbourhood, (2) mark core points, (3) grow clusters with a queue
+function dbscan(eps,mp,D=DATA){const n=D.length,dm=D.map(p=>D.map(q=>dist(p,q))),N=dm.map(r=>r.map((_,j)=>j).filter(j=>r[j]<=eps+1e-9)),
+  core=N.map(l=>l.length>=mp),lab=Array(n).fill(-1),log=[];let c=0;
+ for(let i=0;i<n;i++){if(lab[i]>=0||!core[i])continue;lab[i]=c;const Q=[i];let seed=true;
+  while(Q.length){const q=Q.shift(),add=[];if(core[q])for(const j of N[q])if(lab[j]<0){lab[j]=c;Q.push(j);add.push(j)}
+   log.push({c,q,seed,core:core[q],add,queue:Q.slice()});seed=false}c++}
+ const type=D.map((_,i)=>core[i]?'core':lab[i]>=0?'border':'noise');
+ return{eps,mp,dm,N,core,lab,log,type,nc:c}}
+const cnt=(R,t)=>R.type.filter(x=>x==t).length;
+// K-means (for the comparison slides): best of several seeded random starts
+function kmBest(D,K,tries,seed){const rn=mk(seed);let best=null;
+ for(let t=0;t<tries;t++){const ix=D.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  let c=ix.slice(0,K).map(i=>({...D[i]})),a=null;
+  for(let n=0;n<100;n++){const na=D.map(p=>{const d=c.map(m=>dist(p,m));return d.indexOf(Math.min(...d))});
+   c=c.map((m,k)=>{const g=D.filter((_,i)=>na[i]==k);return g.length?{x:mean(g.map(p=>p.x)),y:mean(g.map(p=>p.y))}:m});
+   if(a&&na.join()==a.join())break;a=na}
+  const J=D.reduce((s,p,i)=>s+dist(p,c[a[i]])**2,0);if(!best||J<best.J-1e-9)best={a,c,J}}
+ return best}
+let MKEY='',M=null;
+function prep(){const key=JSON.stringify([DIM,DATA,SETS]);if(key==MKEY)return;MKEY=key;M={runs:SETS.map(s=>dbscan(s.e,s.m))}}
+
+// ===== drawing =====
+const $=s=>document.querySelector(s),svg=$('#stage'),side=$('#side'),main=$('main'),NS='http://www.w3.org/2000/svg';
+const AY=110;let SC,timers=[];
+const SCL=()=>DIM==1?8.8:4.8,PX=p=>DIM==1?40+p.x*8.8:45+p.x*4.8,PY=p=>DIM==1?AY:495-p.y*4.8;
+function E(t,a={},p=svg){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const chip=k=>`<span class="chip" style="background:${col(k)}">C${k+1}</span>`;
+const nm=i=>'P'+(i+1),names=l=>l.length?l.map(nm).join(', '):'none';
+const lab=(p,i)=>DIM==1?`P${i+1} (${p.x})`:`P${i+1} (${p.x}, ${p.y})`;
+const crd=p=>DIM==1?`x = ${p.x}`:`(${p.x}, ${p.y})`;
+function scene(){svg.style.display='';svg.innerHTML='';main.className=DIM==2?'two':'';
+ const tx=(x,y,t,a='middle')=>E('text',{x,y,'text-anchor':a,'font-size':13,fill:'#94a3b8'}).textContent=t;
+ if(DIM==1){svg.setAttribute('viewBox','0 0 960 210');
+  E('line',{x1:30,y1:AY,x2:930,y2:AY,stroke:'#0f172a','stroke-width':3,'stroke-linecap':'round'});
+  for(let v=0;v<=100;v+=10){E('line',{x1:PX({x:v}),y1:AY+30,x2:PX({x:v}),y2:AY+38,stroke:'#cbd5e1'});tx(PX({x:v}),AY+58,v)}}
+ else{svg.setAttribute('viewBox','0 0 560 540');
+  for(let v=0;v<=100;v+=20){E('line',{x1:PX({x:v}),y1:15,x2:PX({x:v}),y2:495,stroke:'#eef2f7'});E('line',{x1:45,y1:PY({y:v}),x2:525,y2:PY({y:v}),stroke:'#eef2f7'});tx(PX({x:v}),515,v);tx(36,PY({y:v})+4,v,'end')}
+  E('line',{x1:45,y1:495,x2:525,y2:495,stroke:'#0f172a','stroke-width':2});E('line',{x1:45,y1:15,x2:45,y2:495,stroke:'#0f172a','stroke-width':2});tx(538,499,'x');tx(45,9,'y')}
+ SC={ringG:E('g'),arcs:DATA.map(()=>E('path',{fill:'none','stroke-width':2.5,class:'arc',style:'opacity:0'})),pts:[],xs:[]};
+ DATA.forEach((p,i)=>{SC.pts.push(E('circle',{cx:PX(p),cy:PY(p),r:DIM==1?11:9,fill:GREY,stroke:'#fff','stroke-width':2,class:'pt'}));
+  const x=E('text',{x:PX(p),y:PY(p)+5,'text-anchor':'middle','font-size':DIM==1?16:14,'font-weight':700,fill:NZ,style:'opacity:0;pointer-events:none'});x.textContent='×';SC.xs.push(x);
+  if(DATA.length<=24){if(DIM==1){E('text',{x:PX(p),y:AY-22,'text-anchor':'middle','font-size':11,fill:'#64748b'}).textContent=p.x;E('text',{x:PX(p),y:AY+25,'text-anchor':'middle','font-size':10,fill:'#94a3b8'}).textContent=nm(i)}
+   else E('text',{x:PX(p)+10,y:PY(p)-8,'font-size':10,fill:'#64748b'}).textContent=nm(i)}})}
+// the ε-neighbourhood: a circle of radius ε (and in 1D the interval [x − ε, x + ε] on the line)
+function ring(p,eps,op=1,lbl=false,g=SC.ringG,X=PX,Y=PY,s=SCL()){const r=eps*s,cx=X(p),cy=Y(p);
+ E('circle',{cx,cy,r,fill:AMB,'fill-opacity':.1*op,stroke:AMB,'stroke-width':2,'stroke-opacity':.85*op,'stroke-dasharray':'6 5',style:'pointer-events:none'},g);
+ if(DIM==1&&X==PX)E('rect',{x:cx-r,y:AY-5,width:2*r,height:10,rx:5,fill:AMB,opacity:.45*op,style:'pointer-events:none'},g);
+ if(lbl&&DIM==1&&X==PX)E('text',{x:cx,y:cy-r-8,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#b45309'},g).textContent='ε = '+eps;
+ else if(lbl){const ex=cx+r*.707,ey=cy-r*.707;E('line',{x1:cx,y1:cy,x2:ex,y2:ey,stroke:'#b45309','stroke-width':2},g);
+  E('text',{x:(cx+ex)/2+6,y:(cy+ey)/2-6,'font-size':14,'font-weight':700,fill:'#b45309'},g).textContent='ε = '+eps}}
+const lineD=(p,q)=>DIM==1?`M${PX(p)} ${AY-12} Q${(PX(p)+PX(q))/2} ${AY-30-Math.abs(PX(p)-PX(q))*.35} ${PX(q)} ${AY-12}`:`M${PX(p)} ${PY(p)} L${PX(q)} ${PY(q)}`;
+function tb(h,rows,last){return `<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${last!==undefined&&i<last?'':'in'}" style="animation-delay:${last===undefined?i*.05:0}s">${r.map(c=>String(c).startsWith('*')?`<td class="min">${c.slice(1)}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+const nt=h=>`<div class="note in">${h}</div>`;
+const eq=(h,cls='',d=0)=>`<div class="eq ${cls}" style="animation-delay:${d}s">${h}</div>`;
+const dcalc=(p,q)=>{const dx=p.x-q.x,dy=p.y-q.y;return DIM==1?`|${p.x} − ${q.x}| = ${f(Math.abs(dx))}`:`√((${p.x} − ${q.x})² + (${p.y} − ${q.y})²) = √(${f(dx*dx)} + ${f(dy*dy)}) = √${f(dx*dx+dy*dy)} = ${f(Math.hypot(dx,dy))}`};
+// how a point looks: core = filled, border = hollow ring in the cluster colour, noise = hollow dashed with ×
+const LK={todo:{fill:GREY,stroke:'#fff',sw:2},core:{fill:NAVY,stroke:'#fff',sw:2},low:{fill:'#fff',stroke:GREY,sw:2.5},noise:{fill:'#fff',stroke:NZ,sw:2,dash:'3 2',x:1}};
+const lkCl=(k,core)=>core?{fill:col(k),stroke:'#fff',sw:2}:{fill:'#fff',stroke:col(k),sw:3.5};
+const lkFinal=(R,i)=>R.type[i]=='noise'?LK.noise:lkCl(R.lab[i],R.core[i]);
+const ic=l=>`<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${l.fill}" stroke="${l.stroke}" stroke-width="${Math.min(l.sw,2.5)}" ${l.dash?'stroke-dasharray="2 1.5"':''}/></svg>`;
+const legend=fin=>(fin?[[lkCl(0,1),'core (filled)'],[lkCl(0,0),'border (ring)'],[LK.noise,'noise']]:[[LK.todo,'not checked yet'],[LK.core,'core'],[LK.low,'not core']]).map(([l,t])=>`<span class="lg">${ic(l)}${t}</span>`).join('');
+function paint(e,x,l,cur){e.setAttribute('fill',l.fill);e.setAttribute('stroke',cur?AMB:l.stroke);e.setAttribute('stroke-width',cur?4:l.sw);e.setAttribute('stroke-dasharray',l.dash&&!cur?l.dash:'none');x.style.opacity=l.x?1:0}
+
+// ===== one setting, as a list of click steps =====
+const stepsOf=R=>{const s=[{t:'pts'}];DATA.forEach((_,p)=>s.push({t:'nb',p}));s.push({t:'core'});R.log.forEach((_,i)=>s.push({t:'exp',i}));s.push({t:'type'});s.push({t:'res'});return s};
+function state(R,S_,n){const N=DATA.length,o={chk:-1,cur:-1,ring:-1,ring2:[],lines:[],lab:Array(N).fill(-1),fin:false};
+ for(let j=0;j<=n;j++){const t=S_[j];o.lines=[];o.ring=-1;o.cur=-1;
+  if(t.t=='nb'){o.chk=t.p;o.cur=t.p;o.ring=t.p;o.lines=R.N[t.p].filter(q=>q!=t.p).map(q=>({a:t.p,b:q,c:AMB,op:.9}))}
+  else if(t.t=='core')o.chk=N-1;
+  else if(t.t=='exp'){const L=R.log[t.i];o.chk=N-1;if(L.seed)o.lab[L.q]=L.c;L.add.forEach(a=>o.lab[a]=L.c);o.cur=L.q;
+   if(L.core){o.ring=L.q;o.lines=R.N[L.q].filter(q=>q!=L.q).map(q=>({a:L.q,b:q,c:col(L.c),op:L.add.includes(q)?.95:.3}))}}
+  else if(t.t=='type'||t.t=='res'){o.chk=N-1;o.lab=R.lab.slice();o.fin=true}}
+ return o}
+function look(R,o,i){if(o.lab[i]>=0)return lkCl(o.lab[i],R.core[i]);if(o.fin)return LK.noise;if(i<=o.chk)return R.core[i]?LK.core:LK.low;return LK.todo}
+const members=(lb,k)=>lb.map((v,i)=>v==k?i:-1).filter(i=>i>=0);
+function sideFor(R,S_,n,o){const t=S_[n],N=DATA.length,d2=DIM==2,e=R.eps,m=R.mp,nb=i=>R.N[i].length;
+ const nbRow=i=>[lab(DATA[i],i),names(R.N[i].filter(q=>q!=i)),nb(i),R.core[i]?'<span class="ty-core">core</span>':'no'];
+ if(t.t=='pts')return nt(`<b>Setting ${SRi+1}.</b> ${N} points ${d2?'on the xy plane':'on a number line'}, <b>ε = ${e}</b>, <b>MinPts = ${m}</b>.<br>Plan: count the ε-neighbourhood of every point → mark the core points → grow clusters from core points → label border and noise points.`)+nt(legend(0));
+ if(t.t=='nb'){const i=t.p,p=DATA[i],ins=R.N[i].filter(q=>q!=i),out=DATA.map((_,j)=>j).filter(j=>!R.N[i].includes(j)),c=nb(i),core=c>=m;
+  const near=out.length?out.reduce((a,j)=>R.dm[i][j]<R.dm[i][a]?j:a,out[0]):-1;
+  return nt(`<b>Neighbourhood of ${nm(i)}</b> ${crd(p)}. Which points are within ε = ${e}? ${d2?'d = √((x₁ − x₂)² + (y₁ − y₂)²)':'d = |x₁ − x₂|'}`)+
+   (ins.length?ins.map((q,k)=>eq(`d(${nm(i)}, ${nm(q)}) = ${dcalc(p,DATA[q])} ≤ ${e} ✓`,'best',k*.08)).join(''):nt('No other point is within ε.'))+
+   (near>=0?eq(`Nearest point outside: d(${nm(i)}, ${nm(near)}) = ${dcalc(p,DATA[near])} > ${e} ✗`):'')+
+   eq(`|N<sub>ε</sub>(${nm(i)})| = ${c} <small>(${nm(i)} itself + ${c-1} neighbour${c-1==1?'':'s'})</small> ${core?'≥':'<'} MinPts = ${m} → <b>${core?'core point':'not core'}</b>`,core?'best':'')+
+   tb(['Point','Neighbours within ε','|N|','Core?'],DATA.slice(0,i+1).map((_,q)=>nbRow(q)),i)}
+ if(t.t=='core'){const cs=DATA.map((_,i)=>i).filter(i=>R.core[i]);
+  return (cs.length?nt(`<b>Core points.</b> ${cs.length} of ${N} points have at least MinPts = ${m} points within ε: <b>${names(cs)}</b>.<br>The others are border or noise. Clusters grow only from core points.`):
+   nt(`<b>No core points.</b> No point has MinPts = ${m} points within ε = ${e}, so DBSCAN finds no cluster and every point is noise. A bigger ε or a smaller MinPts would help.`))+nt(legend(0))+tb(['Point','Neighbours within ε','|N|','Core?'],DATA.map((_,q)=>nbRow(q)))}
+ if(t.t=='exp'){const L=R.log[t.i],q=L.q,k=L.c,cl=[...new Set(o.lab.filter(v=>v>=0))].sort((a,b)=>a-b);
+  return (L.seed?nt(`<b>New cluster ${chip(k)}.</b> ${nm(q)} is the first core point (in the order P1, P2, …) that is not in a cluster yet, so it starts ${chip(k)}.`):'')+
+   (L.core?eq(`${nm(q)} is <b>core</b> (|N| = ${nb(q)} ≥ ${m}), so all its ε-neighbours join ${chip(k)}: ${names(R.N[q].filter(x=>x!=q))}.<br>New in ${chip(k)}: <b>${names(L.add)}</b>${L.add.length?' (added to the queue)':''}`,'best'):
+    eq(`${nm(q)} is <b>not core</b> (|N| = ${nb(q)} < ${m}). It stays in ${chip(k)} as a <b>border point</b>, but it does not expand the cluster.`))+
+   nt(`Queue still to visit: <b>${names(L.queue)}</b>${L.queue.length?'':` → ${chip(k)} is complete.`}`)+
+   tb(['Cluster','Members so far','Size'],cl.map(c=>[chip(c),names(members(o.lab,c)),members(o.lab,c).length]),cl.length-1)}
+ if(t.t=='type')return nt(`<b>Label every point.</b> Core: |N| ≥ MinPts. Border: not core, but inside a cluster (within ε of a core point). Noise: in no cluster.`)+nt(legend(1))+
+  tb(['Point','|N|','Type','Cluster'],DATA.map((p,i)=>[lab(p,i),nb(i),`<span class="ty-${R.type[i]}">${R.type[i]}</span>`,R.lab[i]>=0?chip(R.lab[i]):'—']));
+ const cl=Array.from({length:R.nc},(_,k)=>k),z=cnt(R,'noise');
+ return eq(`Clusters found: <b>${R.nc}</b> &nbsp;·&nbsp; core points: <b>${cnt(R,'core')}</b> &nbsp;·&nbsp; border points: <b>${cnt(R,'border')}</b> &nbsp;·&nbsp; noise points: <b>${z}</b>`,'best')+
+  (cl.length?tb(['Cluster','Size','Core','Border','Members'],cl.map(k=>{const mm=members(R.lab,k);return[chip(k),mm.length,mm.filter(i=>R.core[i]).length,mm.filter(i=>!R.core[i]).length,names(mm)]})):'')+
+  (z?nt(`Noise: ${names(DATA.map((_,i)=>i).filter(i=>R.type[i]=='noise'))}`):'')+
+  `<div class="note tot in">Setting ${SRi+1} (ε = ${e}, MinPts = ${m}): <b>${R.nc}</b> cluster${R.nc==1?'':'s'} and <b>${z}</b> noise point${z==1?'':'s'}. Remember these for the comparison.</div>`}
+function applyRun(R,S_,n){const o=state(R,S_,n);SC.ringG.innerHTML='';
+ if(o.ring>=0)ring(DATA[o.ring],R.eps,1,true);
+ DATA.forEach((_,i)=>paint(SC.pts[i],SC.xs[i],look(R,o,i),i==o.cur));
+ SC.arcs.forEach((p,i)=>{const a=o.lines.find(l=>l.b==i);if(a){p.setAttribute('d',lineD(DATA[a.a],DATA[i]));p.setAttribute('stroke',a.c);p.style.opacity=a.op}else p.style.opacity=0});
+ side.innerHTML=sideFor(R,S_,n,o)}
+
+// ===== slide kinds =====
+const bullets=items=>({n:items.length+1,enter(){svg.style.display='none';side.innerHTML='<ul class="bl">'+items.map(t=>`<li>${t}</li>`).join('')+'</ul>'},
+ ap(s){side.querySelectorAll('.bl li').forEach((l,i)=>l.classList.toggle('on',i<s))}});
+const cards=items=>({n:items.length+1,enter(){svg.style.display='none';side.innerHTML='<div class="cards">'+items.map(c=>`<div class="card${c[3]?' hot':''}"><small>${c[1]}</small><h3>${c[0]}</h3><p>${c[2]}</p></div>`).join('')+'</div>'},
+ ap(s){side.querySelectorAll('.card').forEach((l,i)=>l.classList.toggle('on',i<s))}});
+const ctable=(h,rows)=>({n:rows.length+1,enter(){svg.style.display='none';side.innerHTML=`<table class="ct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rw">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`},
+ ap(s){side.querySelectorAll('.ct tr.rw').forEach((l,i)=>l.classList.toggle('on',i<s))}});
+// a small fixed picture: one core, one border and one noise point
+const TY=mk2([[40,50],[46,55],[46,45],[34,52],[52,58],[78,28]]),TYE=12,TYM=4;let TYR=null,TYS=null;
+const tyX=p=>45+p.x*4.8,tyY=p=>495-p.y*4.8;
+const types={n:5,enter(){TYR=dbscan(TYE,TYM,TY);svg.style.display='';svg.innerHTML='';main.className='two';svg.setAttribute('viewBox','120 130 380 300');
+  for(let v=20;v<=90;v+=10){E('line',{x1:tyX({x:v}),y1:130,x2:tyX({x:v}),y2:430,stroke:'#f1f5f9'});E('line',{x1:120,y1:tyY({y:v}),x2:500,y2:tyY({y:v}),stroke:'#f1f5f9'})}
+  TYS={g:E('g'),ln:E('g'),pts:[],xs:[]};
+  TY.forEach((p,i)=>{TYS.pts.push(E('circle',{cx:tyX(p),cy:tyY(p),r:9,fill:GREY,stroke:'#fff','stroke-width':2,class:'pt'}));
+   const x=E('text',{x:tyX(p),y:tyY(p)+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:NZ,style:'opacity:0'});x.textContent='×';TYS.xs.push(x);
+   E('text',{x:tyX(p)+11,y:tyY(p)-9,'font-size':12,fill:'#64748b'}).textContent=nm(i)})},
+ ap(s){const R=TYR,g=TYS.g,ln=TYS.ln;g.innerHTML='';ln.innerHTML='';
+  const pick=[0,R.type.indexOf('border')>=0?R.type.lastIndexOf('border'):1,R.type.indexOf('noise')][s-1];
+  const show=(i,op,lbl)=>{ring(TY[i],TYE,op,lbl,g,tyX,tyY,4.8);R.N[i].filter(q=>q!=i).forEach(q=>E('line',{x1:tyX(TY[i]),y1:tyY(TY[i]),x2:tyX(TY[q]),y2:tyY(TY[q]),stroke:AMB,'stroke-width':2.5,opacity:op},ln))};
+  TY.forEach((_,i)=>{const fin=s==4,l=fin?lkFinal(R,i):(s&&i==pick?(R.core[i]?LK.core:R.type[i]=='noise'?LK.noise:LK.low):LK.todo);paint(TYS.pts[i],TYS.xs[i],l,s>0&&s<4&&i==pick)});
+  const cnt_=i=>R.N[i].length,why=i=>`|N<sub>ε</sub>(${nm(i)})| = ${cnt_(i)} <small>(${names(R.N[i])})</small>`;
+  if(s==0){side.innerHTML=nt(`${TY.length} points, <b>ε = ${TYE}</b>, <b>MinPts = ${TYM}</b>. For each kind of point we draw its ε-circle and count the points inside it, the point itself included.`);return}
+  if(s<4){show(pick,1,true);const i=pick;
+   if(R.core[i])side.innerHTML=nt(`<b>${nm(i)} is a core point.</b>`)+eq(`${why(i)} ≥ MinPts = ${TYM}`,'best')+nt('A core point sits in a dense region. Clusters grow from core points.');
+   else if(R.type[i]=='border'){const c=R.N[i].find(q=>R.core[q]);show(c,.45,false);
+    side.innerHTML=nt(`<b>${nm(i)} is a border point.</b>`)+eq(`${why(i)} < MinPts = ${TYM}, so it is not core.`)+eq(`But ${nm(i)} is inside the ε-circle of core point ${nm(c)}: d(${nm(i)}, ${nm(c)}) = ${f(dist(TY[i],TY[c]))} ≤ ${TYE}`,'best')+nt('A border point joins the cluster but does not expand it.')}
+   else side.innerHTML=nt(`<b>${nm(i)} is a noise point.</b>`)+eq(`${why(i)} < MinPts = ${TYM}, so it is not core.`)+eq(`No core point has ${nm(i)} inside its ε-circle. Nearest point: ${f(Math.min(...TY.map((q,j)=>j==i?1e9:dist(TY[i],q))))} away.`)+nt('Noise belongs to no cluster. K-means would have forced it into one.');return}
+  side.innerHTML=nt(legend(1))+tb(['Point','|N|','Type'],TY.map((p,i)=>[`${nm(i)} (${p.x}, ${p.y})`,cnt_(i),`<span class="ty-${R.type[i]}">${R.type[i]}</span>`]))}};
+let SR=[],SRi=0;
+const setting=r=>({n:()=>SR.length,grp:s=>{const t=SR[s];return t.t=='exp'?'x'+M.runs[r].log[t.i].c:t.t},enter(){prep();SRi=r;SR=stepsOf(M.runs[r]);scene()},
+ title:()=>`ε = ${SETS[r].e}, MinPts = ${SETS[r].m}`,
+ txt:'First count every neighbourhood, then grow clusters from core points. Press Next for every step.',ap(s){applyRun(M.runs[r],SR,s)}});
+// k-distance graph: distance from each point to its k-th nearest neighbour, k = MinPts − 1, sorted
+let KD=null;
+const kdist={n:3,enter(){if(DATA.length<3)load();prep();const m=SETS[0].m,k=Math.max(1,Math.min(m-1,DATA.length-1));
+  const rows=DATA.map((p,i)=>{const ds=DATA.map((q,j)=>({j,d:dist(p,q)})).filter(o=>o.j!=i).sort((a,b)=>a.d-b.d||a.j-b.j);return{i,j:ds[k-1].j,d:ds[k-1].d}}).sort((a,b)=>a.d-b.d||a.i-b.i);
+  const n=rows.length,mx=rows[n-1].d||1;let kn=n-1,bg=-1;
+  for(let i=0;i<n;i++){const ln=rows[0].d/mx+(rows[n-1].d-rows[0].d)/mx*(i/(n-1)),g=ln-rows[i].d/mx;if(g>bg+1e-9){bg=g;kn=i}}
+  KD={k,m,rows,kn,e:SETS[0].e};
+  svg.style.display='';svg.setAttribute('viewBox','0 0 960 300');svg.innerHTML='';
+  const px=i=>110+i*(780/Math.max(1,n-1)),py=v=>255-v/mx*215;
+  E('line',{x1:70,y1:255,x2:920,y2:255,stroke:'#94a3b8'});E('line',{x1:70,y1:30,x2:70,y2:255,stroke:'#94a3b8'});
+  E('text',{x:495,y:292,'text-anchor':'middle','font-size':14,fill:'#475569'}).textContent='Points, sorted by k-distance';
+  E('text',{x:20,y:140,'font-size':14,fill:'#475569','text-anchor':'middle',transform:'rotate(-90 20 140)'}).textContent=`${k}-distance`;
+  [0,.5,1].forEach(t=>E('text',{x:62,y:py(mx*t)+4,'text-anchor':'end','font-size':12,fill:'#94a3b8'}).textContent=f(mx*t));
+  SC={seg:[],dot:[],ring:[]};
+  rows.forEach((r,i)=>{if(i)SC.seg.push(E('line',{x1:px(i-1),y1:py(rows[i-1].d),x2:px(i),y2:py(r.d),stroke:'#2563eb','stroke-width':3,class:'seg',style:'opacity:0'}));
+   SC.dot.push(E('circle',{cx:px(i),cy:py(r.d),r:6,fill:r.d<=KD.e+1e-9?'#2563eb':'#94a3b8',class:'dot',style:'opacity:0'}))});
+  const ye=py(Math.min(KD.e,mx*1.05));
+  SC.ring=[E('circle',{cx:px(kn),cy:py(rows[kn].d),r:18,fill:'none',stroke:'#ef4444','stroke-width':3,class:'ring',style:'opacity:0'}),
+   E('text',{x:px(kn)-24,y:py(rows[kn].d)-24,'font-size':16,'font-weight':700,fill:'#ef4444','text-anchor':'end',class:'ring',style:'opacity:0'}),
+   E('line',{x1:70,y1:ye,x2:920,y2:ye,stroke:'#16a34a','stroke-width':2,'stroke-dasharray':'7 6',class:'ring',style:'opacity:0'}),
+   E('text',{x:916,y:ye-8,'font-size':13,'font-weight':700,fill:'#16a34a','text-anchor':'end',class:'ring',style:'opacity:0'})];
+  SC.ring[1].textContent=`bend ≈ ${f(rows[kn].d)}`;SC.ring[3].textContent=`ε of setting 1 = ${KD.e}`},
+ ap(s){const {k,m,rows,kn,e}=KD;SC.dot.forEach(d=>d.style.opacity=s?1:0);SC.seg.forEach(d=>d.style.opacity=s?1:0);SC.ring.forEach(r=>r.style.opacity=s>1?1:0);
+  const nc=rows.filter(r=>r.d<=e+1e-9).length;
+  side.innerHTML=(s==0?nt(`<b>Idea.</b> For every point, find the distance to its <b>k-th nearest neighbour</b>, with k = MinPts − 1 = ${m} − 1 = <b>${k}</b> (the point itself is already the first member of its neighbourhood). Points in dense regions have a small k-distance, noise has a large one. Sort the distances and plot them.`):'')+
+   (s?tb(['Rank','Point',`${ord(k)} nearest neighbour`,`${k}-distance`],rows.map((r,i)=>[i+1,lab(DATA[r.i],r.i),nm(r.j),(r.d<=e+1e-9?'*':'')+dcalc(DATA[r.i],DATA[r.j])])):'')+
+   (s>1?`<div class="note tot in">The curve is flat, then bends upward at rank ${kn+1}, where the ${k}-distance is <b>${f(rows[kn].d)}</b>. Points to the left are in dense regions, the steep part on the right is noise. Choose ε near the bend: <b>ε ≈ ${f(rows[kn].d)}</b>.<br>Setting 1 uses ε = ${e}. A point is core exactly when its ${k}-distance ≤ ε: here <b>${nc}</b> point${nc==1?'':'s'} (blue dots, green rows).</div>`:'')}};
+function ed(a){
+ if(a=='d1'||a=='d2'){DIM=a=='d1'?1:2;load()}
+ else if(a[0]=='s'&&a.length==2)SET=+a[1];
+ else if(a=='e+'||a=='e-')SETS[SET].e=Math.max(1,Math.min(40,SETS[SET].e+(a=='e+'?1:-1)));
+ else if(a=='m+'||a=='m-')SETS[SET].m=Math.max(2,Math.min(10,SETS[SET].m+(a=='m+'?1:-1)));
+ else if(a=='rg')RINGS=!RINGS;
+ else if(a=='clear')DATA=[];else if(a=='ex')load();
+ else if(a=='rnd'){const g=DIM==1?[[15,0],[50,0],[82,0]]:[[22,22],[72,72],[75,25]];DATA=[];
+  g.forEach(([cx,cy])=>{for(let i=0;i<5;i++){const j=()=>Math.round((Math.random()-.5)*(DIM==1?12:20));DATA.push(pt(Math.max(0,Math.min(100,cx+j())),DIM==2?Math.max(0,Math.min(100,cy+j())):0))}});
+  for(let i=0;i<2;i++)DATA.push(pt(Math.round(Math.random()*100),DIM==2?Math.round(Math.random()*100):0))}
+ sortData();ctl()}
+function ctl(){const b=(a,t,on)=>`<button class="${on?'on':''}" onclick="ed('${a}')">${t}</button>`;
+ side.innerHTML=`<div class="panel"><div class="cl">Dimension</div><div class="ctl">${b('d1','1D line',DIM==1)}${b('d2','2D plane',DIM==2)}</div>
+ <div class="cl">Parameter setting</div><div class="ctl">${[0,1,2].map(i=>b('s'+i,i+1,SET==i)).join('')}${b('rg',RINGS?'Hide ε circles':'Show ε circles',RINGS)}</div>
+ <div class="cl"><span style="text-transform:none">ε</span> for setting ${SET+1}</div><div class="ctl">${b('e-','−')}<b class="stp">${SETS[SET].e}</b>${b('e+','+')}</div>
+ <div class="cl">MinPts for setting ${SET+1}</div><div class="ctl">${b('m-','−')}<b class="stp">${SETS[SET].m}</b>${b('m+','+')}</div>
+ <div class="cl">Points</div><div class="ctl">${b('clear','Delete all points')}${b('ex','Example')}${b('rnd','Random points')}</div></div><div id="stat" class="note" style="margin-top:12px"></div>`;draw()}
+function draw(){scene();main.className='ed';svg.style.touchAction='none';svg.style.cursor='crosshair';svg.style.userSelect='none';
+ SC.pts.forEach(p=>p.style.cursor='grab');
+ if(RINGS)DATA.forEach(p=>ring(p,SETS[SET].e,.45));
+ stat()}
+// pointer editing: drag on empty space draws points, drag a dot moves it, tap a dot deletes it
+function at(e){const m=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+ const x=DIM==1?(m.x-40)/8.8:(m.x-45)/4.8,y=DIM==1?0:(495-m.y)/4.8;return{p:pt(cl(x),cl(y)),ux:m.x,uy:m.y,inside:x>=-2&&x<=102&&y>=-2&&y<=102}}
+const hit=(list,u)=>{let b=-1,d=DIM==1?18:16;list.forEach((p,i)=>{const v=Math.hypot(PX(p)-u.ux,PY(p)-u.uy);if(v<d){d=v;b=i}});return b};
+let DR=null;
+function down(e){if(e.button>0||DR)return;const u=at(e),i=hit(DATA,u);
+ if(i<0){if(!u.inside)return;if(DATA.length>=40)return toast('Maximum 40 points');DATA.push(u.p);DR={paint:true,last:u}}
+ else DR={obj:DATA[i],moved:false,start:u};
+ try{svg.setPointerCapture(e.pointerId)}catch(_){}
+ draw()}
+function move(e){if(!DR)return;const u=at(e);
+ if(DR.paint){if(u.inside&&DATA.length<40&&Math.hypot(u.ux-DR.last.ux,u.uy-DR.last.uy)>=(DIM==1?35:28)){DATA.push(u.p);DR.last=u;draw()}return}
+ if(!DR.moved&&Math.hypot(u.ux-DR.start.ux,u.uy-DR.start.uy)<5)return;
+ DR.moved=true;DR.obj.x=u.p.x;DR.obj.y=u.p.y;draw()}
+function up(e){if(!DR)return;
+ if(!DR.paint&&!DR.moved&&e.type=='pointerup')DATA.splice(DATA.indexOf(DR.obj),1);
+ DR=null;sortData();draw()}
+function stat(){svg.onpointerdown=down;svg.onpointermove=move;svg.onpointerup=svg.onpointercancel=up;
+ const s=$('#stat');if(!s)return;const live=DATA.length?SETS.map((q,i)=>{const R=dbscan(q.e,q.m);return `Setting ${i+1}: ε = <b>${q.e}</b>, MinPts = <b>${q.m}</b> → ${R.nc} cluster${R.nc==1?'':'s'}, ${cnt(R,'noise')} noise`}).join('<br>'):'';
+ s.innerHTML=`<b>${DATA.length}</b> points${RINGS?` · the orange circles show ε = ${SETS[SET].e} of setting ${SET+1}`:''}<br>${live}<br>Tap to <b>add</b> a point, or <b>drag to draw</b> many. Drag a point to <b>move</b> it, tap it to <b>delete</b> it.`}
+const editor={n:1,enter(){ctl()},ap(){},gate(){return DATA.length<3?'Add at least 3 points':''}};
+// small pictures for the comparison slides
+function mini(D,lk,dim,cents){if(dim==2){const sx=x=>10+x*2.8,sy=y=>290-y*2.8;return `<svg viewBox="0 0 300 300" style="border:1px solid #e2e8f0;border-radius:8px">`+
+  D.map((p,i)=>{const l=lk(i);return `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5.5" fill="${l.fill}" stroke="${l.stroke}" stroke-width="${Math.min(l.sw,2.5)}" ${l.dash?'stroke-dasharray="2.5 2"':''}/>`}).join('')+
+  (cents||[]).map((m,k)=>`<circle cx="${sx(m.x)}" cy="${sy(m.y)}" r="11" fill="${col(k)}" opacity=".85" stroke="#fff" stroke-width="2"/><text x="${sx(m.x)}" y="${sy(m.y)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">C${k+1}</text>`).join('')+'</svg>'}
+ const X=x=>40+x*8.8;return `<svg viewBox="0 0 960 100"><line x1="30" y1="50" x2="930" y2="50" stroke="#0f172a" stroke-width="3"/>`+
+  D.map((p,i)=>{const l=lk(i);return `<circle cx="${X(p.x)}" cy="50" r="11" fill="${l.fill}" stroke="${l.stroke}" stroke-width="${l.sw}" ${l.dash?'stroke-dasharray="3 2"':''}/>`}).join('')+
+  (cents||[]).map((m,k)=>`<circle cx="${X(m.x)}" cy="50" r="19" fill="${col(k)}" opacity=".85" stroke="#fff" stroke-width="3"/><text x="${X(m.x)}" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">C${k+1}</text>`).join('')+'</svg>'}
+const kmLook=a=>i=>({fill:col(a[i]),stroke:'#fff',sw:2});
+const compare={n:5,enter(){prep();svg.style.display='none';const N=DATA.length,R=M.runs,nz=R.map(r=>cnt(r,'noise')),nc=R.map(r=>r.nc);
+  const same=R.every(r=>r.lab.join()==R[0].lab.join()),mxN=Math.max(...nz),mnC=Math.min(...nc),mxC=Math.max(...nc);
+  side.innerHTML=`<div class="cmp${DIM==2?' d2':''}">`+R.map((r,i)=>`<div class="pn"><div><b>Setting ${i+1}</b><br>ε = <b>${r.eps}</b>, MinPts = <b>${r.mp}</b><br>Clusters: <b>${r.nc}</b>${r.nc?` (sizes ${Array.from({length:r.nc},(_,k)=>members(r.lab,k).length).join(', ')})`:''}<br>Core ${cnt(r,'core')} · border ${cnt(r,'border')} · noise <b>${nz[i]}</b><div class="bb" title="share of noise"><i style="width:${nz[i]/N*100}%"></i></div><small>noise: ${f(nz[i]/N*100)}% of the points</small></div>${mini(DATA,j=>lkFinal(r,j),DIM)}</div>`).join('')+'</div>'+
+   `<div class="note tot vf">${same?'All three settings gave the same clusters, so this data is not sensitive to the parameters in this range.':
+    `Most noise: <b>Setting ${nz.indexOf(mxN)+1}</b> (${mxN} points). ${mnC!=mxC?`Fewest clusters: <b>Setting ${nc.indexOf(mnC)+1}</b> (${mnC}); most clusters: <b>Setting ${nc.indexOf(mxC)+1}</b> (${mxC}).`:`Every setting found ${mnC} cluster${mnC==1?'':'s'}, but with different members.`}<br>`}
+    Smaller ε or larger MinPts demands more density: clusters break up and more points become noise. Larger ε or smaller MinPts demands less: clusters merge and noise disappears. There is no J to minimise, so use the k-distance graph and knowledge of the data.</div>`},
+ ap(s){side.querySelectorAll('.pn').forEach((p,i)=>p.classList.toggle('on',i<s));side.querySelector('.vf').classList.toggle('on',s>3)}};
+const vsKm={n:4,enter(){prep();svg.style.display='none';const R=M.runs[0],K=Math.max(2,Math.min(5,R.nc||2,DATA.length)),km=kmBest(DATA,K,20,7),N=DATA.length;
+  const nz=DATA.map((_,i)=>i).filter(i=>R.type[i]=='noise'),d2=DIM==2;
+  side.innerHTML=`<div class="cmp${d2?' k2':''}"><div class="pn"><div><b>DBSCAN</b> (setting 1)<br>ε = ${R.eps}, MinPts = ${R.mp}<br>Clusters found: <b>${R.nc}</b><br>Noise: <b>${nz.length}</b></div>${mini(DATA,j=>lkFinal(R,j),DIM)}</div>`+
+   `<div class="pn"><div><b>K-means</b> (K = ${K}, best of 20 starts)<br>J = <b>${f(km.J)}</b><br>Every point is in a cluster<br>Noise: <b>0</b></div>${mini(DATA,kmLook(km.a),DIM,km.c)}</div></div>`+
+   `<div class="note tot vf">${nz.length?`DBSCAN left <b>${names(nz)}</b> out as noise. K-means has no noise, so it put ${nz.map(i=>`${nm(i)} into ${chip(km.a[i])}`).join(', ')}, and these points pull the centroids toward them.`:'Here DBSCAN found no noise, so both methods use every point.'}
+    K-means needed K = ${K} from us${R.nc>=2?`, copied from DBSCAN’s answer`:''}. DBSCAN found ${R.nc} cluster${R.nc==1?'':'s'} by itself from ε and MinPts.</div>`},
+ ap(s){side.querySelectorAll('.pn').forEach((p,i)=>p.classList.toggle('on',i<s));side.querySelector('.vf').classList.toggle('on',s>2)}};
+// two interlocking half-moons plus three outliers: points 1–16 are moon A, 17–32 moon B
+const MO=mk2([[57,44],[58,47],[58,53],[56,60],[50,61],[47,66],[44,69],[36,72],[32,69],[28,69],[25,67],[18,61],[16,58],[14,54],[10,50],[10,41],
+ [35,41],[37,37],[35,32],[39,24],[44,21],[49,19],[50,14],[56,14],[63,15],[65,17],[70,17],[76,21],[80,27],[80,29],[82,36],[84,43],[88,62],[12,22],[60,88]]),MOE=10,MOM=3;
+const shapes={n:4,enter(){svg.style.display='none';const R=dbscan(MOE,MOM,MO),km=kmBest(MO,2,20,3),tr=MO.map((_,i)=>i<16?0:i<32?1:-1);
+  const a=[0,1].map(k=>MO.filter((_,i)=>tr[i]==0&&km.a[i]==k).length),b=[0,1].map(k=>MO.filter((_,i)=>tr[i]==1&&km.a[i]==k).length),mix=Math.min(a[1]+b[0],a[0]+b[1]);
+  const pure=Array.from({length:R.nc},(_,k)=>new Set(MO.map((_,i)=>i).filter(i=>R.lab[i]==k).map(i=>tr[i])).size==1).every(Boolean),z=cnt(R,'noise');
+  side.innerHTML=`<div class="cmp k2"><div class="pn"><div><b>DBSCAN</b>, ε = ${MOE}, MinPts = ${MOM}<br>Clusters: <b>${R.nc}</b> · noise: <b>${z}</b></div>${mini(MO,j=>lkFinal(R,j),2)}</div>`+
+   `<div class="pn"><div><b>K-means</b>, K = 2<br>J = <b>${f(km.J)}</b> · noise: <b>0</b></div>${mini(MO,kmLook(km.a),2,km.c)}</div></div>`+
+   `<div class="note tot vf">K-means cuts the plane with a straight line halfway between its two centroids, so <b>${mix}</b> of the 32 moon points land in the other moon’s cluster, and the 3 outliers are forced into clusters too.<br>DBSCAN follows the chain of dense points along each curve: ${R.nc} clusters${pure?', each one a whole moon':''}, and ${z} outlier${z==1?'':'s'} marked as noise.</div>`},
+ ap(s){side.querySelectorAll('.pn').forEach((p,i)=>p.classList.toggle('on',i<s));side.querySelector('.vf').classList.toggle('on',s>2)}};
+const title={n:1,enter(){svg.style.display='none';side.innerHTML='<div class="ti"><div class="cc">Data Warehousing and Mining · CSE0614125</div><h2>Density-based clustering: DBSCAN</h2><p style="font-size:22px;margin:4px">Imran Ifty</p><p class="un">Khulna Khan Bahadur Ahsanullah University</p></div>'},ap(){}};
+
+const S=[
+ {tag:'',title:'',txt:'',...title},
+ {tag:'Introduction',title:'Why another clustering method?',txt:'',...bullets([
+  'K-means needs <b>K</b> in advance, finds only <b>round</b> groups around a centroid, and forces every <b>outlier</b> into some cluster.',
+  'Real groups are often long, curved or irregular: roads, rivers, crime hot spots, GPS tracks, shapes in images.',
+  '<b>Density-based</b> idea: a cluster is a region where points are <b>packed closely</b>, separated from other clusters by regions where points are <b>sparse</b>.',
+  '<b>DBSCAN</b> = Density-Based Spatial Clustering of Applications with Noise (Ester, Kriegel, Sander and Xu, 1996).',
+  'It finds the number of clusters by itself and labels isolated points as <b>noise</b>.'])},
+ {tag:'DBSCAN',title:'Two parameters, three kinds of points',txt:'Everything DBSCAN does is decided by ε and MinPts.',...cards([
+  ['ε (epsilon)','Parameter','The radius of the neighbourhood around each point.',1],
+  ['MinPts','Parameter','The minimum number of points, the point itself included, inside the ε-circle for the region to count as dense.',1],
+  ['Core point','Dense','Has at least MinPts points within ε. Clusters grow from core points.'],
+  ['Border point','Edge of a cluster','Fewer than MinPts points within ε, but lies within ε of a core point. It joins the cluster but does not expand it.'],
+  ['Noise point','Outlier','Not core, and not within ε of any core point. It belongs to no cluster.'],
+  ['Density-reachable','Chain','q is reachable from p when a chain of core points links them, each step at most ε long.']])},
+ {tag:'DBSCAN',title:'Core, border and noise',txt:'Count the points inside the ε-circle, the point itself included.',...types},
+ {tag:'DBSCAN',title:'Algorithm and notation',txt:'Data set D · points p, q (a number in 1D, a pair (x, y) in 2D) · radius ε · density threshold MinPts',...bullets([
+  '<div class="mth">N<sub>ε</sub>(p) = { q ∈ D : dist(p, q) ≤ ε }</div><span class="pl">ε-neighbourhood: every point within distance ε of p, p itself included. 1D: dist = |p − q|. 2D: dist = √((x<sub>p</sub> − x<sub>q</sub>)² + (y<sub>p</sub> − y<sub>q</sub>)²).</span>',
+  '<div class="mth">p is core ⇔ |N<sub>ε</sub>(p)| ≥ MinPts</div><span class="pl">A core point has a dense neighbourhood.</span>',
+  '<div class="mth">q is directly density-reachable from p ⇔ p is core and q ∈ N<sub>ε</sub>(p)</div><span class="pl">Chains of such steps make q density-reachable. A cluster is everything density-reachable from one core point.</span>',
+  '<div class="mth">For each core point p not yet in a cluster: start a new cluster</div><span class="pl">Expand: put p in a queue. Take a point q from the queue. If q is core, every neighbour of q that is in no cluster joins this cluster and the queue. Repeat until the queue is empty.</span>',
+  '<div class="mth">Points in no cluster are noise</div><span class="pl">Border points are in a cluster but not core. The cost is O(n²) with a full distance table, about O(n log n) with a spatial index.</span>'])},
+ {tag:'DBSCAN',title:'How to find ε: the k-distance graph',txt:'Sort every point’s distance to its k-th nearest neighbour and look for the bend.',...kdist},
+ {tag:'The problem',title:'Build your own data',txt:'Choose 1D or 2D, draw the points, and set ε and MinPts for each of the three settings. Then press Next to play it.',...editor},
+ ...[0,1,2].map(r=>({tag:`The problem · Setting ${r+1} of 3`,...setting(r)})),
+ {tag:'The problem',title:'Compare the three settings',txt:'Same data, different ε and MinPts.',...compare},
+ {tag:'DBSCAN vs K-means',title:'The same data with K-means',txt:'K-means is given K = the number of clusters DBSCAN found in setting 1.',...vsKm},
+ {tag:'DBSCAN vs K-means',title:'Shapes K-means cannot find',txt:'Two half-moons and three outliers. Both results are computed live.',...shapes},
+ {tag:'DBSCAN vs K-means',title:'Side by side',txt:'',...ctable(['','K-means','DBSCAN'],[
+  ['You choose','K, the number of clusters','ε and MinPts'],
+  ['Number of clusters','Fixed by you','Found from the data'],
+  ['Cluster shape','Round, convex groups around a centroid','Any shape that dense points connect'],
+  ['Outliers','Forced into a cluster; they pull the means','Labelled noise and left out'],
+  ['Repeat runs','Depend on the random start: run several times','Same core points and noise every time; only a border point near two clusters may change'],
+  ['Different densities','Copes when groups are similar in size','Struggles: one ε cannot fit dense and sparse clusters at once'],
+  ['Cost','O(n · K · rounds), very fast','O(n²) simple, about O(n log n) with a spatial index']])},
+ {tag:'Summary',title:'What we learned',txt:'',...bullets([
+  'DBSCAN counts the ε-neighbourhood of every point. Points with at least MinPts points inside are <b>core</b>.',
+  'Clusters grow from core points through chains of core points. <b>Border</b> points join but do not expand; everything else is <b>noise</b>.',
+  'No K needed, any shape, and outliers are found instead of forced into a cluster.',
+  'Choose ε with the <b>k-distance graph</b> (k = MinPts − 1). A common rule for MinPts is at least dimension + 1, often 2 × dimension.',
+  'Limits: clusters of very different density, and high-dimensional data where all distances look alike.',
+  '<b>Questions?</b>'])}];
+
+// ===== navigation: nothing plays by itself, every step waits for a click =====
+let cur=0,st=0,nn=1;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)};
+function ui(){$('#bar').style.width=(cur/(S.length-1)*100)+'%';$('#cnt').textContent=`Slide ${cur+1}/${S.length} · click ${st+1}/${nn}`;$('#nx').textContent=cur==S.length-1&&st==nn-1?'Restart':'Next →'}
+const val=v=>typeof v=='function'?v():v;
+function enter(i,s){timers.forEach(clearTimeout);timers=[];svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;svg.style.touchAction=svg.style.cursor=svg.style.userSelect='';DR=null;cur=i;const sl=S[i];side.innerHTML='';main.className='';sl.enter();
+ $('#tag').textContent=sl.tag;$('#title').textContent=val(sl.title);$('#txt').textContent=val(sl.txt);
+ for(const id of['#tag','#title','#txt']){const e=$(id);e.classList.remove('hin');void e.offsetWidth;e.classList.add('hin')}
+ nn=val(sl.n);st=s<0?nn-1:Math.min(s,nn-1);sl.ap(st);ui()}
+function next(){const sl=S[cur];if(st<nn-1){st++;sl.ap(st);ui()}else{const m=sl.gate&&sl.gate();if(m)return toast(m);enter(cur<S.length-1?cur+1:0,0)}}
+function skip(){const sl=S[cur];if(st>=nn-1)return;let t=nn-1;if(sl.grp){const g=sl.grp(st);for(let j=st+1;j<nn;j++)if(sl.grp(j)!=g){t=j;break}}st=t;sl.ap(st);ui()}
+function back(){if(st>0){st--;S[cur].ap(st);ui()}else if(cur>0)enter(cur-1,-1)}
+$('#nx').onclick=next;$('#pv').onclick=back;$('#rp').onclick=()=>enter(cur,0);$('#sk').onclick=skip;
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key))back();else if(e.key=='s')skip()});
+enter(0,0);
+</script></body></html>
