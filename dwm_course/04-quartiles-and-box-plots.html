@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 4: Quartiles, Outliers and Box Plots | DWM</title>
+<meta name="description" content="Median, quartiles, IQR and outliers, and how to draw and read a box plot.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 4</p>
+<h1>Quartiles, Outliers and Box Plots</h1>
+<p>Median, quartiles, IQR and outliers, and how to draw and read a box plot.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/04-quartiles-and-box-plots-notes.pdf" download>Lecture notes (PDF, 161 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#quartiles">Quartiles</a></li>
+<li><a href="#odd">Worked example 1: an odd number of values</a></li>
+<li><a href="#design">Box plot design</a></li>
+<li><a href="#even">Worked example 2: an even number of values</a></li>
+<li><a href="#read">Reading and comparing box plots</a></li>
+<li><a href="#methods">Why does software give a different answer?</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="quartiles">
+<h2>Quartiles</h2>
+<p>Quartiles are three points that cut sorted data into four equal parts.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row">Q1, first quartile</th><td>25% of the data is below it</td></tr>
+<tr><th scope="row">Q2, median</th><td>50% is below it</td></tr>
+<tr><th scope="row">Q3, third quartile</th><td>75% is below it</td></tr>
+<tr><th scope="row">IQR = Q3 − Q1</th><td>Interquartile range: the spread of the middle 50%</td></tr>
+</tbody></table></div>
+<h3>How to find them</h3>
+<ol><li>Sort the data.</li><li>Find the median. This is Q2.</li><li>Q1 is the median of the lower half. Q3 is the median of the upper half. If the number of values is odd, leave the median out of both halves.</li></ol>
+</section>
+
+<section id="odd">
+<h2>Worked example 1: an odd number of values</h2>
+<p>Marks of 11 students in Section A:</p>
+<div class="f"><p>68, 42, 75, 58, 98, 63, 55, 72, 60, 70, 65</p></div>
+<p><b>Sort</b> and mark the parts:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Lower half</th><th scope="col">Median</th><th scope="col">Upper half</th></tr></thead>
+<tbody>
+<tr><td>42, 55, <b>58</b>, 60, 63</td><td><mark>65</mark></td><td>68, 70, <b>72</b>, 75, 98</td></tr>
+</tbody></table></div>
+<ul><li>Q2 is the 6th of 11 values: 65</li><li>Q1 is the middle of the lower half: 58</li><li>Q3 is the middle of the upper half: 72</li><li>IQR = 72 − 58 = <mark>14</mark></li></ul>
+<h3>Five-number summary</h3>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Min</th><th scope="col">Q1</th><th scope="col">Median</th><th scope="col">Q3</th><th scope="col">Max</th></tr></thead>
+<tbody>
+<tr><td>42</td><td>58</td><td>65</td><td>72</td><td>98</td></tr>
+</tbody></table></div>
+<h3>Outliers: the 1.5 × IQR rule</h3>
+<div class="f"><p>Lower fence = Q1 − 1.5 × IQR = 58 − 1.5 × 14 = 58 − 21 = 37</p><p>Upper fence = Q3 + 1.5 × IQR = 72 + 21 = 93</p></div>
+<p>A value outside the fences is a possible outlier. 98 is above 93, so <mark>98 is an outlier</mark>. The lowest mark, 42, is above 37, so it is not.</p>
+</section>
+
+<section id="design">
+<h2>Box plot design</h2>
+<p>A box plot is a drawing of these numbers. Draw it in five steps:</p>
+<ol><li>Draw a scale that covers all the data, here 30 to 100.</li><li>Draw a <b>box</b> from Q1 (58) to Q3 (72). Its length is the IQR.</li><li>Draw a <b>line</b> inside the box at the median (65).</li><li>Draw <b>whiskers</b> to the smallest and largest values that are not outliers: 42 and 75. A whisker stops at a real data value, not at the fence.</li><li>Mark each <b>outlier</b> with its own circle: 98.</li></ol>
+<div class="plot">
+<div class="row" role="img" aria-label="Box plot of Section A: whisker 42, Q1 58, median 65, Q3 72, whisker 75, outliers 98"><span class="name">Section A</span><i class="wh" style="left:17.14%;width:47.14%"></i><i class="cap" style="left:17.14%"></i><i class="cap" style="left:64.29%"></i><i class="box" style="left:40.00%;width:20.00%"></i><i class="med" style="left:50.00%"></i><i class="out" style="left:97.14%"></i><span class="val up" style="left:17.14%">42</span><span class="val up" style="left:64.29%">75</span><span class="val up" style="left:97.14%">98</span><span class="val" style="left:40.00%">58</span><span class="val" style="left:50.00%">65</span><span class="val" style="left:60.00%">72</span></div>
+<div class="scale"><span style="left:0.00%">30</span><span style="left:14.29%">40</span><span style="left:28.57%">50</span><span style="left:42.86%">60</span><span style="left:57.14%">70</span><span style="left:71.43%">80</span><span style="left:85.71%">90</span><span style="left:100.00%">100</span></div>
+</div><div class="t"><table>
+<thead><tr><th scope="col">Part of the plot</th><th scope="col">Section A</th></tr></thead>
+<tbody>
+<tr><th scope="row">Left whisker end</th><td>42 (smallest value ≥ 37)</td></tr>
+<tr><th scope="row">Box</th><td>58 to 72</td></tr>
+<tr><th scope="row">Line in the box</th><td>65</td></tr>
+<tr><th scope="row">Right whisker end</th><td>75 (largest value ≤ 93)</td></tr>
+<tr><th scope="row">Circle</th><td>98</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="even">
+<h2>Worked example 2: an even number of values</h2>
+<p>Marks of 12 students in Section B, sorted. The two halves have 6 values each:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Lower half</th><th scope="col">Upper half</th></tr></thead>
+<tbody>
+<tr><td>12, 15, <b>18, 22</b>, 25, 25</td><td>31, 36, <b>38, 44</b>, 52, 60</td></tr>
+</tbody></table></div>
+<ul><li>Q2 = (25 + 31) / 2 = 28, the mean of the 6th and 7th values</li><li>Q1 = (18 + 22) / 2 = 20</li><li>Q3 = (38 + 44) / 2 = 41</li><li>IQR = 41 − 20 = 21</li><li>Fences: 20 − 31.5 = −11.5 and 41 + 31.5 = 72.5. Every mark is inside, so there is no outlier.</li></ul>
+</section>
+
+<section id="read">
+<h2>Reading and comparing box plots</h2>
+<p>Box plots are most useful side by side on one scale.</p>
+<div class="plot">
+<div class="row" role="img" aria-label="Box plot of Section A: whisker 42, Q1 58, median 65, Q3 72, whisker 75, outliers 98"><span class="name">Section A</span><i class="wh" style="left:42.00%;width:33.00%"></i><i class="cap" style="left:42.00%"></i><i class="cap" style="left:75.00%"></i><i class="box" style="left:58.00%;width:14.00%"></i><i class="med" style="left:65.00%"></i><i class="out" style="left:98.00%"></i><span class="val up" style="left:42.00%">42</span><span class="val up" style="left:75.00%">75</span><span class="val up" style="left:98.00%">98</span><span class="val" style="left:58.00%">58</span><span class="val" style="left:65.00%">65</span><span class="val" style="left:72.00%">72</span></div>
+<div class="row" role="img" aria-label="Box plot of Section B: whisker 12, Q1 20, median 28, Q3 41, whisker 60, outliers none"><span class="name">Section B</span><i class="wh" style="left:12.00%;width:48.00%"></i><i class="cap" style="left:12.00%"></i><i class="cap" style="left:60.00%"></i><i class="box" style="left:20.00%;width:21.00%"></i><i class="med" style="left:28.00%"></i><span class="val up" style="left:12.00%">12</span><span class="val up" style="left:60.00%">60</span><span class="val" style="left:20.00%">20</span><span class="val" style="left:28.00%">28</span><span class="val" style="left:41.00%">41</span></div>
+<div class="scale"><span style="left:0.00%">0</span><span style="left:10.00%">10</span><span style="left:20.00%">20</span><span style="left:30.00%">30</span><span style="left:40.00%">40</span><span style="left:50.00%">50</span><span style="left:60.00%">60</span><span style="left:70.00%">70</span><span style="left:80.00%">80</span><span style="left:90.00%">90</span><span style="left:100.00%">100</span></div>
+</div>
+<ul><li><b>Centre:</b> the median of A is 65 and of B is 28, so A did much better.</li><li><b>Spread:</b> the IQR of A is 14 and of B is 21, so the marks in B vary more.</li><li><b>Shape:</b> in A the median is in the middle of the box (7 on each side), so the middle half is symmetric. In B it is nearer to Q1 (8 on the left, 13 on the right), so B is skewed to the right.</li><li><b>Outliers:</b> A has one, 98. B has none.</li></ul>
+<p>A box plot does not show the number of students or whether the data has two peaks. Use a histogram for that.</p>
+</section>
+
+<section id="methods">
+<h2>Why does software give a different answer?</h2>
+<p>There is more than one accepted rule for quartiles. For Section A:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Q1</th><th scope="col">Q3</th></tr></thead>
+<tbody>
+<tr><th scope="row">Median of halves (this page)</th><td>58</td><td>72</td></tr>
+<tr><th scope="row">Position (n + 1) / 4 and 3(n + 1) / 4</th><td>3rd value = 58</td><td>9th value = 72</td></tr>
+<tr><th scope="row">Linear interpolation (Excel QUARTILE.INC, NumPy default)</th><td>59</td><td>71</td></tr>
+</tbody></table></div>
+<p>All are correct. In an exam, write which method you used.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Find the quartiles, the IQR and any outlier for 2, 3, 4, 4, 5, 6, 7, 20. Then draw the box plot.</summary>
+<p>Lower half 2, 3, 4, 4 gives Q1 = 3.5. Upper half 5, 6, 7, 20 gives Q3 = 6.5. Median = (4 + 5) / 2 = 4.5. IQR = 3.</p><p>Fences: 3.5 − 4.5 = −1 and 6.5 + 4.5 = 11. So 20 is an outlier, and the whiskers end at 2 and 7.</p><div class="plot">
+<div class="row" role="img" aria-label="Box plot of Answer: whisker 2, Q1 3.5, median 4.5, Q3 6.5, whisker 7, outliers 20"><span class="name">Answer</span><i class="wh" style="left:9.09%;width:22.73%"></i><i class="cap" style="left:9.09%"></i><i class="cap" style="left:31.82%"></i><i class="box" style="left:15.91%;width:13.64%"></i><i class="med" style="left:20.45%"></i><i class="out" style="left:90.91%"></i><span class="val up" style="left:9.09%">2</span><span class="val up" style="left:31.82%">7</span><span class="val up" style="left:90.91%">20</span><span class="val" style="left:15.91%">3.5</span><span class="val" style="left:20.45%">4.5</span><span class="val" style="left:29.55%">6.5</span></div>
+<div class="scale"><span style="left:0.00%">0</span><span style="left:9.09%">2</span><span style="left:18.18%">4</span><span style="left:27.27%">6</span><span style="left:36.36%">8</span><span style="left:45.45%">10</span><span style="left:54.55%">12</span><span style="left:63.64%">14</span><span style="left:72.73%">16</span><span style="left:81.82%">18</span><span style="left:90.91%">20</span><span style="left:100.00%">22</span></div>
+</div>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="03-binning-and-data-smoothing.html">Previous: Binning and Data Smoothing</a> <a href="05-data-warehouse-oltp-olap.html">Next: Data Warehouse, OLTP and OLAP</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html" aria-current="page">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

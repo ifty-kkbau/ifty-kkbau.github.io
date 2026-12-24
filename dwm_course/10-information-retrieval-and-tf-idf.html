@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 10: Information Retrieval and TF-IDF | DWM</title>
+<meta name="description" content="How a search engine weighs words and ranks documents.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 10</p>
+<h1>Information Retrieval and TF-IDF</h1>
+<p>How a search engine weighs words and ranks documents.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/10-information-retrieval-and-tf-idf-slides.pdf" download>Lecture slides (PDF, 427 KB)</a></li>
+<li><a href="notes/10-information-retrieval-and-tf-idf-notes.pdf" download>Lecture notes (PDF, 203 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#problem">The problem</a></li>
+<li><a href="#terms">From text to index terms</a></li>
+<li><a href="#matrix">Term–document matrix</a></li>
+<li><a href="#tfidf">TF-IDF</a></li>
+<li><a href="#rank">Worked example: rank the documents for “cat mouse”</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+</section>
+
+<section id="problem">
+<h2>The problem</h2>
+<p>A user types “how to implement apriori algorithm in python”. Thousands of documents contain some of these words. Which one should come first? <b>Information retrieval</b> (IR) answers this with a <b>ranking function</b> that gives each document a score.</p>
+<h3>An IR model has four parts</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row">D</th><td>Representations of the documents</td></tr>
+<tr><th scope="row">Q</th><td>Representations of the queries</td></tr>
+<tr><th scope="row">F</th><td>The framework: sets, vectors or probability</td></tr>
+<tr><th scope="row">R(q, d)</th><td>The ranking function, a score for document d and query q</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="terms">
+<h2>From text to index terms</h2>
+<ol><li><b>Text</b>: I’m trying to implement the Apriori algorithm</li><li><b>Lower case, split</b>: i’m, trying, to, implement, the, apriori, algorithm</li><li><b>Remove stop words</b>: trying, implement, apriori, algorithm</li><li><b>Stemming</b>: try, implement, apriori, algorithm</li></ol>
+<p>The <b>vocabulary</b> is the set of all different terms in the collection. A <b>bag of words</b> keeps how many times each term occurs and ignores the order.</p>
+</section>
+
+<section id="matrix">
+<h2>Term–document matrix</h2>
+<p>The rest of the page uses three documents:</p>
+<ul><li><b>D1:</b> the cat sat on the mat (6 words)</li><li><b>D2:</b> the dog sat on the log (6 words)</li><li><b>D3:</b> the cat chased the mouse (5 words)</li></ul>
+<p>The binary matrix has 1 if the term is in the document. Four terms are shown:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Term</th><th scope="col">D1</th><th scope="col">D2</th><th scope="col">D3</th></tr></thead>
+<tbody>
+<tr><th scope="row">cat</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">dog</th><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">sat</th><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">mouse</th><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<h3>Term–term correlation</h3>
+<p>Two terms are related if they occur in the same documents. Count the documents that contain both:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col"></th><th scope="col">cat</th><th scope="col">dog</th><th scope="col">sat</th><th scope="col">mouse</th></tr></thead>
+<tbody>
+<tr><th scope="row">cat</th><td>2</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">dog</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">sat</th><td>1</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><th scope="row">mouse</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<p>Example: cat and sat are both in D1 only, so the count is 1. Cat and dog never meet, so it is 0. The diagonal is the number of documents with that term. If you only need “together or not”, write 1 for every count above 0.</p>
+</section>
+
+<section id="tfidf">
+<h2>TF-IDF</h2>
+<p>A term is important for a document if it occurs often <em>there</em> and rarely <em>elsewhere</em>.</p>
+<div class="f"><p>TF(t, d) = times t occurs in d / total terms in d</p><p>IDF(t) = log<sub>10</sub>( N / df )</p><p>TF-IDF = TF × IDF</p></div>
+<p>N is the number of documents, and df is the number of documents that contain the term.</p>
+<h3>Step 1. TF</h3>
+<p>“the” occurs 2 times in 6 words in D1: 2/6 = 0.333. In D3 it occurs 2 times in 5 words: 2/5 = 0.400.</p>
+<h3>Step 2. IDF</h3>
+<p>N = 3. For cat, df = 2, so IDF = log(3/2) = 0.176. For mat, df = 1, so IDF = log 3 = 0.477. For the, df = 3, so IDF = log 1 = 0.</p>
+<h3>Step 3. Multiply</h3>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Term</th><th scope="col">TF D1</th><th scope="col">TF D2</th><th scope="col">TF D3</th><th scope="col">df</th><th scope="col">IDF</th><th scope="col">TF-IDF D1</th><th scope="col">TF-IDF D2</th><th scope="col">TF-IDF D3</th></tr></thead>
+<tbody>
+<tr><th scope="row">the</th><td>0.333</td><td>0.333</td><td>0.400</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">cat</th><td>0.167</td><td>0</td><td>0.200</td><td>2</td><td>0.176</td><td>0.029</td><td>0</td><td>0.035</td></tr>
+<tr><th scope="row">sat</th><td>0.167</td><td>0.167</td><td>0</td><td>2</td><td>0.176</td><td>0.029</td><td>0.029</td><td>0</td></tr>
+<tr><th scope="row">on</th><td>0.167</td><td>0.167</td><td>0</td><td>2</td><td>0.176</td><td>0.029</td><td>0.029</td><td>0</td></tr>
+<tr><th scope="row">mat</th><td>0.167</td><td>0</td><td>0</td><td>1</td><td>0.477</td><td><mark>0.080</mark></td><td>0</td><td>0</td></tr>
+<tr><th scope="row">dog</th><td>0</td><td>0.167</td><td>0</td><td>1</td><td>0.477</td><td>0</td><td><mark>0.080</mark></td><td>0</td></tr>
+<tr><th scope="row">log</th><td>0</td><td>0.167</td><td>0</td><td>1</td><td>0.477</td><td>0</td><td><mark>0.080</mark></td><td>0</td></tr>
+<tr><th scope="row">chased</th><td>0</td><td>0</td><td>0.200</td><td>1</td><td>0.477</td><td>0</td><td>0</td><td><mark>0.095</mark></td></tr>
+<tr><th scope="row">mouse</th><td>0</td><td>0</td><td>0.200</td><td>1</td><td>0.477</td><td>0</td><td>0</td><td><mark>0.095</mark></td></tr>
+</tbody></table></div>
+<p>“the” is the most frequent word, but its weight is 0 because it is in every document. The best words are the ones that make a document different: mat for D1, dog and log for D2, chased and mouse for D3.</p>
+<h3>Other forms of IDF</h3>
+<p>Some books and tools use log(N / (1 + df)). The 1 avoids division by zero for a term that is in no document. The numbers then change: a term in every document gets a small negative weight. Always write which form you use.</p>
+</section>
+
+<section id="rank">
+<h2>Worked example: rank the documents for “cat mouse”</h2>
+<p>A simple ranking function adds the TF-IDF weights of the query terms:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Document</th><th scope="col">cat</th><th scope="col">mouse</th><th scope="col">Score</th><th scope="col">Rank</th></tr></thead>
+<tbody>
+<tr><th scope="row">D1</th><td>0.029</td><td>0</td><td>0.029</td><td>2</td></tr>
+<tr><th scope="row">D2</th><td>0</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><th scope="row">D3</th><td>0.035</td><td>0.095</td><td><mark>0.131</mark></td><td>1</td></tr>
+</tbody></table></div>
+<p>D3 is first because it has both words, and mouse is rare. D2 has neither, so it is not shown to the user.</p>
+<p>Another common choice is the cosine similarity between the query vector and each document vector. See <a href="08-similarity-and-distance-measures.html#cosine">Lecture 8</a>.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Rank the three documents for the query “dog sat”.</summary>
+<p>dog in D2: 0.080. sat in D1 and D2: 0.029 each. Scores: D2 = 0.080 + 0.029 = <b>0.109</b>, D1 = 0.029, D3 = 0. The order is D2, D1, D3.</p>
+</details><details>
+<summary>A term occurs 3 times in a document of 100 words. The collection has 10,000 documents and 100 of them contain the term. Find TF-IDF.</summary>
+<p>TF = 3/100 = 0.03. IDF = log(10,000/100) = log 100 = 2. TF-IDF = <b>0.06</b>.</p>
+</details>
+</section>
+
+<section id="refs">
+<h2>References</h2>
+<ul class="small"><li>R. Baeza-Yates and B. Ribeiro-Neto, <i>Modern Information Retrieval</i>, ACM Press, 1999.</li><li>D. Jurafsky, <i>Speech and Language Processing</i>, 2024.</li><li>S. Deerwester and others, “Indexing by latent semantic analysis”, <i>Journal of the American Society for Information Science</i> 41(6), 1990, pages 391–407.</li></ul>
+</section>
+
+<p class="prevnext noprint"><a href="09-association-rules-and-apriori.html">Previous: Association Rules and the Apriori Algorithm</a> <a href="slides/11-k-means-clustering.html">Next: K-Means Clustering</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html" aria-current="page">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

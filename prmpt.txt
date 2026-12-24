@@ -1,0 +1,69 @@
+Build a course website in plain HTML and CSS. No JavaScript, no images, no icons. Use the attached style.css without changing it. Follow this structure exactly.
+
+COURSE DETAILS
+Course name: [Course Name]
+Course code: [Code]
+Instructor: [Name, Title, Department, University]
+Text book: [Author, Title, Edition]
+Folder name: [short_name]_course
+Topics, in parts:
+  Part 1. [Part name]: [topic], [topic]
+  Part 2. [Part name]: [topic], [topic]
+
+FOLDERS
+index.html                 landing page, already exists
+[short_name]_course/
+  index.html               course page
+  01-topic-name.html       one page per lecture
+  02-topic-name.html
+  style.css
+  slides/01-topic-name-slides.pdf
+  notes/01-topic-name-notes.pdf
+
+NAMING
+- File names: two-digit number, then the topic in lowercase with hyphens.
+- Use the full topic name in Title Case, the same on every page.
+- Lecture numbers continue across the parts.
+
+EVERY COURSE AND LECTURE PAGE, in this order
+1. <header>: course name linking to index.html, then course code and instructor
+2. <div class="page"> holding <main> first, then <nav>
+3. <nav>: "All courses" (../index.html), "Course page" (index.html), then a numbered list of all lectures. Mark the current page with aria-current="page".
+4. <footer>: department and university
+
+COURSE PAGE (index.html), inside <main>
+1. <h1> course name and a short introduction
+2. Course Information: table with course code, instructor, text book
+3. Lecture Notes and Slides: table with columns No., Topic, Slides, Notes
+   - one heading row for each part
+   - topic is a link with a one-line description under it
+   - download links show file type and size; use – if there is no file
+4. How to Study: 3 short steps
+
+LECTURE PAGE, inside <main>
+1. "Lecture N", <h1> topic name, one-line summary
+2. Downloads: slides and notes with file sizes
+3. Contents: links to each section on the page
+4. Topic sections, each <section id="..."> with an <h2>:
+   - what it is and why it is used
+   - the method or formula
+   - worked examples with real numbers, every step shown
+   - a comparison table where two methods are similar
+5. Practice: questions in <details>, with the full answer inside
+6. Previous and Next lecture links
+
+LANDING PAGE
+Only add one entry to the course list, above the "ADD A NEW COURSE" comment:
+<li>
+<h3><a href="[short_name]_course/index.html">[Course Name]</a></h3>
+<p>[Code]</p>
+<p>[One line about the course.]</p>
+</li>
+
+RULES
+- Use simple English and short paragraphs.
+- Put tables in <div class="t"> and formulas in <div class="f">.
+- Draw any needed diagram with HTML and CSS only, in a separate diagrams.css.
+- Make a notes PDF from each lecture page using the print styles in style.css.
+- Check every calculation and every link.
+- Do not change other course folders.

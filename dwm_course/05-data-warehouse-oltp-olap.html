@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 5: Data Warehouse, OLTP and OLAP | DWM</title>
+<meta name="description" content="Why a business keeps two kinds of database, and how ETL moves the data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 5</p>
+<h1>Data Warehouse, OLTP and OLAP</h1>
+<p>Why a business keeps two kinds of database, and how ETL moves the data.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/05-data-warehouse-oltp-olap-notes.pdf" download>Lecture notes (PDF, 163 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#warehouse">What is a data warehouse?</a></li>
+<li><a href="#two">OLTP and OLAP</a></li>
+<li><a href="#example">Worked example: one shop, two kinds of work</a></li>
+<li><a href="#etl">ETL: how data reaches the warehouse</a></li>
+<li><a href="#architecture">Three-tier architecture</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="warehouse">
+<h2>What is a data warehouse?</h2>
+<p>A <b>data warehouse</b> is a separate database that collects data from many operational systems and keeps its history, so that managers can analyse it. W. H. Inmon’s definition gives it four properties:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Property</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Subject-oriented</th><td>Organised by subject, not by application.</td><td>Sales, customer, product. Not “the billing program”.</td></tr>
+<tr><th scope="row">Integrated</th><td>Different sources are made consistent.</td><td>“M/F”, “1/0” and “male/female” all become one code.</td></tr>
+<tr><th scope="row">Time-variant</th><td>Keeps history, and every record has a time.</td><td>Sales of the last 10 years, not only today’s.</td></tr>
+<tr><th scope="row">Non-volatile</th><td>Data is loaded and read, not changed by daily work.</td><td>An old sale is never edited by a cashier.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="two">
+<h2>OLTP and OLAP</h2>
+<p><b>OLTP</b> (online transaction processing) runs the business. It records each sale, payment or registration as it happens.</p>
+<p><b>OLAP</b> (online analytical processing) helps to understand the business. It reads and summarises a large amount of history.</p>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">OLTP</th><th scope="col">OLAP</th></tr></thead>
+<tbody>
+<tr><th scope="row">Purpose</th><td>Daily operations</td><td>Analysis and decisions</td></tr>
+<tr><th scope="row">Users</th><td>Cashier, clerk, customer</td><td>Manager, analyst</td></tr>
+<tr><th scope="row">Data</th><td>Current and detailed</td><td>Historical and summarised</td></tr>
+<tr><th scope="row">Typical work</th><td>Short read and write of a few rows</td><td>Long read of millions of rows</td></tr>
+<tr><th scope="row">Design</th><td>Normalised tables (ER model)</td><td>Star or snowflake schema</td></tr>
+<tr><th scope="row">Size</th><td>Smaller (often GB)</td><td>Larger (often TB)</td></tr>
+<tr><th scope="row">Users at once</th><td>Many</td><td>Few</td></tr>
+<tr><th scope="row">Measured by</th><td>Transactions per second</td><td>Query response time</td></tr>
+<tr><th scope="row">Example</th><td>ATM, online ticket, POS counter</td><td>Sales trend by city and quarter</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="example">
+<h2>Worked example: one shop, two kinds of work</h2>
+<h3>OLTP: a customer buys 2 phones</h3>
+<p>Two things must happen together: the sale is saved and the stock goes down. If one fails, both must be cancelled. This is a <b>transaction</b>.</p>
+<pre>BEGIN;
+INSERT INTO sale (bill_no, item_id, qty, amount) VALUES (5001, 12, 2, 40000);
+UPDATE stock SET qty = qty - 2 WHERE item_id = 12;
+COMMIT;</pre><div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">Stock of item 12</th><th scope="col">Sale rows for bill 5001</th></tr></thead>
+<tbody>
+<tr><th scope="row">Before</th><td>30</td><td>0</td></tr>
+<tr><th scope="row">After COMMIT</th><td><mark>28</mark></td><td><mark>1</mark></td></tr>
+<tr><th scope="row">If it fails and rolls back</th><td>30</td><td>0</td></tr>
+</tbody></table></div>
+<p>The transaction touches 2 rows and ends in milliseconds. A good OLTP system keeps the <b>ACID</b> properties: atomicity, consistency, isolation and durability.</p>
+<h3>OLAP: which city sold the most each quarter?</h3>
+<pre>SELECT city, quarter, SUM(amount) AS total
+FROM   sales_history
+GROUP  BY city, quarter
+ORDER  BY quarter, total DESC;</pre>
+<p>This query changes nothing, but it may read every sale of the last few years. If it ran on the counter’s database, the cashiers would have to wait. That is the main reason to keep the warehouse separate.</p>
+</section>
+
+<section id="etl">
+<h2>ETL: how data reaches the warehouse</h2>
+<ol><li><b>Sources</b>: OLTP databases, Excel, flat files</li><li><b>Extract</b>: read new rows</li><li><b>Transform</b>: clean and unify</li><li><b>Load</b>: write to the warehouse</li><li><b>Use</b>: OLAP, reports, data mining</li></ol>
+<h3>Worked example of the transform step</h3>
+<div class="pair">
+<div class="t"><table>
+<caption>Extracted from three shops</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">City</th><th scope="col">Amount</th></tr></thead>
+<tbody>
+<tr><td>05/01/2026</td><td>KHL</td><td>1,200</td></tr>
+<tr><td>2026-01-05</td><td>Khulna</td><td>1200</td></tr>
+<tr><td>Jan 6, 2026</td><td>Dhaka</td><td>Tk 800</td></tr>
+</tbody></table></div>
+<div class="t"><table>
+<caption>After transform</caption>
+<thead><tr><th scope="col">date</th><th scope="col">city</th><th scope="col">amount_tk</th></tr></thead>
+<tbody>
+<tr><td>2026-01-05</td><td>Khulna</td><td>1200</td></tr>
+<tr><td>2026-01-05</td><td>Khulna</td><td>1200</td></tr>
+<tr><td>2026-01-06</td><td>Dhaka</td><td>800</td></tr>
+</tbody></table></div>
+</div>
+<p>Three rules were used: write every date as year-month-day, replace the short code KHL with the full city name, and store the amount as a plain number. The first two rows now look the same but come from different shops, so both are kept. In a real table, a shop and bill number would tell them apart. Total loaded: 1,200 + 1,200 + 800 = <mark>Tk 3,200</mark>.</p>
+</section>
+
+<section id="architecture">
+<h2>Three-tier architecture</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Tier</th><th scope="col">What it is</th><th scope="col">Examples</th></tr></thead>
+<tbody>
+<tr><th scope="row">Top: front-end tools</th><td>What the user sees</td><td>Reports, dashboards, data mining tools</td></tr>
+<tr><th scope="row">Middle: OLAP server</th><td>Gives a multidimensional view of the data</td><td>ROLAP (on relational tables), MOLAP (on arrays), HOLAP (both)</td></tr>
+<tr><th scope="row">Bottom: warehouse server</th><td>Stores the data, loaded by ETL</td><td>Warehouse, data marts, metadata</td></tr>
+</tbody></table></div>
+<ul>
+<li>A <b>data mart</b> is a small warehouse for one department, such as marketing.</li>
+<li><b>Metadata</b> is data about the data: table names, sources, load time, meaning of each column.</li>
+</ul>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>OLTP or OLAP? (a) A student registers for a course. (b) The dean compares pass rates for five years. (c) You withdraw cash from an ATM.</summary>
+<p>(a) OLTP. (b) OLAP. (c) OLTP.</p>
+</details><details>
+<summary>Why is an OLTP database normalised, while a warehouse often is not?</summary>
+<p>OLTP changes data all the time. Normalisation stores each fact once, so an update happens in one place. A warehouse mostly reads. Fewer tables mean fewer joins, so its queries are simpler and usually faster.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="04-quartiles-and-box-plots.html">Previous: Quartiles, Outliers and Box Plots</a> <a href="06-star-and-snowflake-schema.html">Next: Star Schema and Snowflake Schema</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html" aria-current="page">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

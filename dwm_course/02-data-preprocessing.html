@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2: Data Preprocessing | DWM</title>
+<meta name="description" content="Cleaning, integration, normalization, reduction and discretization.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 2</p>
+<h1>Data Preprocessing</h1>
+<p>Cleaning, integration, normalization, reduction and discretization.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/02-data-preprocessing-slides.pdf" download>Lecture slides (PDF, 612 KB)</a></li>
+<li><a href="notes/02-data-preprocessing-notes.pdf" download>Lecture notes (PDF, 271 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#why">Why preprocess the data?</a></li>
+<li><a href="#types">Data types</a></li>
+<li><a href="#cleaning">Data cleaning</a></li>
+<li><a href="#integration">Data integration</a></li>
+<li><a href="#transformation">Data transformation</a></li>
+<li><a href="#reduction">Data reduction</a></li>
+<li><a href="#discretization">Discretization</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="why">
+<h2>Why preprocess the data?</h2>
+<p>Real data is dirty. If the data is bad, the mining result is bad too. Preparing the data is usually the largest part of a data mining project.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Problem</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Incomplete</th><td>A value or an attribute is missing</td><td>occupation = “ ”</td></tr>
+<tr><th scope="row">Noisy</th><td>Errors or outliers</td><td>salary = −10</td></tr>
+<tr><th scope="row">Inconsistent</th><td>Values or codes disagree</td><td>age = 42 but birthday = 03/07/1997; rating was 1, 2, 3 and is now A, B, C</td></tr>
+</tbody></table></div>
+<p>Data quality is judged by accuracy, completeness, consistency, timeliness, believability, value added, interpretability and accessibility.</p>
+<h3>The five major tasks</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Task</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Data cleaning</th><td>Fill missing values, smooth noise, remove outliers, fix inconsistencies</td></tr>
+<tr><th scope="row">2. Data integration</th><td>Combine several databases or files</td></tr>
+<tr><th scope="row">3. Data transformation</th><td>Normalise and aggregate</td></tr>
+<tr><th scope="row">4. Data reduction</th><td>Make the data smaller but keep nearly the same result</td></tr>
+<tr><th scope="row">5. Data discretization</th><td>Turn numbers into intervals</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="types">
+<h2>Data types</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Type</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nominal</th><td>Categories without order</td><td>Blood group, department</td></tr>
+<tr><th scope="row">Ordinal</th><td>Categories with order</td><td>Grade A, B, C</td></tr>
+<tr><th scope="row">Continuous</th><td>Real numbers</td><td>Height, salary</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="cleaning">
+<h2>Data cleaning</h2>
+<h3>Missing values</h3>
+<p>A value may be missing because a machine failed, someone did not enter it, or nobody thought it was important. Example: family income of six students, with two values missing.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Student</th><th scope="col">Department</th><th scope="col">Income (Tk)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rafi</th><td>CSE</td><td>30,000</td></tr>
+<tr><th scope="row">Mitu</th><td>CSE</td><td><mark>?</mark></td></tr>
+<tr><th scope="row">Sumon</th><td>CSE</td><td>40,000</td></tr>
+<tr><th scope="row">Nila</th><td>EEE</td><td>60,000</td></tr>
+<tr><th scope="row">Tania</th><td>EEE</td><td><mark>?</mark></td></tr>
+<tr><th scope="row">Hasan</th><td>EEE</td><td>50,000</td></tr>
+</tbody></table></div><div class="t"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Mitu</th><th scope="col">Tania</th><th scope="col">Comment</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ignore the row</th><td>removed</td><td>removed</td><td>Loses 2 of 6 rows</td></tr>
+<tr><th scope="row">Global constant</th><td>unknown</td><td>unknown</td><td>Mining may treat “unknown” as a real group</td></tr>
+<tr><th scope="row">Attribute mean</th><td>45,000</td><td>45,000</td><td>(30,000 + 40,000 + 60,000 + 50,000) / 4 = 45,000</td></tr>
+<tr><th scope="row">Mean of the same class</th><td><mark>35,000</mark></td><td><mark>55,000</mark></td><td>CSE: (30,000 + 40,000) / 2 = 35,000. EEE: (60,000 + 50,000) / 2 = 55,000</td></tr>
+<tr><th scope="row">Most probable value</th><td>predicted</td><td>predicted</td><td>Uses a decision tree, Bayes or EM</td></tr>
+</tbody></table></div>
+<p>The class mean is better here than one mean for everybody, because the two departments are different.</p>
+<h3>Noisy data</h3>
+<p>Noise is random error in a measured value. Three ways to handle it are <b>binning</b>, <b>clustering</b> (points far from every cluster are outliers), and a <b>computer check followed by a human check</b>.</p>
+<p>Example of binning, with sorted prices 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 and 4 values in each bin:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Bin</th><th scope="col">Values</th><th scope="col">Bin mean</th><th scope="col">By boundaries</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bin 1</th><td>4, 8, 9, 15</td><td>36 / 4 = 9</td><td>4, 4, 4, 15</td></tr>
+<tr><th scope="row">Bin 2</th><td>21, 21, 24, 25</td><td>91 / 4 = 22.75</td><td>21, 21, 25, 25</td></tr>
+<tr><th scope="row">Bin 3</th><td>26, 28, 29, 34</td><td>117 / 4 = 29.25</td><td>26, 26, 26, 34</td></tr>
+</tbody></table></div>
+<p>The slides round the means to 9, 23 and 29. The full method is in <a href="03-binning-and-data-smoothing.html">Lecture 3</a>.</p>
+<h3>Outliers</h3>
+<p>An outlier does not agree with most of the data. It can be <b>valid</b>, such as the salary of a CEO, or <b>noise</b>, such as age = 200. Remove only the second kind. <a href="04-quartiles-and-box-plots.html">Lecture 4</a> finds outliers with quartiles.</p>
+</section>
+
+<section id="integration">
+<h2>Data integration</h2>
+<p>Integration combines data from several sources. Three problems appear:</p>
+<div class="pair">
+<div class="t"><table>
+<caption>Source A</caption>
+<thead><tr><th scope="col">cust_id</th><th scope="col">name</th><th scope="col">height</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Karim Ahmed</td><td>170 cm</td></tr>
+<tr><td>102</td><td>Salma Begum</td><td>160 cm</td></tr>
+</tbody></table></div>
+<div class="t"><table>
+<caption>Source B</caption>
+<thead><tr><th scope="col">cust_no</th><th scope="col">name</th><th scope="col">height</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>K. Ahmed</td><td>66.9 in</td></tr>
+<tr><td>205</td><td>Jamal Uddin</td><td>68.9 in</td></tr>
+</tbody></table></div>
+</div>
+<ol>
+<li><b>Schema integration:</b> <code>cust_id</code> and <code>cust_no</code> are the same attribute with two names.</li>
+<li><b>Value conflict:</b> the units differ. 1 inch = 2.54 cm, so 66.9 × 2.54 ≈ 170 cm and 68.9 × 2.54 ≈ 175 cm.</li>
+<li><b>Entity identification and duplicates:</b> customer 101 is the same person in both, so keep one row.</li>
+</ol>
+<div class="t"><table>
+<caption>After integration</caption>
+<thead><tr><th scope="col">cust_id</th><th scope="col">name</th><th scope="col">height_cm</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Karim Ahmed</td><td>170</td></tr>
+<tr><td>102</td><td>Salma Begum</td><td>160</td></tr>
+<tr><td>205</td><td>Jamal Uddin</td><td>175</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="transformation">
+<h2>Data transformation</h2>
+<ul><li><b>Smoothing:</b> remove noise.</li><li><b>Aggregation:</b> summarise, for example daily sales to monthly sales.</li><li><b>Generalization:</b> climb a concept hierarchy, for example street to city.</li><li><b>Attribute construction:</b> make a new attribute, for example area = length × width.</li><li><b>Normalization:</b> scale values to a small range.</li></ul>
+<h3>Normalization: three methods, one data set</h3>
+<p>Salaries (Tk): 20,000, 30,000, 40,000, 50,000, 60,000. Normalise v = 30,000.</p>
+<p><b>1. Min-max.</b> New range 0 to 1:</p>
+<div class="f"><p>v′ = (v − min) / (max − min) × (new max − new min) + new min</p><p>v′ = (30,000 − 20,000) / (60,000 − 20,000) × (1 − 0) + 0 = 0.25</p></div>
+<p><b>2. Z-score.</b> The mean is 40,000. The standard deviation is √((20,000² + 10,000² + 0² + 10,000² + 20,000²) / 5) = √200,000,000 ≈ 14,142:</p>
+<div class="f"><p>v′ = (v − mean) / standard deviation</p><p>v′ = (30,000 − 40,000) / 14,142 ≈ −0.707</p></div>
+<p><b>3. Decimal scaling.</b> Divide by 10<sup>j</sup>, where j is the smallest integer that makes every |v′| less than 1. The largest value is 60,000, so j = 5:</p>
+<div class="f"><p>v′ = v / 10<sup>j</sup> = 30,000 / 100,000 = 0.3</p></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Salary</th><th scope="col">Min-max</th><th scope="col">Z-score</th><th scope="col">Decimal</th></tr></thead>
+<tbody>
+<tr><th scope="row">20,000</th><td>0.00</td><td>−1.414</td><td>0.2</td></tr>
+<tr><th scope="row">30,000</th><td><mark>0.25</mark></td><td><mark>−0.707</mark></td><td><mark>0.3</mark></td></tr>
+<tr><th scope="row">40,000</th><td>0.50</td><td>0.000</td><td>0.4</td></tr>
+<tr><th scope="row">50,000</th><td>0.75</td><td>0.707</td><td>0.5</td></tr>
+<tr><th scope="row">60,000</th><td>1.00</td><td>1.414</td><td>0.6</td></tr>
+</tbody></table></div>
+<p>Min-max is changed a lot by one outlier. Z-score is better when there are outliers or when min and max are not known. This page divides by n for the standard deviation. Some books divide by n − 1.</p>
+</section>
+
+<section id="reduction">
+<h2>Data reduction</h2>
+<p>The data may be too big to work with. Reduction makes it much smaller but gives the same, or almost the same, result.</p>
+<h3>Dimensionality reduction (feature selection)</h3>
+<p>Keep the smallest set of attributes that is enough for the task. With n attributes there are 2<sup>n</sup> subsets, so we use a heuristic. Example of <b>forward selection</b> to predict pass or fail (the accuracies are invented for the example):</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">Tried</th><th scope="col">Accuracy</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>study hours / attendance / student ID</td><td>70% / 65% / 50%</td><td>Take study hours</td></tr>
+<tr><th scope="row">2</th><td>hours + attendance / hours + ID</td><td>82% / 70%</td><td>Take attendance</td></tr>
+<tr><th scope="row">3</th><td>hours + attendance + ID</td><td>82%</td><td>No gain, so stop</td></tr>
+</tbody></table></div>
+<p><b>Backward elimination</b> starts with all attributes and removes the worst one each time. The two can be combined.</p>
+<h3>Histogram</h3>
+<p>Divide the data into buckets and store only the count and the sum of each. The marks 12, 15, 18, 22, 25, 25, 31, 36, 38, 44, 52, 60 become:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Bucket</th><th scope="col">Count</th><th scope="col">Sum</th><th scope="col">Average</th></tr></thead>
+<tbody>
+<tr><th scope="row">12 to below 28</th><td>6</td><td>117</td><td>19.5</td></tr>
+<tr><th scope="row">28 to below 44</th><td>3</td><td>105</td><td>35</td></tr>
+<tr><th scope="row">44 to 60</th><td>3</td><td>156</td><td>52</td></tr>
+</tbody></table></div>
+<p>The total is still exact: 117 + 105 + 156 = 378.</p>
+<h3>Clustering</h3>
+<p>Store only the centre and size of each cluster. This works well if the data really has clusters, and badly if it is spread out evenly. See <a href="slides/11-k-means-clustering.html">Lecture 11</a>.</p>
+<h3>Sampling</h3>
+<p>Use a representative part of the data. A <b>simple random sample</b> can miss a small group. A <b>stratified sample</b> keeps the percentage of each group. Example: choose 50 of 1,000 students, so the fraction is 50 / 1,000 = 5%.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Department</th><th scope="col">Students</th><th scope="col">5% sample</th></tr></thead>
+<tbody>
+<tr><th scope="row">CSE</th><td>600</td><td>30</td></tr>
+<tr><th scope="row">EEE</th><td>300</td><td>15</td></tr>
+<tr><th scope="row">Civil</th><td>100</td><td>5</td></tr>
+<tr><th scope="row">Total</th><td>1,000</td><td><mark>50</mark></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="discretization">
+<h2>Discretization</h2>
+<p>Discretization divides a continuous attribute into intervals, because some algorithms accept only categories. A <b>concept hierarchy</b> then replaces values by names, for example age by young, middle-aged and senior.</p>
+<h3>Binning</h3>
+<p>Ages: 0, 4, 12, 16, 16, 18, 24, 26, 28.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Bin</th><th scope="col">Equal width (10)</th><th scope="col">Equal frequency (3)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bin 1</th><td>below 10: 0, 4</td><td>below 14: 0, 4, 12</td></tr>
+<tr><th scope="row">Bin 2</th><td>10 to below 20: 12, 16, 16, 18</td><td>14 to below 21: 16, 16, 18</td></tr>
+<tr><th scope="row">Bin 3</th><td>20 and up: 24, 26, 28</td><td>21 and up: 24, 26, 28</td></tr>
+</tbody></table></div>
+<h3>Entropy-based discretization</h3>
+<p>Binning ignores the class. If every value has a class, P or N, we can choose the split that makes the two sides as pure as possible.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Value</th><th scope="col">0</th><th scope="col">4</th><th scope="col">12</th><th scope="col">16</th><th scope="col">16</th><th scope="col">18</th><th scope="col">24</th><th scope="col">26</th><th scope="col">28</th></tr></thead>
+<tbody>
+<tr><th scope="row">Class</th><td>P</td><td>P</td><td>P</td><td>N</td><td>N</td><td>P</td><td>N</td><td>N</td><td>N</td></tr>
+</tbody></table></div><div class="f"><p>Entropy(S) = − p log<sub>2</sub> p − n log<sub>2</sub> n</p><p>I(S1, S2) = |S1| / |S| × Entropy(S1) + |S2| / |S| × Entropy(S2)</p><p>Gain(v, S) = Entropy(S) − I(S1, S2)</p></div>
+<p>Entropy is 0 for a pure set and 1 for a half-and-half set. Try the split <b>v = 14</b>, the midpoint of 12 and 16:</p>
+<ol>
+<li>S has 4 P and 5 N: Entropy(S) = − 4/9 log<sub>2</sub>(4/9) − 5/9 log<sub>2</sub>(5/9) ≈ 0.991</li>
+<li>S1 (0, 4, 12) has 3 P and 0 N. It is pure, so its entropy is 0.</li>
+<li>S2 (16, 16, 18, 24, 26, 28) has 1 P and 5 N: entropy ≈ 0.650</li>
+<li>I = 3/9 × 0 + 6/9 × 0.650 ≈ 0.433</li>
+<li>Gain = 0.991 − 0.433 = <mark>0.558</mark></li>
+</ol>
+<p>Do the same for every midpoint and take the largest gain:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Split v</th><th scope="col">Values ≤ v</th><th scope="col">Values &gt; v</th><th scope="col">I(S1, S2)</th><th scope="col">Gain</th></tr></thead>
+<tbody>
+<tr><th scope="row">2</th><td>1 P, 0 N</td><td>3 P, 5 N</td><td>0.848</td><td>0.143</td></tr>
+<tr><th scope="row">8</th><td>2 P, 0 N</td><td>2 P, 5 N</td><td>0.671</td><td>0.320</td></tr>
+<tr><th scope="row">14</th><td>3 P, 0 N</td><td>1 P, 5 N</td><td>0.433</td><td><mark>0.558</mark></td></tr>
+<tr><th scope="row">17</th><td>3 P, 2 N</td><td>1 P, 3 N</td><td>0.900</td><td>0.091</td></tr>
+<tr><th scope="row">21</th><td>4 P, 2 N</td><td>0 P, 3 N</td><td>0.612</td><td>0.379</td></tr>
+<tr><th scope="row">25</th><td>4 P, 3 N</td><td>0 P, 2 N</td><td>0.766</td><td>0.225</td></tr>
+<tr><th scope="row">27</th><td>4 P, 4 N</td><td>0 P, 1 N</td><td>0.889</td><td>0.102</td></tr>
+</tbody></table></div>
+<p>The best split is <mark>v = 14</mark>. To get more intervals, split S1 or S2 again in the same way.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Marks run from 40 to 90. Normalise 65 to the range 0 to 1 by min-max.</summary>
+<p>(65 − 40) / (90 − 40) = 25 / 50 = <b>0.5</b>.</p>
+</details><details>
+<summary>The mean is 60 and the standard deviation is 8. Find the z-score of 72.</summary>
+<p>(72 − 60) / 8 = <b>1.5</b>.</p>
+</details><details>
+<summary>Values run from −986 to 917. Normalise −986 by decimal scaling.</summary>
+<p>The largest absolute value is 986, so j = 3. −986 / 1,000 = <b>−0.986</b>.</p>
+</details><details>
+<summary>Put 2, 5, 7, 10, 12, 15, 18, 20 into 4 equal-width bins.</summary>
+<p>Width = (20 − 2) / 4 = 4.5. The bins are 2 to below 6.5: 2, 5. Then 6.5 to below 11: 7, 10. Then 11 to below 15.5: 12, 15. Then 15.5 to 20: 18, 20.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="01-introduction-to-data-mining.html">Previous: Introduction to Data Mining</a> <a href="03-binning-and-data-smoothing.html">Next: Binning and Data Smoothing</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html" aria-current="page">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

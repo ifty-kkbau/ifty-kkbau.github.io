@@ -1,92 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecture Slides | Imran Ifty</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 20px;
-            line-height: 1.7;
-            color: #222;
-            background: #fff;
-        }
-
-        h1 {
-            font-size: 32px;
-            margin-bottom: 5px;
-        }
-
-        h2 {
-            font-size: 23px;
-            margin-top: 30px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 8px;
-        }
-
-        p {
-            margin: 5px 0;
-        }
-
-        ul {
-            padding-left: 25px;
-        }
-
-        li {
-            margin: 8px 0;
-        }
-
-        a {
-            color: #0066cc;
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .course-code {
-            color: #666;
-            font-size: 15px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courses | Imran Ifty, CSE, KKBAU</title>
+<meta name="description" content="Course list with lecture notes and slides, Computer Science and Engineering, KKBAU.">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <h1>Lecture Slides</h1>
-    <p>Imran Ifty</p>
-    <p>Department of Computer Science and Engineering</p>
-    <p>Khulna Khan Bahadur Ahsanullah University</p>
+<header>
+<h1>KKBAU Computer Science &amp; Engineering</h1>
+<p>Lecture notes and slides</p>
+</header>
 
-    <hr>
+<main>
 
-    <h2>Digital Logic Design</h2>
-    <p class="course-code">CSE-061 2103</p>
+<section id="courses">
+<h2>Courses</h2>
+<ul class="courses">
 
-    <ul>
-        <li>
-            <a href="number-systems.html">Number Systems</a>
-        </li>
-    </ul>
+<!-- Course: Data Warehousing and Mining -->
+<li>
+<h3><a href="dwm_course/index.html">Data Warehousing and Mining</a></h3>
+<p>CSE-061 4125</p>
+<p>Data preprocessing, data warehouse, OLAP, association rules and clustering.</p>
+</li>
 
-    <h2>Data Warehousing and Mining</h2>
-    <p class="course-code">CSE-061 4125</p>
+<!-- ADD A NEW COURSE
+     1. Copy the block below and paste it above this comment.
+     2. Change the folder name, course name, code and description.
 
-    <ul>
-        <li>
-            <a href="kmeans.html">Clustering and K-means</a>
-        </li>
+<li>
+<h3><a href="folder_name/index.html">Course Name</a></h3>
+<p>Course code</p>
+<p>One line about the course.</p>
+</li>
 
-        <li>
-            <a href="dbscan.html">Density-based Clustering: DBSCAN</a>
-        </li>
-    </ul>
+-->
+
+</ul>
+</section>
+
+<section id="instructor">
+<h2>Instructor</h2>
+<p>Imran Ifty<br>Lecturer, Computer Science &amp; Engineering<br>Khulna Khan Bahadur Ahsanullah University</p>
+</section>
+
+</main>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
 
 </body>
 </html>

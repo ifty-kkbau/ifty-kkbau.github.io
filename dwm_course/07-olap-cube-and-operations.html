@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 7: OLAP Cube and Operations | DWM</title>
+<meta name="description" content="Roll-up, drill-down, slice, dice and pivot on one cube of sales.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 7</p>
+<h1>OLAP Cube and Operations</h1>
+<p>Roll-up, drill-down, slice, dice and pivot on one cube of sales.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/07-olap-cube-and-operations-notes.pdf" download>Lecture notes (PDF, 234 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#cube">What is a data cube?</a></li>
+<li><a href="#hierarchy">Concept hierarchy</a></li>
+<li><a href="#operations">The five operations</a></li>
+<li><a href="#cuboids">Cuboids: how many group-bys are there?</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="cube">
+<h2>What is a data cube?</h2>
+<p>A <b>data cube</b> shows a measure by several dimensions at once. Here the measure is <b>units sold</b>, and the dimensions are <b>item</b>, <b>time</b> and <b>location</b>. Every small cell holds one number.</p>
+<div class="cubebox"><div class="cube" role="img" aria-label="A cube of units sold. Front face: Khulna, items by quarters. Top face: Laptop, cities by quarters. Right face: Q4, items by cities."><div class="face topf"><span>35</span><span>40</span><span>38</span><span>47</span><span>60</span><span>65</span><span>70</span><span>85</span><span>20</span><span>25</span><span>30</span><span>35</span></div><div class="face right"><span>35</span><span>85</span><span>47</span><span>75</span><span>170</span><span>105</span><span>15</span><span>37</span><span>21</span></div><div class="face front"><span>20</span><span>25</span><span>30</span><span>35</span><span>50</span><span>55</span><span>60</span><span>75</span><span>10</span><span>12</span><span>8</span><span>15</span></div><span class="lab" style="left:118px;top:290px">Q1</span><span class="lab" style="left:192px;top:290px">Q2</span><span class="lab" style="left:266px;top:290px">Q3</span><span class="lab" style="left:340px;top:290px">Q4</span><span class="lab" style="right:478px;top:155px">Laptop</span><span class="lab" style="right:478px;top:203px">Phone</span><span class="lab" style="right:478px;top:251px">Printer</span><span class="lab" style="right:460px;top:114px">Khulna</span><span class="lab" style="right:426px;top:80px">Dhaka</span><span class="lab" style="right:392px;top:46px">Chattogram</span><span class="lab ax" style="left:190px;top:308px">Time (quarter)</span><span class="lab ax" style="left:0;top:122px">Item</span><span class="lab ax" style="left:40px;top:14px">Location (city)</span></div></div>
+<p>The front face is Khulna. Behind it are Dhaka and Chattogram. For example, the front cell in the row Phone and the column Q2 says that Khulna sold <mark>55</mark> phones in Q2.</p>
+<p>A cube may have more than three dimensions. We call it a cube even then. On paper, the full cube is easier to read as one table per city:</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Khulna</th><th scope="col">Q1</th><th scope="col">Q2</th><th scope="col">Q3</th><th scope="col">Q4</th><th scope="col">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>20</td><td>25</td><td>30</td><td>35</td><td><b>110</b></td></tr>
+<tr><th scope="row">Phone</th><td>50</td><td>55</td><td>60</td><td>75</td><td><b>240</b></td></tr>
+<tr><th scope="row">Printer</th><td>10</td><td>12</td><td>8</td><td>15</td><td><b>45</b></td></tr>
+<tr><th scope="row">All items</th><td><b>80</b></td><td><b>92</b></td><td><b>98</b></td><td><b>125</b></td><td><b>395</b></td></tr>
+</tbody></table></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Dhaka</th><th scope="col">Q1</th><th scope="col">Q2</th><th scope="col">Q3</th><th scope="col">Q4</th><th scope="col">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>60</td><td>65</td><td>70</td><td>85</td><td><b>280</b></td></tr>
+<tr><th scope="row">Phone</th><td>120</td><td>130</td><td>140</td><td>170</td><td><b>560</b></td></tr>
+<tr><th scope="row">Printer</th><td>25</td><td>30</td><td>28</td><td>37</td><td><b>120</b></td></tr>
+<tr><th scope="row">All items</th><td><b>205</b></td><td><b>225</b></td><td><b>238</b></td><td><b>292</b></td><td><b>960</b></td></tr>
+</tbody></table></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Chattogram</th><th scope="col">Q1</th><th scope="col">Q2</th><th scope="col">Q3</th><th scope="col">Q4</th><th scope="col">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>35</td><td>40</td><td>38</td><td>47</td><td><b>160</b></td></tr>
+<tr><th scope="row">Phone</th><td>80</td><td>85</td><td>90</td><td>105</td><td><b>360</b></td></tr>
+<tr><th scope="row">Printer</th><td>15</td><td>18</td><td>16</td><td>21</td><td><b>70</b></td></tr>
+<tr><th scope="row">All items</th><td><b>130</b></td><td><b>143</b></td><td><b>144</b></td><td><b>173</b></td><td><b>590</b></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="hierarchy">
+<h2>Concept hierarchy</h2>
+<p>Each dimension has levels, from detailed to general. OLAP operations move between them.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Dimension</th><th scope="col">Detailed → general</th></tr></thead>
+<tbody>
+<tr><th scope="row">Time</th><td>day → month → quarter → year</td></tr>
+<tr><th scope="row">Location</th><td>street → city → division → country</td></tr>
+<tr><th scope="row">Item</th><td>item name → category → all items</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="operations">
+<h2>The five operations</h2>
+<h3>1. Roll-up: less detail</h3>
+<p>Go up a hierarchy, or remove a dimension. Here time goes from quarter to year, so the four quarters are added. Khulna, Laptop: 20 + 25 + 30 + 35 = 110.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Units in the year</th><th scope="col">Khulna</th><th scope="col">Dhaka</th><th scope="col">Chattogram</th><th scope="col">All cities</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>110</td><td>280</td><td>160</td><td><b>550</b></td></tr>
+<tr><th scope="row">Phone</th><td>240</td><td>560</td><td>360</td><td><b>1160</b></td></tr>
+<tr><th scope="row">Printer</th><td>45</td><td>120</td><td>70</td><td><b>235</b></td></tr>
+<tr><th scope="row">All items</th><td><b>395</b></td><td><b>960</b></td><td><b>590</b></td><td><mark>1,945</mark></td></tr>
+</tbody></table></div>
+<h3>2. Drill-down: more detail</h3>
+<p>The opposite of roll-up. Here Q1 of Khulna is opened into months. Each row must add up to the Q1 number.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Khulna</th><th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Q1</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>6</td><td>6</td><td>8</td><td><mark>20</mark></td></tr>
+<tr><th scope="row">Phone</th><td>15</td><td>16</td><td>19</td><td><mark>50</mark></td></tr>
+<tr><th scope="row">Printer</th><td>3</td><td>3</td><td>4</td><td><mark>10</mark></td></tr>
+</tbody></table></div>
+<p>Drill-down is possible only if the warehouse stores the monthly data. It cannot be calculated from the quarter.</p>
+<h3>3. Slice: fix one dimension</h3>
+<p>Choose one value of one dimension: <b>time = Q1</b>. The cube becomes a flat table.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Time = Q1</th><th scope="col">Khulna</th><th scope="col">Dhaka</th><th scope="col">Chattogram</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>20</td><td>60</td><td>35</td></tr>
+<tr><th scope="row">Phone</th><td>50</td><td>120</td><td>80</td></tr>
+<tr><th scope="row">Printer</th><td>10</td><td>25</td><td>15</td></tr>
+</tbody></table></div>
+<h3>4. Dice: choose a smaller cube</h3>
+<p>Choose values on two or more dimensions: <b>city = Khulna or Dhaka</b>, <b>time = Q1 or Q2</b>, <b>item = Laptop or Phone</b>. The result is a 2 × 2 × 2 cube with 8 cells.</p>
+<div class="pair">
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Khulna</th><th scope="col">Q1</th><th scope="col">Q2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>20</td><td>25</td></tr>
+<tr><th scope="row">Phone</th><td>50</td><td>55</td></tr>
+</tbody></table></div>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Dhaka</th><th scope="col">Q1</th><th scope="col">Q2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Laptop</th><td>60</td><td>65</td></tr>
+<tr><th scope="row">Phone</th><td>120</td><td>130</td></tr>
+</tbody></table></div>
+</div>
+<h3>5. Pivot: turn the view</h3>
+<p>Swap rows and columns. No number changes. This is the Q1 slice again, turned.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Time = Q1</th><th scope="col">Laptop</th><th scope="col">Phone</th><th scope="col">Printer</th></tr></thead>
+<tbody>
+<tr><th scope="row">Khulna</th><td>20</td><td>50</td><td>10</td></tr>
+<tr><th scope="row">Dhaka</th><td>60</td><td>120</td><td>25</td></tr>
+<tr><th scope="row">Chattogram</th><td>35</td><td>80</td><td>15</td></tr>
+</tbody></table></div>
+<h3>In SQL</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Operation</th><th scope="col">What changes in the query</th></tr></thead>
+<tbody>
+<tr><th scope="row">Roll-up</th><td>Fewer or higher-level columns in <code>GROUP BY</code>, such as year in place of quarter</td></tr>
+<tr><th scope="row">Drill-down</th><td>More or lower-level columns in <code>GROUP BY</code>, such as month</td></tr>
+<tr><th scope="row">Slice</th><td>One condition: <code>WHERE quarter = 'Q1'</code></td></tr>
+<tr><th scope="row">Dice</th><td>Several conditions: <code>WHERE quarter IN ('Q1','Q2') AND city IN ('Khulna','Dhaka') AND item IN ('Laptop','Phone')</code></td></tr>
+<tr><th scope="row">Pivot</th><td>Same query, shown with rows and columns swapped</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="cuboids">
+<h2>Cuboids: how many group-bys are there?</h2>
+<p>Each choice of dimensions gives one summary table, called a <b>cuboid</b>. With <i>n</i> dimensions and no hierarchy there are 2<sup>n</sup> cuboids. For 3 dimensions, 2<sup>3</sup> = 8:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Level</th><th scope="col">Cuboids</th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">3-D (base cuboid)</th><td>(item, time, city)</td><td>1</td></tr>
+<tr><th scope="row">2-D</th><td>(item, time), (item, city), (time, city)</td><td>3</td></tr>
+<tr><th scope="row">1-D</th><td>(item), (time), (city)</td><td>3</td></tr>
+<tr><th scope="row">0-D (apex cuboid)</th><td>( ) the grand total, 1,945</td><td>1</td></tr>
+</tbody></table></div>
+<p>If the dimensions have hierarchies, and dimension <i>i</i> has <i>L<sub>i</sub></i> levels:</p>
+<div class="f"><p>Number of cuboids = (L<sub>1</sub> + 1) × (L<sub>2</sub> + 1) × … × (L<sub>n</sub> + 1)</p></div>
+<p>Example: time has 3 levels (month, quarter, year), item has 2 (name, category) and location has 2 (city, division). Then (3+1) × (2+1) × (2+1) = <mark>36 cuboids</mark>. The +1 is for “all”, where the dimension is removed.</p>
+<h3>All cuboids with one query</h3>
+<pre>SELECT city, item, quarter, SUM(units_sold) AS units
+FROM   sales
+GROUP  BY CUBE (city, item, quarter);</pre>
+<p>Our cube has 3 × 3 × 4 = 36 base cells. With “all” added to each dimension, the query returns (3+1) × (3+1) × (4+1) = <mark>80 rows</mark>. <code>CUBE</code> works in PostgreSQL, SQL Server and Oracle. MySQL has only <code>WITH ROLLUP</code>.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Name the operation: from “sales by city” to “sales by division”.</summary>
+<p>Roll-up on location. City to division goes up the hierarchy.</p>
+</details>
+<details>
+<summary>Use the tables above. How many phones were sold in all cities in Q3?</summary>
+<p>Slice time = Q3 and item = Phone, then roll up over city: 60 + 140 + 90 = <b>290</b>.</p>
+</details>
+<details>
+<summary>A cube has 4 dimensions and no hierarchies. How many cuboids?</summary>
+<p>2<sup>4</sup> = <b>16</b>.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="06-star-and-snowflake-schema.html">Previous: Star Schema and Snowflake Schema</a> <a href="08-similarity-and-distance-measures.html">Next: Similarity and Distance Measures</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html" aria-current="page">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

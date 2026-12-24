@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 8: Similarity and Distance Measures | DWM</title>
+<meta name="description" content="SMC, Jaccard, Euclidean, Manhattan, Minkowski and cosine.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 8</p>
+<h1>Similarity and Distance Measures</h1>
+<p>SMC, Jaccard, Euclidean, Manhattan, Minkowski and cosine.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/08-similarity-and-distance-measures-slides.pdf" download>Lecture slides (PDF, 5.4 MB)</a></li>
+<li><a href="notes/08-similarity-and-distance-measures-notes.pdf" download>Lecture notes (PDF, 233 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#proximity">Similarity and dissimilarity</a></li>
+<li><a href="#binary">Binary attributes: SMC and Jaccard</a></li>
+<li><a href="#nominal">Nominal attributes</a></li>
+<li><a href="#numeric">Numeric attributes</a></li>
+<li><a href="#cosine">Cosine similarity</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="proximity">
+<h2>Similarity and dissimilarity</h2>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">Similarity</th><th scope="col">Dissimilarity (distance)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Measures</th><td>How alike two objects are</td><td>How different they are</td></tr>
+<tr><th scope="row">Identical objects</th><td>1</td><td>0</td></tr>
+<tr><th scope="row">Range</th><td>Usually 0 to 1</td><td>0 and up</td></tr>
+<tr><th scope="row">Higher value means</th><td>More alike</td><td>More different</td></tr>
+</tbody></table></div>
+<p>Clustering (K-means, DBSCAN), k-nearest neighbour, recommendation systems and search engines all depend on such a measure.</p>
+<h3>Choose the measure by the type of data</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Data type</th><th scope="col">Example</th><th scope="col">Measure</th></tr></thead>
+<tbody>
+<tr><th scope="row">Binary, symmetric</th><td>Pass / Fail, both values matter equally</td><td>Simple matching coefficient (SMC)</td></tr>
+<tr><th scope="row">Binary, asymmetric</th><td>Disease present / absent, only 1 matters</td><td>Jaccard coefficient</td></tr>
+<tr><th scope="row">Nominal</th><td>Department, blood group</td><td>Matching proportion</td></tr>
+<tr><th scope="row">Numeric</th><td>Age, salary, CGPA</td><td>Euclidean, Manhattan, Minkowski</td></tr>
+<tr><th scope="row">Text</th><td>Documents as word counts</td><td>Cosine similarity</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="binary">
+<h2>Binary attributes: SMC and Jaccard</h2>
+<p>Compare two objects bit by bit and count four cases:</p>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">B = 1</th><th scope="col">B = 0</th></tr></thead>
+<tbody>
+<tr><th scope="row">A = 1</th><td>a</td><td>b</td></tr>
+<tr><th scope="row">A = 0</th><td>c</td><td>d</td></tr>
+</tbody></table></div><div class="f"><p>SMC = (a + d) / (a + b + c + d)</p><p>Jaccard = a / (a + b + c)</p></div>
+<h3>Example 1: A = 10110, B = 11100</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Position</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">B</th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Case</th><td>a</td><td>c</td><td>a</td><td>b</td><td>d</td></tr>
+</tbody></table></div>
+<p>So a = 2, b = 1, c = 1, d = 1.</p>
+<ul><li>SMC = (2 + 1) / 5 = <mark>0.60</mark></li><li>Jaccard = 2 / (2 + 1 + 1) = <mark>0.50</mark></li></ul>
+<h3>Example 2: which patients are alike?</h3>
+<p>1 means the symptom is present or the test is positive.</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Patient</th><th scope="col">Fever</th><th scope="col">Cough</th><th scope="col">Test 1</th><th scope="col">Test 2</th><th scope="col">Test 3</th><th scope="col">Test 4</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rahim</th><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Karim</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">Salma</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Pair</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">d</th><th scope="col">Jaccard</th><th scope="col">Distance = 1 − Jaccard</th><th scope="col">SMC</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rahim, Karim</th><td>2</td><td>0</td><td>1</td><td>3</td><td>2/3 = 0.67</td><td><mark>0.33</mark></td><td>5/6 = 0.83</td></tr>
+<tr><th scope="row">Rahim, Salma</th><td>1</td><td>1</td><td>1</td><td>3</td><td>1/3 = 0.33</td><td>0.67</td><td>4/6 = 0.67</td></tr>
+<tr><th scope="row">Karim, Salma</th><td>1</td><td>2</td><td>1</td><td>2</td><td>1/4 = 0.25</td><td>0.75</td><td>3/6 = 0.50</td></tr>
+</tbody></table></div>
+<p>Rahim and Karim are the most alike, so they may have the same disease. Jaccard is the right choice here. Two patients who both <em>do not</em> have a symptom tell us little, but SMC counts it as a match, and that makes Rahim and Salma look closer than they are.</p>
+</section>
+
+<section id="nominal">
+<h2>Nominal attributes</h2>
+<div class="f"><p>similarity = number of matches / total attributes</p><p>distance = 1 − similarity</p></div><div class="t"><table>
+<thead><tr><th scope="col">Attribute</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Match?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Gender</th><td>Male</td><td>Male</td><td>Yes</td></tr>
+<tr><th scope="row">Blood group</th><td>A</td><td>B</td><td>No</td></tr>
+<tr><th scope="row">Department</th><td>CSE</td><td>CSE</td><td>Yes</td></tr>
+<tr><th scope="row">City</th><td>Khulna</td><td>Dhaka</td><td>No</td></tr>
+</tbody></table></div>
+<p>Similarity = 2 / 4 = <mark>0.50</mark>, and distance = 0.50.</p>
+</section>
+
+<section id="numeric">
+<h2>Numeric attributes</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Distance</th><th scope="col">Formula</th><th scope="col">A = (2, 3), B = (5, 7)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Manhattan (p = 1)</th><td>Σ |x<sub>i</sub> − y<sub>i</sub>|</td><td>3 + 4 = 7</td></tr>
+<tr><th scope="row">Euclidean (p = 2)</th><td>√ Σ (x<sub>i</sub> − y<sub>i</sub>)²</td><td>√(9 + 16) = √25 = 5</td></tr>
+<tr><th scope="row">Minkowski (p = 3)</th><td>( Σ |x<sub>i</sub> − y<sub>i</sub>|<sup>p</sup> )<sup>1/p</sup></td><td>(27 + 64)<sup>1/3</sup> = 91<sup>1/3</sup> ≈ 4.50</td></tr>
+<tr><th scope="row">Chebyshev (p = ∞)</th><td>max |x<sub>i</sub> − y<sub>i</sub>|</td><td>max(3, 4) = 4</td></tr>
+</tbody></table></div>
+<p>Minkowski is the general form. As p grows, the distance gets smaller and comes closer to the largest single difference.</p>
+<h3>Example 3: a full dissimilarity matrix</h3>
+<p>Four points: P1 (2, 3), P2 (5, 7), P3 (2, 7), P4 (8, 3).</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Pair</th><th scope="col">Differences</th><th scope="col">Euclidean</th><th scope="col">Manhattan</th></tr></thead>
+<tbody>
+<tr><th scope="row">P1, P2</th><td>3, 4</td><td>√25 = 5</td><td>7</td></tr>
+<tr><th scope="row">P1, P3</th><td>0, 4</td><td>√16 = 4</td><td>4</td></tr>
+<tr><th scope="row">P1, P4</th><td>6, 0</td><td>√36 = 6</td><td>6</td></tr>
+<tr><th scope="row">P2, P3</th><td>3, 0</td><td>√9 = 3</td><td>3</td></tr>
+<tr><th scope="row">P2, P4</th><td>3, 4</td><td>√25 = 5</td><td>7</td></tr>
+<tr><th scope="row">P3, P4</th><td>6, 4</td><td>√52 ≈ 7.21</td><td>10</td></tr>
+</tbody></table></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Euclidean</th><th scope="col">P1</th><th scope="col">P2</th><th scope="col">P3</th><th scope="col">P4</th></tr></thead>
+<tbody>
+<tr><th scope="row">P1</th><td>0</td><td></td><td></td><td></td></tr>
+<tr><th scope="row">P2</th><td>5</td><td>0</td><td></td><td></td></tr>
+<tr><th scope="row">P3</th><td>4</td><td><mark>3</mark></td><td>0</td><td></td></tr>
+<tr><th scope="row">P4</th><td>6</td><td>5</td><td>7.21</td><td>0</td></tr>
+</tbody></table></div>
+<p>The diagonal is 0, and d(A, B) = d(B, A), so half of the matrix is enough. The closest pair is P2 and P3.</p>
+<h3>Example 4: why we normalise first</h3>
+<p>Who is closest to customer A?</p>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Customer</th><th scope="col">Age</th><th scope="col">Salary (Tk)</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>25</td><td>30,000</td></tr>
+<tr><th scope="row">B</th><td>55</td><td>32,000</td></tr>
+<tr><th scope="row">C</th><td>27</td><td>50,000</td></tr>
+</tbody></table></div>
+<p><b>Raw data:</b> d(A, B) = √(30² + 2,000²) ≈ 2,000 and d(A, C) = √(2² + 20,000²) ≈ 20,000. B looks ten times closer, although B is 30 years older. Salary has large numbers, so age has almost no effect.</p>
+<p><b>Min-max normalisation</b> puts each attribute on the scale 0 to 1. Suppose age runs from 20 to 60 and salary from 20,000 to 100,000 in the full data:</p>
+<div class="f"><p>x′ = (x − min) / (max − min)</p></div><div class="t"><table class="num">
+<thead><tr><th scope="col">Customer</th><th scope="col">Age′</th><th scope="col">Salary′</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>5/40 = 0.125</td><td>10/80 = 0.125</td></tr>
+<tr><th scope="row">B</th><td>35/40 = 0.875</td><td>12/80 = 0.150</td></tr>
+<tr><th scope="row">C</th><td>7/40 = 0.175</td><td>30/80 = 0.375</td></tr>
+</tbody></table></div>
+<ul><li>d(A, B) = √(0.75² + 0.025²) = √0.563125 ≈ 0.750</li><li>d(A, C) = √(0.05² + 0.25²) = √0.065 ≈ <mark>0.255</mark></li></ul>
+<p>Now C is closer, because both attributes count.</p>
+</section>
+
+<section id="cosine">
+<h2>Cosine similarity</h2>
+<p>Cosine measures the <b>angle</b> between two vectors, not the distance. It is used mostly for text.</p>
+<div class="f"><p>cos θ = (A · B) / ( |A| × |B| )</p></div><div class="t"><table>
+<thead><tr><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Same direction, very similar</td></tr>
+<tr><th scope="row">0</th><td>Right angle, nothing in common</td></tr>
+<tr><th scope="row">−1</th><td>Opposite direction, does not happen with word counts</td></tr>
+</tbody></table></div>
+<h3>Example 5: A = (1, 2, 1), B = (2, 3, 1)</h3>
+<ol><li>A · B = 1×2 + 2×3 + 1×1 = 9</li><li>|A| = √(1 + 4 + 1) = √6 ≈ 2.449</li><li>|B| = √(4 + 9 + 1) = √14 ≈ 3.742</li><li>cos θ = 9 / (2.449 × 3.742) = 9 / 9.165 ≈ <mark>0.98</mark></li></ol>
+<h3>Cosine ignores document length</h3>
+<p>Let C = (10, 20, 10), the same text as A repeated ten times. The Euclidean distance from A to C is √(81 + 324 + 81) = √486 ≈ 22.05, which looks far. But cos θ = 60 / (√6 × √600) = 60 / 60 = 1, so the direction is the same. For text, cosine gives the sensible answer.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>a = 4, b = 1, c = 2. Find the Jaccard coefficient.</summary>
+<p>4 / (4 + 1 + 2) = 4/7 ≈ <b>0.57</b>.</p>
+</details><details>
+<summary>Find the Manhattan and Euclidean distance between (1, 2) and (4, 6).</summary>
+<p>Differences are 3 and 4. Manhattan = <b>7</b>, Euclidean = √25 = <b>5</b>.</p>
+</details><details>
+<summary>Find the cosine similarity of (3, 0, 4) and (0, 5, 0).</summary>
+<p>The dot product is 0, so the cosine is <b>0</b>. The documents share no words.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="07-olap-cube-and-operations.html">Previous: OLAP Cube and Operations</a> <a href="09-association-rules-and-apriori.html">Next: Association Rules and the Apriori Algorithm</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html" aria-current="page">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

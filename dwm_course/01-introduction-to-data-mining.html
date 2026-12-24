@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 1: Introduction to Data Mining | DWM</title>
+<meta name="description" content="What data mining is, its seven steps, and the kinds of patterns it finds.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 1</p>
+<h1>Introduction to Data Mining</h1>
+<p>What data mining is, its seven steps, and the kinds of patterns it finds.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/01-introduction-to-data-mining-slides.pdf" download>Lecture slides (PDF, 658 KB)</a></li>
+<li><a href="notes/01-introduction-to-data-mining-notes.pdf" download>Lecture notes (PDF, 176 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#what">What is data mining?</a></li>
+<li><a href="#steps">The data mining steps</a></li>
+<li><a href="#example">Worked example: from raw rows to knowledge</a></li>
+<li><a href="#data">On what kinds of data?</a></li>
+<li><a href="#patterns">What can be mined?</a></li>
+<li><a href="#interesting">Are all patterns interesting?</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="what">
+<h2>What is data mining?</h2>
+<p><b>Data mining</b> is the extraction of interesting patterns or knowledge from a huge amount of data. An interesting pattern is non-trivial, implicit, previously unknown and potentially useful. It combines statistics, artificial intelligence and machine learning.</p>
+<p>Other names you will see: knowledge discovery in databases (KDD), knowledge extraction, data or pattern analysis, information harvesting, business intelligence.</p>
+<h3>Is everything data mining?</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Task</th><th scope="col">Data mining?</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Find the phone number of student 2103</td><td>No</td><td>A simple search. The answer is already stored.</td></tr>
+<tr><td>Total sales of the Khulna branch in March</td><td>No</td><td>A normal query with a sum.</td></tr>
+<tr><td>Which products are often bought together?</td><td>Yes</td><td>The pattern is not stored anywhere. It has to be discovered.</td></tr>
+<tr><td>Which customers may leave next month?</td><td>Yes</td><td>A model is learned from past customers.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="steps">
+<h2>The data mining steps</h2>
+<p>Data mining is one step inside a longer process. The first four steps prepare the data, and most of the time in a real project goes there. <a href="02-data-preprocessing.html">Lecture 2</a> explains them.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>1. Data cleaning</td><td>Remove noisy and inconsistent data.</td></tr>
+<tr><td>2. Data integration</td><td>Combine data from multiple sources.</td></tr>
+<tr><td>3. Data selection</td><td>Retrieve only the data relevant to the task.</td></tr>
+<tr><td>4. Data transformation</td><td>Summarise or aggregate into a form ready for mining.</td></tr>
+<tr><td>5. Data mining</td><td>Apply intelligent methods to extract patterns.</td></tr>
+<tr><td>6. Pattern evaluation</td><td>Keep the truly interesting patterns, using a measure.</td></tr>
+<tr><td>7. Knowledge presentation</td><td>Show the result to users with tables and charts.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="example">
+<h2>Worked example: from raw rows to knowledge</h2>
+<p>A shop wants to know whether customers who buy a laptop also buy a mouse. It has two raw files.</p>
+<div class="pair">
+<div class="t"><table>
+<caption>File A: Khulna shop</caption>
+<thead><tr><th scope="col">Bill</th><th scope="col">City</th><th scope="col">Items</th><th scope="col">Paid (Tk)</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Khulna</td><td>Laptop, Mouse</td><td>61,000</td></tr>
+<tr><td>102</td><td>khulna</td><td>Laptop, Mouse</td><td>61,000</td></tr>
+<tr><td>103</td><td>Khulna</td><td>Pen</td><td>20</td></tr>
+<tr><td>103</td><td>Khulna</td><td>Pen</td><td>20</td></tr>
+</tbody></table></div>
+<div class="t"><table>
+<caption>File B: Dhaka shop</caption>
+<thead><tr><th scope="col">Bill</th><th scope="col">City</th><th scope="col">Items</th><th scope="col">Paid (Tk)</th></tr></thead>
+<tbody>
+<tr><td>201</td><td>Dhaka</td><td>Laptop, Bag</td><td>62,500</td></tr>
+<tr><td>202</td><td>Dhaka</td><td>Laptop, Mouse</td><td>61,000</td></tr>
+<tr><td>203</td><td>Dhaka</td><td>Mouse</td><td>-1,000</td></tr>
+</tbody></table></div>
+</div>
+<ol>
+<li><b>Cleaning.</b> Bill 103 is there twice, so drop one copy. Write “khulna” as “Khulna”. Bill 203 has a negative price, which is an entry error, so correct it to 1,000.</li>
+<li><b>Integration.</b> Put both files into one table: 3 + 3 = 6 bills.</li>
+<li><b>Selection.</b> The question is only about items, so keep Bill and Items. City and price are not needed.</li>
+<li><b>Transformation.</b> Turn each bill into 1 (bought) or 0 (not bought):</li>
+</ol>
+<div class="t"><table class="num">
+<thead><tr><th scope="col">Bill</th><th scope="col">Laptop</th><th scope="col">Mouse</th><th scope="col">Bag</th><th scope="col">Pen</th></tr></thead>
+<tbody>
+<tr><th scope="row">101</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">102</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">103</th><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">201</th><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">202</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">203</th><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<ol start="5">
+<li><b>Mining.</b> 4 bills have a laptop (101, 102, 201, 202). 3 of them also have a mouse. So “laptop → mouse” is true in 3 / 4 = <mark>75%</mark> of laptop bills.</li>
+<li><b>Evaluation.</b> A mouse is in 4 of all 6 bills, which is 67%. 75% is only a little higher, so this pattern is weak on such a small data set. More bills are needed.</li>
+<li><b>Presentation.</b> Report it in one sentence: “3 out of 4 laptop customers also bought a mouse.”</li>
+</ol>
+<p><a href="09-association-rules-and-apriori.html">Lecture 9</a> makes steps 5 and 6 exact with support, confidence and the Apriori algorithm.</p>
+</section>
+
+<section id="data">
+<h2>On what kinds of data?</h2>
+<ul>
+<li><b>Database-oriented:</b> relational databases, data warehouses, transactional databases.</li>
+<li><b>Advanced:</b> data streams and sensor data (CCTV video), time-series and sequence data, graphs and social networks, spatial data (maps), multimedia, text, and the World Wide Web.</li>
+</ul>
+</section>
+
+<section id="patterns">
+<h2>What can be mined?</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Task</th><th scope="col">Question it answers</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Characterization</th><td>What does this class look like?</td><td>A profile of customers who spend more than Tk 50,000 a year.</td></tr>
+<tr><th scope="row">Discrimination</th><td>How does this class differ from another one?</td><td>Products whose sales rose 10% against products whose sales fell.</td></tr>
+<tr><th scope="row">Frequent patterns and association</th><td>What happens together?</td><td>Milk and bread in one basket. Or a sequence: laptop, then camera, then memory card.</td></tr>
+<tr><th scope="row">Classification</th><td>Which class does this object belong to?</td><td>Mark an email as spam or not spam. Needs labelled training data.</td></tr>
+<tr><th scope="row">Regression</th><td>What number do we expect?</td><td>Predict next month’s sales in taka.</td></tr>
+<tr><th scope="row">Cluster analysis</th><td>Which objects form natural groups?</td><td>Group customers by behaviour. No class labels are needed.</td></tr>
+<tr><th scope="row">Outlier analysis</th><td>Which objects do not fit?</td><td>A card used in two countries within one hour.</td></tr>
+</tbody></table></div>
+<p>Clustering puts objects together so that similarity <em>inside</em> a cluster is high and similarity <em>between</em> clusters is low.</p>
+</section>
+
+<section id="interesting">
+<h2>Are all patterns interesting?</h2>
+<p>No. A system can produce thousands of patterns, and only a small part of them matters to a given user. A pattern is interesting if it is:</p>
+<ol><li>easily understood by humans,</li><li>valid on new or test data with some certainty,</li><li>potentially useful, and</li><li>novel.</li></ol>
+<p>A pattern is also interesting if it confirms a hypothesis that the user wanted to check.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Classification or clustering? A bank has 5,000 old loans marked “paid” or “not paid” and wants to judge new applicants.</summary>
+<p>Classification. The old loans have class labels, so a model can be trained on them.</p>
+</details><details>
+<summary>Classification or regression? A hospital wants to predict how many days a patient will stay.</summary>
+<p>Regression. The target is a number, not a class.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="index.html">Course page</a> <a href="02-data-preprocessing.html">Next: Data Preprocessing</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html" aria-current="page">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

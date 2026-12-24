@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 9: Association Rules and the Apriori Algorithm | DWM</title>
+<meta name="description" content="Support, confidence and lift, and Apriori step by step.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 9</p>
+<h1>Association Rules and the Apriori Algorithm</h1>
+<p>Support, confidence and lift, and Apriori step by step.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/09-association-rules-and-apriori-slides.pdf" download>Lecture slides (PDF, 6.6 MB)</a></li>
+<li><a href="notes/09-association-rules-and-apriori-notes.pdf" download>Lecture notes (PDF, 234 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#idea">What is an association rule?</a></li>
+<li><a href="#measures">Support, confidence and lift</a></li>
+<li><a href="#cost">Why not test every rule?</a></li>
+<li><a href="#apriori">The Apriori algorithm</a></li>
+<li><a href="#example1">Worked example 1: minsup = 50%</a></li>
+<li><a href="#example2">Worked example 2: from itemset to rules</a></li>
+<li><a href="#example3">Worked example 3: the market basket</a></li>
+<li><a href="#choose">Choosing minsup and minconf</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="idea">
+<h2>What is an association rule?</h2>
+<p>Given a set of transactions, find rules that predict one item from the others. The idea was proposed by Agrawal and others in 1993 for <b>market basket analysis</b>. In the rule</p>
+<div class="f"><p>{Milk, Diaper} → {Beer}</p></div>
+<p>the IF part is the <b>antecedent</b> and the THEN part is the <b>consequent</b>. They have no item in common. A rule means that items <em>occur together</em>. It does not mean that one causes the other.</p>
+</section>
+
+<section id="measures">
+<h2>Support, confidence and lift</h2>
+<div class="t"><table>
+<caption>Five transactions</caption>
+<thead><tr><th scope="col">TID</th><th scope="col">Items</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Bread, Milk</td></tr>
+<tr><th scope="row">2</th><td>Bread, Diaper, Beer, Eggs</td></tr>
+<tr><th scope="row">3</th><td>Milk, Diaper, Beer, Coke</td></tr>
+<tr><th scope="row">4</th><td>Bread, Milk, Diaper, Beer</td></tr>
+<tr><th scope="row">5</th><td>Bread, Milk, Diaper, Coke</td></tr>
+</tbody></table></div>
+<ul><li><b>Itemset:</b> a set of items. A k-itemset has k items.</li><li><b>Support count σ(X):</b> the number of transactions that contain X.</li><li><b>Frequent itemset:</b> an itemset with support of at least <i>minsup</i>.</li></ul>
+<div class="f"><p>support(X → Y) = σ(X ∪ Y) / N</p><p>confidence(X → Y) = σ(X ∪ Y) / σ(X)</p><p>lift(X → Y) = confidence(X → Y) / support(Y)</p></div>
+<h3>Worked example: {Milk, Diaper} → {Beer}</h3>
+<ol><li>Milk, Diaper and Beer together are in transactions 3 and 4, so σ = 2.</li><li>Milk and Diaper are in 3, 4 and 5, so σ = 3.</li><li>Support = 2/5 = <mark>0.40</mark></li><li>Confidence = 2/3 = <mark>0.67</mark></li><li>Beer alone is in 3 of 5 transactions, 0.60. Lift = 0.667 / 0.60 = <mark>1.11</mark></li></ol>
+<p>Lift above 1 means that the two sides occur together more often than by chance. Lift near 1 means that they are independent, and below 1 that they avoid each other.</p>
+</section>
+
+<section id="cost">
+<h2>Why not test every rule?</h2>
+<p>With d items there are 2<sup>d</sup> itemsets and 3<sup>d</sup> − 2<sup>d+1</sup> + 1 possible rules. For only 6 items: 729 − 128 + 1 = <mark>602 rules</mark>. For a real shop this is impossible, so we work in two steps:</p>
+<ol><li>Find all frequent itemsets (support ≥ minsup).</li><li>From each one, make the rules with confidence ≥ minconf.</li></ol>
+</section>
+
+<section id="apriori">
+<h2>The Apriori algorithm</h2>
+<p><b>Apriori property:</b> every subset of a frequent itemset is also frequent. So if {Eggs} is not frequent, then {Eggs, Milk} cannot be frequent, and we never count it.</p>
+<ol><li>Count single items (C<sub>1</sub>) and keep the frequent ones (L<sub>1</sub>).</li><li><b>Join</b> L<sub>k−1</sub> with itself to make candidates C<sub>k</sub>. Keep items sorted, and join two sets if all their items except the last are the same.</li><li><b>Prune</b> a candidate if any of its (k−1)-subsets is not frequent.</li><li>Scan the data, count the candidates, and keep the frequent ones as L<sub>k</sub>.</li><li>Repeat until nothing is left.</li></ol>
+<p>C means candidate, and L means the large, that is frequent, itemsets.</p>
+</section>
+
+<section id="example1">
+<h2>Worked example 1: minsup = 50%</h2>
+<div class="t"><table>
+<caption>Database D</caption>
+<thead><tr><th scope="col">TID</th><th scope="col">Items</th></tr></thead>
+<tbody>
+<tr><th scope="row">100</th><td>1, 3, 4</td></tr>
+<tr><th scope="row">200</th><td>2, 3, 5</td></tr>
+<tr><th scope="row">300</th><td>1, 2, 3, 5</td></tr>
+<tr><th scope="row">400</th><td>2, 5</td></tr>
+</tbody></table></div>
+<p>There are 4 transactions, so the minimum count is 0.5 × 4 = 2.</p>
+<h3>Pass 1</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">C₁</th><th scope="col">Count</th><th scope="col">Keep?</th></tr></thead>
+<tbody>
+<tr><th scope="row">{1}</th><td>2</td><td>Yes</td></tr>
+<tr><th scope="row">{2}</th><td>3</td><td>Yes</td></tr>
+<tr><th scope="row">{3}</th><td>3</td><td>Yes</td></tr>
+<tr><th scope="row">{4}</th><td>1</td><td><mark>No</mark></td></tr>
+<tr><th scope="row">{5}</th><td>3</td><td>Yes</td></tr>
+</tbody></table></div>
+<h3>Pass 2</h3>
+<p>Join {1}, {2}, {3}, {5} in pairs. All six pairs have frequent subsets, so nothing is pruned.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">C₂</th><th scope="col">Found in</th><th scope="col">Count</th><th scope="col">Keep?</th></tr></thead>
+<tbody>
+<tr><th scope="row">{1, 2}</th><td>300</td><td>1</td><td><mark>No</mark></td></tr>
+<tr><th scope="row">{1, 3}</th><td>100, 300</td><td>2</td><td>Yes</td></tr>
+<tr><th scope="row">{1, 5}</th><td>300</td><td>1</td><td><mark>No</mark></td></tr>
+<tr><th scope="row">{2, 3}</th><td>200, 300</td><td>2</td><td>Yes</td></tr>
+<tr><th scope="row">{2, 5}</th><td>200, 300, 400</td><td>3</td><td>Yes</td></tr>
+<tr><th scope="row">{3, 5}</th><td>200, 300</td><td>2</td><td>Yes</td></tr>
+</tbody></table></div>
+<h3>Pass 3</h3>
+<p>Only {2, 3} and {2, 5} share the same first item, so the join gives {2, 3, 5}. Its subsets {2, 3}, {2, 5} and {3, 5} are all in L<sub>2</sub>, so it is not pruned. It is in 200 and 300, count 2, so it is kept.</p>
+<p>One 3-itemset cannot be joined further, so the algorithm stops. The largest frequent itemset is <mark>{2, 3, 5}</mark>.</p>
+<h3>Closed and maximal itemsets</h3>
+<ul><li>A frequent itemset is <b>closed</b> if no larger set has the same support count. Here: {3}, {1, 3}, {2, 5} and {2, 3, 5}.</li><li>It is <b>maximal</b> if no larger set is frequent. Here: {1, 3} and {2, 3, 5}.</li></ul>
+</section>
+
+<section id="example2">
+<h2>Worked example 2: from itemset to rules</h2>
+<p>Now add a fifth transaction, 500: {1, 3, 5}. The itemset {1, 3, 5} has count 2. Let minconf = 60%. For every non-empty proper subset S of the itemset I, test the rule S → (I − S):</p>
+<div class="f"><p>confidence = σ(I) / σ(S)</p></div><div class="t"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">σ(I) / σ(S)</th><th scope="col">Confidence</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">{1, 3} → {5}</th><td>2 / 3</td><td>66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{1, 5} → {3}</th><td>2 / 2</td><td>100%</td><td>Accept</td></tr>
+<tr><th scope="row">{3, 5} → {1}</th><td>2 / 3</td><td>66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{1} → {3, 5}</th><td>2 / 3</td><td>66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{3} → {1, 5}</th><td>2 / 4</td><td>50%</td><td><mark>Reject</mark></td></tr>
+<tr><th scope="row">{5} → {1, 3}</th><td>2 / 4</td><td>50%</td><td><mark>Reject</mark></td></tr>
+</tbody></table></div>
+<h3>Fewer rules to test</h3>
+<p>For rules from the same itemset, moving an item from left to right can only lower the confidence:</p>
+<div class="f"><p>conf(ABC → D) ≥ conf(AB → CD) ≥ conf(A → BCD)</p></div>
+<p>So if BCD → A fails, every rule from this itemset with A on the right side also fails: CD → AB, BD → AC, BC → AD, D → ABC, C → ABD and B → ACD. There is no need to test them.</p>
+</section>
+
+<section id="example3">
+<h2>Worked example 3: the market basket</h2>
+<p>Use the five baskets from the top with minsup = 60% (count 3) and minconf = 80%.</p>
+<div class="pair">
+<div class="t"><table>
+<thead><tr><th scope="col">1-itemset</th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">Beer</th><td>3</td></tr>
+<tr><th scope="row">Bread</th><td>4</td></tr>
+<tr><th scope="row">Diaper</th><td>4</td></tr>
+<tr><th scope="row">Milk</th><td>4</td></tr>
+<tr><th scope="row">Coke</th><td><mark>2</mark></td></tr>
+<tr><th scope="row">Eggs</th><td><mark>1</mark></td></tr>
+</tbody></table></div>
+<div class="t"><table>
+<thead><tr><th scope="col">2-itemset</th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">Beer, Bread</th><td><mark>2</mark></td></tr>
+<tr><th scope="row">Beer, Diaper</th><td>3</td></tr>
+<tr><th scope="row">Beer, Milk</th><td><mark>2</mark></td></tr>
+<tr><th scope="row">Bread, Diaper</th><td>3</td></tr>
+<tr><th scope="row">Bread, Milk</th><td>3</td></tr>
+<tr><th scope="row">Diaper, Milk</th><td>3</td></tr>
+</tbody></table></div>
+<div class="t"><table>
+<thead><tr><th scope="col">3-itemset</th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bread, Diaper, Milk</th><td><mark>2</mark></td></tr>
+</tbody></table></div>
+</div>
+<p>The marked counts are below 3 and are removed. The four frequent pairs give eight rules:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Confidence</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Beer → Diaper</th><td>3 / 3 = 100%</td><td><mark>Accept</mark></td></tr>
+<tr><th scope="row">Diaper → Beer</th><td>3 / 4 = 75%</td><td>Reject</td></tr>
+<tr><th scope="row">Bread → Diaper, and Diaper → Bread</th><td>3 / 4 = 75%</td><td>Reject</td></tr>
+<tr><th scope="row">Bread → Milk, and Milk → Bread</th><td>3 / 4 = 75%</td><td>Reject</td></tr>
+<tr><th scope="row">Diaper → Milk, and Milk → Diaper</th><td>3 / 4 = 75%</td><td>Reject</td></tr>
+</tbody></table></div>
+<p>One rule is left: <mark>Beer → Diaper</mark>, with support 60%, confidence 100% and lift 1 / 0.8 = 1.25.</p>
+</section>
+
+<section id="choose">
+<h2>Choosing minsup and minconf</h2>
+<ul><li><b>minsup</b> depends on the data. Start high, then lower it until there are enough patterns. A higher minsup gives fewer patterns and a faster run.</li><li><b>minconf</b> is how sure you want to be. 60% is a usual start. A higher value gives fewer rules, but often not a faster run.</li></ul>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>With the five transactions of example 2, test all rules from {2, 3, 5} at minconf = 60%.</summary>
+<div class="t"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Confidence</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">{2, 3} → {5}</th><td>2 / 2 = 100%</td><td>Accept</td></tr>
+<tr><th scope="row">{2, 5} → {3}</th><td>2 / 3 = 66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{3, 5} → {2}</th><td>2 / 3 = 66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{2} → {3, 5}</th><td>2 / 3 = 66.7%</td><td>Accept</td></tr>
+<tr><th scope="row">{3} → {2, 5}</th><td>2 / 4 = 50%</td><td>Reject</td></tr>
+<tr><th scope="row">{5} → {2, 3}</th><td>2 / 4 = 50%</td><td>Reject</td></tr>
+</tbody></table></div>
+</details><details>
+<summary>{A, B}, {A, C} and {B, D} are the frequent 2-itemsets. Which 3-itemset does the join make, and does it survive pruning?</summary>
+<p>{A, B} and {A, C} share A, so the join makes {A, B, C}. Its subset {B, C} is not frequent, so it is <b>pruned</b> without a scan.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="08-similarity-and-distance-measures.html">Previous: Similarity and Distance Measures</a> <a href="10-information-retrieval-and-tf-idf.html">Next: Information Retrieval and TF-IDF</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html" aria-current="page">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>
