@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14: Asynchronous (Ripple) Counters | DLD</title>
+<meta name="description" content="Up, down and decade counters where each flip-flop drives the clock of the next one.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 14</p>
+<h1>Asynchronous (Ripple) Counters</h1>
+<p>Up, down and decade counters where each flip-flop drives the clock of the next one.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/14-asynchronous-ripple-counters-notes.pdf" download>Lecture notes (PDF, 195 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#what">What is a counter?</a></li>
+<li><a href="#up">3-bit ripple up counter</a></li>
+<li><a href="#timing">Timing diagram</a></li>
+<li><a href="#delay">The ripple problem</a></li>
+<li><a href="#down">3-bit ripple down counter</a></li>
+<li><a href="#mod">Worked example 2: decade counter (MOD-10)</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="what">
+<h2>What is a counter?</h2>
+<p>A <b>counter</b> is a group of flip-flops that goes through a fixed list of states, one state for each clock pulse. The number of states is called the <b>modulus</b> (MOD). A counter with <i>n</i> flip-flops can have up to 2<sup>n</sup> states.</p>
+<ul><li><b>Asynchronous (ripple) counter:</b> the clock goes only to the first flip-flop. Each output is the clock of the next one.</li><li><b>Synchronous counter:</b> all flip-flops get the same clock. This is Lecture 15.</li></ul>
+<p>Counters are used in digital clocks, timers, frequency dividers, and to count events.</p>
+</section>
+
+<section id="up">
+<h2>3-bit ripple up counter</h2>
+<p>Look at how binary numbers count:</p>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Clock pulse</th><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">3</th><td>0</td><td>1</td><td>1</td><td>3</td></tr>
+<tr><th scope="row">4</th><td>1</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><th scope="row">5</th><td>1</td><td>0</td><td>1</td><td>5</td></tr>
+<tr><th scope="row">6</th><td>1</td><td>1</td><td>0</td><td>6</td></tr>
+<tr><th scope="row">7</th><td>1</td><td>1</td><td>1</td><td>7</td></tr>
+<tr><th scope="row">8</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<ul><li><span class="m">Q<sub>0</sub></span> toggles at every pulse.</li><li><span class="m">Q<sub>1</sub></span> toggles when <span class="m">Q<sub>0</sub></span> goes from 1 to 0.</li><li><span class="m">Q<sub>2</sub></span> toggles when <span class="m">Q<sub>1</sub></span> goes from 1 to 0.</li></ul>
+<p>“From 1 to 0” is a falling edge. So use falling-edge T flip-flops with T = 1, and connect each Q to the next clock.</p>
+<figure class="dia wide" style="--w:520px"><svg viewBox="0 16 520 145" width="520" height="145" role="img" aria-label="3-bit ripple up counter with three falling-edge T flip-flops. Each Q goes to the clock of the next flip-flop."><path class="w" d="M74,82 L90,82"/><path class="w" d="M44,125 L82,125"/><path class="w" d="M170,82 L190,82"/><path class="w" d="M190,82 L190,38"/><path class="w" d="M190,82 L190,125 L232,125"/><path class="w" d="M170,125 L178,125"/><path class="w" d="M224,82 L240,82"/><path class="w" d="M320,82 L340,82"/><path class="w" d="M340,82 L340,38"/><path class="w" d="M340,82 L340,125 L382,125"/><path class="w" d="M320,125 L328,125"/><path class="w" d="M374,82 L390,82"/><path class="w" d="M470,82 L490,82"/><path class="w" d="M490,82 L490,38"/><path class="w" d="M470,125 L478,125"/><text x="38" y="130" text-anchor="end">CLK</text><rect class="g" x="90" y="60" width="80" height="90"/><text x="130" y="110" text-anchor="middle" class="b"></text><text x="96" y="87" text-anchor="start">T</text><circle class="g" cx="86" cy="125" r="4"/><path class="n" d="M90,118 L102,125 L90,132"/><text x="164" y="87" text-anchor="end">Q</text><text x="164" y="130" text-anchor="end">Q′</text><text x="68" y="87" text-anchor="end">1</text><text x="190" y="56" text-anchor="middle"></text><text x="190" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="240" y="60" width="80" height="90"/><text x="280" y="110" text-anchor="middle" class="b"></text><text x="246" y="87" text-anchor="start">T</text><circle class="g" cx="236" cy="125" r="4"/><path class="n" d="M240,118 L252,125 L240,132"/><text x="314" y="87" text-anchor="end">Q</text><text x="314" y="130" text-anchor="end">Q′</text><text x="218" y="87" text-anchor="end">1</text><text x="340" y="56" text-anchor="middle"></text><text x="340" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="390" y="60" width="80" height="90"/><text x="430" y="110" text-anchor="middle" class="b"></text><text x="396" y="87" text-anchor="start">T</text><circle class="g" cx="386" cy="125" r="4"/><path class="n" d="M390,118 L402,125 L390,132"/><text x="464" y="87" text-anchor="end">Q</text><text x="464" y="130" text-anchor="end">Q′</text><text x="368" y="87" text-anchor="end">1</text><text x="490" y="56" text-anchor="middle"></text><text x="490" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="190" cy="82" r="3.2"/><circle class="d" cx="340" cy="82" r="3.2"/></svg><figcaption>3-bit ripple up counter (MOD-8). A JK flip-flop with J = K = 1 works the same way.</figcaption></figure>
+</section>
+
+<section id="timing">
+<h2>Timing diagram</h2>
+<figure class="dia wide" style="--w:560px"><svg viewBox="0 0 560 186" width="560" height="186" role="img" aria-label="Timing diagram of a 3-bit ripple up counter"><path class="e" d="M89,4 V164"/><path class="e" d="M143,4 V164"/><path class="e" d="M197,4 V164"/><path class="e" d="M251,4 V164"/><path class="e" d="M305,4 V164"/><path class="e" d="M359,4 V164"/><path class="e" d="M413,4 V164"/><path class="e" d="M467,4 V164"/><path class="e" d="M521,4 V164"/><text x="52" y="28" text-anchor="end">CLK</text><path class="tw" d="M62,10 H89 V34 H116 V10 H143 V34 H170 V10 H197 V34 H224 V10 H251 V34 H278 V10 H305 V34 H332 V10 H359 V34 H386 V10 H413 V34 H440 V10 H467 V34 H494 V10 H521 V34 H548"/><text x="52" y="68" text-anchor="end">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><path class="tw" d="M62,74 H92 V50 H146 V74 H200 V50 H254 V74 H308 V50 H362 V74 H416 V50 H470 V74 H524 V50 H548"/><text x="52" y="108" text-anchor="end">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><path class="tw" d="M62,114 H149 V90 H257 V114 H365 V90 H473 V114 H548"/><text x="52" y="148" text-anchor="end">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><path class="tw" d="M62,154 H260 V130 H476 V154 H548"/><text x="75.5" y="180" text-anchor="middle" class="s2">0</text><text x="116" y="180" text-anchor="middle" class="s2">1</text><text x="170" y="180" text-anchor="middle" class="s2">2</text><text x="224" y="180" text-anchor="middle" class="s2">3</text><text x="278" y="180" text-anchor="middle" class="s2">4</text><text x="332" y="180" text-anchor="middle" class="s2">5</text><text x="386" y="180" text-anchor="middle" class="s2">6</text><text x="440" y="180" text-anchor="middle" class="s2">7</text><text x="494" y="180" text-anchor="middle" class="s2">0</text></svg><figcaption>Each output changes when the one above it falls. The number at the bottom is the count.</figcaption></figure>
+<p><span class="m">Q<sub>0</sub></span> has 1/2 of the clock frequency, <span class="m">Q<sub>1</sub></span> has 1/4 and <span class="m">Q<sub>2</sub></span> has 1/8. So a counter is also a <b>frequency divider</b>.</p>
+</section>
+
+<section id="delay">
+<h2>The ripple problem</h2>
+<p>Each flip-flop waits for the one before it, so the change moves along like a wave. Look at the change from 3 to 4. The counter passes through wrong values for a very short time:</p>
+<div class="f"><p>011 → 010 → 000 → 100</p></div>
+<p>The clock must be slow enough for the wave to finish:</p>
+<div class="f"><p><span class="m">f<sub>max</sub> = 1 / (n × t<sub>pd</sub>)</span>, where <span class="m">t<sub>pd</sub></span> is the delay of one flip-flop</p></div>
+<p><b>Worked example 1:</b> a 4-bit ripple counter has flip-flops with a delay of 20 ns. The total delay is 4 × 20 = 80 ns, so <span class="m">f<sub>max</sub></span> = 1 / 80 ns = <mark>12.5 MHz</mark>.</p>
+</section>
+
+<section id="down">
+<h2>3-bit ripple down counter</h2>
+<p>To count down, connect <span class="m">Q′</span> to the next clock, not Q. Then each flip-flop toggles when the one before it goes from 0 to 1.</p>
+<figure class="dia wide" style="--w:520px"><svg viewBox="0 16 520 145" width="520" height="145" role="img" aria-label="3-bit ripple down counter. Each Q complement goes to the clock of the next flip-flop."><path class="w" d="M74,82 L90,82"/><path class="w" d="M44,125 L82,125"/><path class="w" d="M170,82 L190,82"/><path class="w" d="M190,82 L190,38"/><path class="w" d="M170,125 L232,125"/><path class="w" d="M224,82 L240,82"/><path class="w" d="M320,82 L340,82"/><path class="w" d="M340,82 L340,38"/><path class="w" d="M320,125 L382,125"/><path class="w" d="M374,82 L390,82"/><path class="w" d="M470,82 L490,82"/><path class="w" d="M490,82 L490,38"/><path class="w" d="M470,125 L478,125"/><text x="38" y="130" text-anchor="end">CLK</text><rect class="g" x="90" y="60" width="80" height="90"/><text x="130" y="110" text-anchor="middle" class="b"></text><text x="96" y="87" text-anchor="start">T</text><circle class="g" cx="86" cy="125" r="4"/><path class="n" d="M90,118 L102,125 L90,132"/><text x="164" y="87" text-anchor="end">Q</text><text x="164" y="130" text-anchor="end">Q′</text><text x="68" y="87" text-anchor="end">1</text><text x="190" y="56" text-anchor="middle"></text><text x="190" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="240" y="60" width="80" height="90"/><text x="280" y="110" text-anchor="middle" class="b"></text><text x="246" y="87" text-anchor="start">T</text><circle class="g" cx="236" cy="125" r="4"/><path class="n" d="M240,118 L252,125 L240,132"/><text x="314" y="87" text-anchor="end">Q</text><text x="314" y="130" text-anchor="end">Q′</text><text x="218" y="87" text-anchor="end">1</text><text x="340" y="56" text-anchor="middle"></text><text x="340" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="390" y="60" width="80" height="90"/><text x="430" y="110" text-anchor="middle" class="b"></text><text x="396" y="87" text-anchor="start">T</text><circle class="g" cx="386" cy="125" r="4"/><path class="n" d="M390,118 L402,125 L390,132"/><text x="464" y="87" text-anchor="end">Q</text><text x="464" y="130" text-anchor="end">Q′</text><text x="368" y="87" text-anchor="end">1</text><text x="490" y="56" text-anchor="middle"></text><text x="490" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text></svg><figcaption>3-bit ripple down counter</figcaption></figure>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Clock pulse</th><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>1</td><td>1</td><td>1</td><td>7</td></tr>
+<tr><th scope="row">2</th><td>1</td><td>1</td><td>0</td><td>6</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>0</td><td>1</td><td>5</td></tr>
+<tr><th scope="row">4</th><td>1</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><th scope="row">5</th><td>0</td><td>1</td><td>1</td><td>3</td></tr>
+<tr><th scope="row">6</th><td>0</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">7</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">8</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="mod">
+<h2>Worked example 2: decade counter (MOD-10)</h2>
+<p>We want to count 0 to 9 and then go back to 0.</p>
+<ol><li>2<sup>3</sup> = 8 is too small and 2<sup>4</sup> = 16 is enough, so use 4 flip-flops.</li><li>The counter must clear when it reaches 10 = 1010.</li><li>In 1010, <span class="m">Q<sub>3</sub> = 1</span> and <span class="m">Q<sub>1</sub> = 1</span>. No number from 0 to 9 has both of them equal to 1.</li><li>Connect <span class="m">Q<sub>3</sub></span> and <span class="m">Q<sub>1</sub></span> to a NAND gate, and the NAND output to the active-low CLR of every flip-flop.</li></ol>
+<figure class="dia wide" style="--w:760px"><svg viewBox="0 16 760 236" width="760" height="236" role="img" aria-label="4-bit ripple counter with a NAND gate on Q3 and Q1 that clears all flip-flops at 1010"><path class="w" d="M74,82 L90,82"/><path class="w" d="M44,125 L82,125"/><path class="w" d="M170,82 L190,82"/><path class="w" d="M190,82 L190,38"/><path class="w" d="M190,82 L190,125 L232,125"/><path class="w" d="M170,125 L178,125"/><path class="w" d="M224,82 L240,82"/><path class="w" d="M320,82 L340,82"/><path class="w" d="M340,82 L340,38"/><path class="w" d="M340,82 L340,125 L382,125"/><path class="w" d="M320,125 L328,125"/><path class="w" d="M374,82 L390,82"/><path class="w" d="M470,82 L490,82"/><path class="w" d="M490,82 L490,38"/><path class="w" d="M490,82 L490,125 L532,125"/><path class="w" d="M470,125 L478,125"/><path class="w" d="M524,82 L540,82"/><path class="w" d="M620,82 L640,82"/><path class="w" d="M640,82 L640,38"/><path class="w" d="M620,125 L628,125"/><path class="w" d="M340,125 L340,182 L680,182"/><path class="w" d="M640,82 L640,198 L680,198"/><path class="w" d="M734,190 L748,190 L748,240 L130,240 L130,158"/><path class="w" d="M280,240 L280,158"/><path class="w" d="M430,240 L430,158"/><path class="w" d="M580,240 L580,158"/><text x="38" y="130" text-anchor="end">CLK</text><rect class="g" x="90" y="60" width="80" height="90"/><text x="130" y="110" text-anchor="middle" class="b"></text><text x="96" y="87" text-anchor="start">T</text><circle class="g" cx="86" cy="125" r="4"/><path class="n" d="M90,118 L102,125 L90,132"/><text x="164" y="87" text-anchor="end">Q</text><text x="164" y="130" text-anchor="end">Q′</text><circle class="g" cx="130" cy="154" r="4"/><text x="130" y="144" text-anchor="middle">CLR</text><text x="68" y="87" text-anchor="end">1</text><text x="190" y="56" text-anchor="middle"></text><text x="190" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="240" y="60" width="80" height="90"/><text x="280" y="110" text-anchor="middle" class="b"></text><text x="246" y="87" text-anchor="start">T</text><circle class="g" cx="236" cy="125" r="4"/><path class="n" d="M240,118 L252,125 L240,132"/><text x="314" y="87" text-anchor="end">Q</text><text x="314" y="130" text-anchor="end">Q′</text><circle class="g" cx="280" cy="154" r="4"/><text x="280" y="144" text-anchor="middle">CLR</text><text x="218" y="87" text-anchor="end">1</text><text x="340" y="56" text-anchor="middle"></text><text x="340" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="390" y="60" width="80" height="90"/><text x="430" y="110" text-anchor="middle" class="b"></text><text x="396" y="87" text-anchor="start">T</text><circle class="g" cx="386" cy="125" r="4"/><path class="n" d="M390,118 L402,125 L390,132"/><text x="464" y="87" text-anchor="end">Q</text><text x="464" y="130" text-anchor="end">Q′</text><circle class="g" cx="430" cy="154" r="4"/><text x="430" y="144" text-anchor="middle">CLR</text><text x="368" y="87" text-anchor="end">1</text><text x="490" y="56" text-anchor="middle"></text><text x="490" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="540" y="60" width="80" height="90"/><text x="580" y="110" text-anchor="middle" class="b"></text><text x="546" y="87" text-anchor="start">T</text><circle class="g" cx="536" cy="125" r="4"/><path class="n" d="M540,118 L552,125 L540,132"/><text x="614" y="87" text-anchor="end">Q</text><text x="614" y="130" text-anchor="end">Q′</text><circle class="g" cx="580" cy="154" r="4"/><text x="580" y="144" text-anchor="middle">CLR</text><text x="518" y="87" text-anchor="end">1</text><text x="640" y="56" text-anchor="middle"></text><text x="640" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><path class="g" d="M680,173.0 H709.0 A17.0,17.0 0 0 1 709.0,207.0 H680 Z"/><circle class="g" cx="730" cy="190" r="4"/><circle class="d" cx="190" cy="82" r="3.2"/><circle class="d" cx="280" cy="240" r="3.2"/><circle class="d" cx="340" cy="82" r="3.2"/><circle class="d" cx="340" cy="125" r="3.2"/><circle class="d" cx="430" cy="240" r="3.2"/><circle class="d" cx="490" cy="82" r="3.2"/><circle class="d" cx="580" cy="240" r="3.2"/><circle class="d" cx="640" cy="82" r="3.2"/></svg><figcaption>MOD-10 ripple counter</figcaption></figure>
+<p>The state 1010 lasts only a few nanoseconds. The NAND gives 0, all flip-flops clear, and the count is 0000. So the states we see are 0 to 9. This is also called a <b>BCD counter</b>. The IC 7490 is a ripple decade counter.</p>
+<h3>For any MOD-N counter</h3>
+<ol><li>Choose <i>n</i> so that 2<sup>n−1</sup> &lt; N ≤ 2<sup>n</sup>.</li><li>Write N in binary.</li><li>Connect the outputs that are 1 in N to a NAND gate.</li><li>Connect the NAND output to all CLR inputs.</li></ol>
+<p>If N = 2<sup>n</sup>, no NAND gate is needed. The counter goes back to 0 by itself.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>How many flip-flops does a MOD-12 ripple counter need? Which outputs go to the NAND gate?</summary>
+<p>2<sup>4</sup> = 16 ≥ 12, so <b>4</b> flip-flops. 12 = 1100, so connect <b><span class="m">Q<sub>3</sub></span> and <span class="m">Q<sub>2</sub></span></b>.</p>
+</details>
+<details>
+<summary>A 5-bit ripple counter has flip-flops with a 10 ns delay. Find the highest clock frequency.</summary>
+<p>5 × 10 = 50 ns, and 1 / 50 ns = <b>20 MHz</b>.</p>
+</details>
+<details>
+<summary>Draw a MOD-6 ripple counter.</summary>
+<p>6 = 110, so use 3 flip-flops and connect <span class="m">Q<sub>2</sub></span> and <span class="m">Q<sub>1</sub></span> to the NAND gate.</p>
+<figure class="dia wide" style="--w:610px"><svg viewBox="0 16 610 236" width="610" height="236" role="img" aria-label="MOD-6 ripple counter with a NAND gate on Q2 and Q1"><path class="w" d="M74,82 L90,82"/><path class="w" d="M44,125 L82,125"/><path class="w" d="M170,82 L190,82"/><path class="w" d="M190,82 L190,38"/><path class="w" d="M190,82 L190,125 L232,125"/><path class="w" d="M170,125 L178,125"/><path class="w" d="M224,82 L240,82"/><path class="w" d="M320,82 L340,82"/><path class="w" d="M340,82 L340,38"/><path class="w" d="M340,82 L340,125 L382,125"/><path class="w" d="M320,125 L328,125"/><path class="w" d="M374,82 L390,82"/><path class="w" d="M470,82 L490,82"/><path class="w" d="M490,82 L490,38"/><path class="w" d="M470,125 L478,125"/><path class="w" d="M340,125 L340,182 L530,182"/><path class="w" d="M490,82 L490,198 L530,198"/><path class="w" d="M584,190 L598,190 L598,240 L130,240 L130,158"/><path class="w" d="M280,240 L280,158"/><path class="w" d="M430,240 L430,158"/><text x="38" y="130" text-anchor="end">CLK</text><rect class="g" x="90" y="60" width="80" height="90"/><text x="130" y="110" text-anchor="middle" class="b"></text><text x="96" y="87" text-anchor="start">T</text><circle class="g" cx="86" cy="125" r="4"/><path class="n" d="M90,118 L102,125 L90,132"/><text x="164" y="87" text-anchor="end">Q</text><text x="164" y="130" text-anchor="end">Q′</text><circle class="g" cx="130" cy="154" r="4"/><text x="130" y="144" text-anchor="middle">CLR</text><text x="68" y="87" text-anchor="end">1</text><text x="190" y="56" text-anchor="middle"></text><text x="190" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="240" y="60" width="80" height="90"/><text x="280" y="110" text-anchor="middle" class="b"></text><text x="246" y="87" text-anchor="start">T</text><circle class="g" cx="236" cy="125" r="4"/><path class="n" d="M240,118 L252,125 L240,132"/><text x="314" y="87" text-anchor="end">Q</text><text x="314" y="130" text-anchor="end">Q′</text><circle class="g" cx="280" cy="154" r="4"/><text x="280" y="144" text-anchor="middle">CLR</text><text x="218" y="87" text-anchor="end">1</text><text x="340" y="56" text-anchor="middle"></text><text x="340" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="390" y="60" width="80" height="90"/><text x="430" y="110" text-anchor="middle" class="b"></text><text x="396" y="87" text-anchor="start">T</text><circle class="g" cx="386" cy="125" r="4"/><path class="n" d="M390,118 L402,125 L390,132"/><text x="464" y="87" text-anchor="end">Q</text><text x="464" y="130" text-anchor="end">Q′</text><circle class="g" cx="430" cy="154" r="4"/><text x="430" y="144" text-anchor="middle">CLR</text><text x="368" y="87" text-anchor="end">1</text><text x="490" y="56" text-anchor="middle"></text><text x="490" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><path class="g" d="M530,173.0 H559.0 A17.0,17.0 0 0 1 559.0,207.0 H530 Z"/><circle class="g" cx="580" cy="190" r="4"/><circle class="d" cx="190" cy="82" r="3.2"/><circle class="d" cx="280" cy="240" r="3.2"/><circle class="d" cx="340" cy="82" r="3.2"/><circle class="d" cx="340" cy="125" r="3.2"/><circle class="d" cx="430" cy="240" r="3.2"/><circle class="d" cx="490" cy="82" r="3.2"/></svg></figure>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="13-t-flip-flop-and-flip-flop-conversion.html">Previous: T Flip-Flop and Flip-Flop Conversion</a> <a href="15-synchronous-counters.html">Next: Synchronous Counters</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html" aria-current="page">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

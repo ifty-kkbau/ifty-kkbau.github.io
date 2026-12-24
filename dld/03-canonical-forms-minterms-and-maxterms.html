@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 3: Canonical Forms: Minterms and Maxterms | DLD</title>
+<meta name="description" content="SOP and POS, minterms and maxterms, and how to convert between the forms.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 3</p>
+<h1>Canonical Forms: Minterms and Maxterms</h1>
+<p>SOP and POS, minterms and maxterms, and how to convert between the forms.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/03-canonical-forms-minterms-and-maxterms-slides.pdf" download>Lecture slides (PDF, 386 KB)</a></li>
+<li><a href="notes/03-canonical-forms-minterms-and-maxterms-notes.pdf" download>Lecture notes (PDF, 225 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#sop">SOP and POS</a></li>
+<li><a href="#terms">Minterms and maxterms</a></li>
+<li><a href="#canonical">Canonical form</a></li>
+<li><a href="#between">Convert between the canonical forms</a></li>
+<li><a href="#expand">Convert a short form to canonical form</a></li>
+<li><a href="#consensus">Consensus (redundancy) theorem</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="sop">
+<h2>SOP and POS</h2>
+<p><b>Sum of products (SOP):</b> AND terms joined by OR. If any one term is 1, the function is 1.</p>
+<div class="f"><p><span class="m">F = AB′C + BD + CD + D</span></p></div>
+<p><b>Product of sums (POS):</b> OR terms joined by AND. If any one term is 0, the function is 0.</p>
+<div class="f"><p>F = A(A + B + C + D′)(A + B′ + C′ + D)(A + B′ + C + D′)</p></div>
+<div class="t"><table>
+<thead><tr><th scope="col">Expression</th><th scope="col">Form</th></tr></thead>
+<tbody>
+<tr><td><span class="m">ABC′ + ABC</span></td><td>SOP</td></tr>
+<tr><td><span class="m">(A + B + C′)(B + C)</span></td><td>POS</td></tr>
+<tr><td><span class="m">(A + B)BC + A</span></td><td>Mixed</td></tr>
+<tr><td><span class="m">AB + B + C(A + B)</span></td><td>Mixed</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="terms">
+<h2>Minterms and maxterms</h2>
+<p>Both use <b>every</b> variable of the function exactly once.</p>
+<ul><li>A <b>minterm</b> <span class="m">m<sub>i</sub></span> is a product. It is 1 in only one row. Write a prime where the variable is <b>0</b>.</li><li>A <b>maxterm</b> <span class="m">M<sub>i</sub></span> is a sum. It is 0 in only one row. Write a prime where the variable is <b>1</b>.</li><li>They are complements: <span class="m">M<sub>i</sub> = m<sub>i</sub>′</span></li></ul>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">z</span></th><th scope="col">Minterm</th><th scope="col">Maxterm</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td><span class="m">m<sub>0</sub> = x′y′z′</span></td><td><span class="m">M<sub>0</sub> = x + y + z</span></td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td><span class="m">m<sub>1</sub> = x′y′z</span></td><td><span class="m">M<sub>1</sub> = x + y + z′</span></td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td><span class="m">m<sub>2</sub> = x′yz′</span></td><td><span class="m">M<sub>2</sub> = x + y′ + z</span></td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td><span class="m">m<sub>3</sub> = x′yz</span></td><td><span class="m">M<sub>3</sub> = x + y′ + z′</span></td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td><span class="m">m<sub>4</sub> = xy′z′</span></td><td><span class="m">M<sub>4</sub> = x′ + y + z</span></td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td><span class="m">m<sub>5</sub> = xy′z</span></td><td><span class="m">M<sub>5</sub> = x′ + y + z′</span></td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td><span class="m">m<sub>6</sub> = xyz′</span></td><td><span class="m">M<sub>6</sub> = x′ + y′ + z</span></td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td><span class="m">m<sub>7</sub> = xyz</span></td><td><span class="m">M<sub>7</sub> = x′ + y′ + z′</span></td></tr>
+</tbody></table></div>
+<p>The index <i>i</i> is the row number in decimal. For <i>n</i> variables there are 2<sup>n</sup> minterms and 2<sup>n</sup> maxterms.</p>
+</section>
+
+<section id="canonical">
+<h2>Canonical form</h2>
+<p>A function written only with minterms, or only with maxterms, is in <b>canonical form</b>. A <b>standard form</b> is any SOP or POS. Its terms may have fewer variables.</p>
+<h3>Worked example 1: from the truth table</h3>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">z</span></th><th scope="col"><span class="m">F</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<ul><li>Take the rows where F = <b>1</b> for minterms: rows 3, 5, 6, 7.</li><li>Take the rows where F = <b>0</b> for maxterms: rows 0, 1, 2, 4.</li></ul>
+<div class="f"><p>F = x′yz + xy′z + xyz′ + xyz = m<sub>3</sub> + m<sub>5</sub> + m<sub>6</sub> + m<sub>7</sub> = Σ(3, 5, 6, 7)</p><p>F = (x + y + z)(x + y + z′)(x + y′ + z)(x′ + y + z) = M<sub>0</sub>M<sub>1</sub>M<sub>2</sub>M<sub>4</sub> = Π(0, 1, 2, 4)</p></div>
+<p><span class="m">F = XY + XZ′</span> is SOP, but it is <b>not</b> canonical, because each term has only two of the three variables.</p>
+</section>
+
+<section id="between">
+<h2>Convert between the canonical forms</h2>
+<ol><li>Change Σ to Π, or Π to Σ.</li><li>Write the index numbers that are missing.</li></ol>
+<h3>Worked example 2: <span class="m">F(A, B, C) = Σ(0, 2, 3, 5, 7)</span></h3>
+<p>The missing numbers are 1, 4 and 6. In binary they are 001, 100 and 110.</p>
+<div class="f"><p><span class="m">F = Π(1, 4, 6)</span></p><p>A′B′C′ + A′BC′ + A′BC + AB′C + ABC = (A + B + C′)(A′ + B + C)(A′ + B′ + C)</p></div>
+<p>Do not mix this up with the complement: <span class="m">F′ = Σ(1, 4, 6)</span> uses the same missing numbers, but with Σ.</p>
+</section>
+
+<section id="expand">
+<h2>Convert a short form to canonical form</h2>
+<h3>SOP: multiply by <span class="m">(x + x′)</span></h3>
+<p>If a term has no <span class="m">x</span>, multiply it by <span class="m">(x + x′) = 1</span>. Each missing variable doubles the number of terms.</p>
+<p><b>Worked example 3:</b> <span class="m">F = xy + xz + yz</span></p>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>xy + xz + yz</td><td>Start</td></tr>
+<tr><td>= xy(z + z′) + x(y + y′)z + (x + x′)yz</td><td>Add the missing variable to each term</td></tr>
+<tr><td>= xyz + xyz′ + xyz + xy′z + xyz + x′yz</td><td>Distributive</td></tr>
+<tr><td>= x′yz + xy′z + xyz′ + xyz</td><td>Remove repeated terms</td></tr>
+</tbody></table></div>
+<div class="f"><p><span class="m">F = Σ(3, 5, 6, 7)</span></p></div>
+<p><b>Worked example 4:</b> <span class="m">F = A + B′C</span></p>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>A + B′C</td><td>Start</td></tr>
+<tr><td>= A(B + B′)(C + C′) + (A + A′)B′C</td><td>A has two missing variables</td></tr>
+<tr><td>= ABC + ABC′ + AB′C + AB′C′ + AB′C + A′B′C</td><td>Distributive</td></tr>
+<tr><td>= A′B′C + AB′C′ + AB′C + ABC′ + ABC</td><td>Remove the repeated term and sort</td></tr>
+</tbody></table></div>
+<div class="f"><p><span class="m">F = Σ(1, 4, 5, 6, 7)</span></p></div>
+<h3>POS: add <span class="m">xx′</span></h3>
+<p>If a sum has no <span class="m">x</span>, add <span class="m">xx′ = 0</span>. Then use <span class="m">X + YZ = (X + Y)(X + Z)</span> to split it in two.</p>
+<p><b>Worked example 5:</b> F = (A′ + B + C)(B′ + C + D′)(A + B′ + C′ + D)</p>
+<ol><li>The first term has no D: A′ + B + C + DD′ = (A′ + B + C + D)(A′ + B + C + D′)</li><li>The second term has no A: B′ + C + D′ + AA′ = (A + B′ + C + D′)(A′ + B′ + C + D′)</li><li>The third term already has all four variables.</li></ol>
+<div class="f"><p>F = (A′ + B + C + D)(A′ + B + C + D′)(A + B′ + C + D′)(A′ + B′ + C + D′)(A + B′ + C′ + D)</p><p><span class="m">F = Π(5, 6, 8, 9, 13)</span></p></div>
+<p><b>Worked example 6:</b> <span class="m">F = xy + x′z</span> as a product of maxterms</p>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>xy + x′z</td><td>Start</td></tr>
+<tr><td>= (xy + x′)(xy + z)</td><td>Distributive</td></tr>
+<tr><td>= (x + x′)(y + x′)(x + z)(y + z)</td><td>Distributive again</td></tr>
+<tr><td>= (x′ + y)(x + z)(y + z)</td><td><span class="m">x + x′ = 1</span></td></tr>
+<tr><td>= (x′ + y + zz′)(x + yy′ + z)(xx′ + y + z)</td><td>Add the missing variables</td></tr>
+<tr><td>= (x′ + y + z)(x′ + y + z′)(x + y + z)(x + y′ + z)</td><td>Split and remove repeats</td></tr>
+</tbody></table></div>
+<div class="f"><p><span class="m">F = M<sub>0</sub>M<sub>2</sub>M<sub>4</sub>M<sub>5</sub> = Π(0, 2, 4, 5)</span></p></div>
+</section>
+
+<section id="consensus">
+<h2>Consensus (redundancy) theorem</h2>
+<p>If one term has a variable and another term has its complement, then the product of the <b>other</b> parts is not needed.</p>
+<div class="f"><p><span class="m">xy + x′z + yz = xy + x′z</span></p><p>(x + y)(x′ + z)(y + z) = (x + y)(x′ + z)</p></div>
+<p>To use it, three things must be true: there are three variables, each one is used twice, and only one of them appears with and without a prime. Keep the two terms that have that variable.</p>
+<h3>Worked example 7: <span class="m">F = AB + A′C + BC</span></h3>
+<p><span class="m">A</span> appears as <span class="m">A</span> and <span class="m">A′</span>. The other parts are <span class="m">B</span> and <span class="m">C</span>, so <span class="m">BC</span> is the redundant term.</p>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col"><span class="m">A</span></th><th scope="col"><span class="m">B</span></th><th scope="col"><span class="m">C</span></th><th scope="col"><span class="m">AB</span></th><th scope="col"><span class="m">A′C</span></th><th scope="col"><span class="m">BC</span></th><th scope="col"><span class="m">AB + A′C</span></th><th scope="col"><span class="m">AB + A′C + BC</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p>The last two columns are the same. When <span class="m">BC = 1</span>, either <span class="m">AB</span> or <span class="m">A′C</span> is already 1.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Write <span class="m">F = AB′ + BC</span> as a sum of minterms.</summary>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>AB′ + BC</td><td>Start</td></tr>
+<tr><td>= AB′(C + C′) + (A + A′)BC</td><td>Add the missing variables</td></tr>
+<tr><td>= AB′C + AB′C′ + ABC + A′BC</td><td>Distributive</td></tr>
+</tbody></table></div>
+<p><span class="m">F = Σ(3, 4, 5, 7)</span>, so <span class="m">F = Π(0, 1, 2, 6)</span>.</p>
+</details>
+<details>
+<summary><span class="m">F(A, B, C, D) = Π(5, 6, 8, 9, 13)</span>. Write it with Σ.</summary>
+<p>Take the missing numbers from 0 to 15: F = Σ(0, 1, 2, 3, 4, 7, 10, 11, 12, 14, 15).</p>
+</details>
+<details>
+<summary>Simplify <span class="m">F = A′B′ + AC + B′C</span>.</summary>
+<p><span class="m">A</span> appears with and without a prime. The other parts are <span class="m">B′</span> and <span class="m">C</span>, so <span class="m">B′C</span> is redundant: <span class="m">A′B′ + AC + B′C = A′B′ + AC</span>.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="02-boolean-functions-and-complements.html">Previous: Boolean Functions and Complements</a> <a href="04-karnaugh-maps.html">Next: Karnaugh Maps (K-Maps)</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html" aria-current="page">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

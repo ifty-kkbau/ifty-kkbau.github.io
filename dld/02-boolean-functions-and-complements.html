@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2: Boolean Functions and Complements | DLD</title>
+<meta name="description" content="Truth tables, circuits, simplification with algebra, and the complement of a function.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 2</p>
+<h1>Boolean Functions and Complements</h1>
+<p>Truth tables, circuits, simplification with algebra, and the complement of a function.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/02-boolean-functions-and-complements-slides.pdf" download>Lecture slides (PDF, 254 KB)</a></li>
+<li><a href="notes/02-boolean-functions-and-complements-notes.pdf" download>Lecture notes (PDF, 205 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#function">What is a Boolean function?</a></li>
+<li><a href="#tables">Worked example 1: truth tables</a></li>
+<li><a href="#circuits">From expression to circuit</a></li>
+<li><a href="#simplify">Worked example 2: simplify with algebra</a></li>
+<li><a href="#complement">Complement of a function</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="function">
+<h2>What is a Boolean function?</h2>
+<p>A <b>Boolean function</b> is an expression made of binary variables, the operators AND, OR and NOT, and parentheses. For each input combination the output is 0 or 1.</p>
+<p>Example: <span class="m">F<sub>1</sub> = xyz′</span> is 1 only when <span class="m">x = 1</span>, <span class="m">y = 1</span> and <span class="m">z = 0</span>. In every other case it is 0.</p>
+<p>A function can be shown in three ways: an <b>expression</b>, a <b>truth table</b>, or a <b>circuit</b>. With <i>n</i> variables the truth table has 2<sup>n</sup> rows. A function has only one truth table, but it can have many expressions.</p>
+</section>
+
+<section id="tables">
+<h2>Worked example 1: truth tables</h2>
+<div class="f"><p><span class="m">F<sub>1</sub> = xyz′</span></p><p><span class="m">F<sub>2</sub> = x + y′z</span></p><p><span class="m">F<sub>3</sub> = x′y′z + x′yz + xy′</span></p><p><span class="m">F<sub>4</sub> = xy′ + x′z</span></p></div>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">z</span></th><th scope="col"><span class="m">F<sub>1</sub></span></th><th scope="col"><span class="m">F<sub>2</sub></span></th><th scope="col"><span class="m">F<sub>3</sub></span></th><th scope="col"><span class="m">F<sub>4</sub></span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p><span class="m">F<sub>3</sub></span> and <span class="m">F<sub>4</sub></span> have the same column. They are the same function, written in two ways.</p>
+</section>
+
+<section id="circuits">
+<h2>From expression to circuit</h2>
+<p>A <b>literal</b> is a variable with or without a prime. Each literal is one gate input, and each term is one gate.</p>
+<figure class="dia" style="--w:470px"><svg viewBox="0 4 470 275" width="470" height="275" role="img" aria-label="Circuit of F3 with two inverters, three AND gates and one OR gate"><path class="w" d="M30,30 L90,30"/><path class="w" d="M30,110 L90,110"/><path class="w" d="M124,30 L210,30 L210,38 L250,38"/><path class="w" d="M124,110 L170,110 L170,50 L250,50"/><path class="w" d="M30,190 L190,190 L190,162 L250,162"/><path class="w" d="M190,162 L190,62 L250,62"/><path class="w" d="M210,38 L210,138 L250,138"/><path class="w" d="M60,110 L60,150 L250,150"/><path class="w" d="M45,30 L45,242 L250,242"/><path class="w" d="M170,110 L170,258 L250,258"/><path class="w" d="M296,50 L330,50 L330,138 L370,138"/><path class="w" d="M296,150 L370,150"/><path class="w" d="M296,250 L330,250 L330,162 L370,162"/><path class="w" d="M416,150 L440,150"/><text x="24" y="35" text-anchor="end">x</text><text x="24" y="115" text-anchor="end">y</text><text x="24" y="195" text-anchor="end">z</text><path class="g" d="M90,18 L116,30 L90,42 Z"/><circle class="g" cx="120" cy="30" r="4"/><path class="g" d="M90,98 L116,110 L90,122 Z"/><circle class="g" cx="120" cy="110" r="4"/><path class="g" d="M250,30.0 H276.0 A20.0,20.0 0 0 1 276.0,70.0 H250 Z"/><path class="g" d="M250,130.0 H276.0 A20.0,20.0 0 0 1 276.0,170.0 H250 Z"/><path class="g" d="M250,233.0 H279.0 A17.0,17.0 0 0 1 279.0,267.0 H250 Z"/><path class="g" d="M370,130.0 Q397.6,130.0 416,150 Q397.6,170.0 370,170.0 Q384,150 370,130.0 Z"/><path class="n" d="M370,138 h4.5"/><path class="n" d="M370,150 h7.0"/><path class="n" d="M370,162 h4.5"/><text x="446" y="155" text-anchor="start">F<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="45" cy="30" r="3.2"/><circle class="d" cx="60" cy="110" r="3.2"/><circle class="d" cx="170" cy="110" r="3.2"/><circle class="d" cx="190" cy="162" r="3.2"/><circle class="d" cx="210" cy="38" r="3.2"/></svg><figcaption><span class="m">F<sub>3</sub> = x′y′z + x′yz + xy′</span>: 8 literals, 3 terms</figcaption></figure>
+<figure class="dia" style="--w:470px"><svg viewBox="0 9 470 150" width="470" height="150" role="img" aria-label="Circuit of F4 with two inverters, two AND gates and one OR gate"><path class="w" d="M30,32 L210,32"/><path class="w" d="M30,70 L90,70"/><path class="w" d="M124,70 L160,70 L160,48 L210,48"/><path class="w" d="M60,32 L60,108 L90,108"/><path class="w" d="M124,108 L160,108 L160,122 L210,122"/><path class="w" d="M30,138 L210,138"/><path class="w" d="M256,40 L290,40 L290,77 L330,77"/><path class="w" d="M256,130 L290,130 L290,93 L330,93"/><path class="w" d="M376,85 L440,85"/><text x="24" y="37" text-anchor="end">x</text><text x="24" y="75" text-anchor="end">y</text><text x="24" y="143" text-anchor="end">z</text><path class="g" d="M90,58 L116,70 L90,82 Z"/><circle class="g" cx="120" cy="70" r="4"/><path class="g" d="M90,96 L116,108 L90,120 Z"/><circle class="g" cx="120" cy="108" r="4"/><path class="g" d="M210,23.0 H239.0 A17.0,17.0 0 0 1 239.0,57.0 H210 Z"/><path class="g" d="M210,113.0 H239.0 A17.0,17.0 0 0 1 239.0,147.0 H210 Z"/><path class="g" d="M330,68.0 Q357.6,68.0 376,85 Q357.6,102.0 330,102.0 Q344,85 330,68.0 Z"/><path class="n" d="M330,77 h5.4"/><path class="n" d="M330,93 h5.4"/><text x="446" y="90" text-anchor="start">F<tspan dy="4" font-size="75%">4</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="60" cy="32" r="3.2"/></svg><figcaption><span class="m">F<sub>4</sub> = xy′ + x′z</span>: 4 literals, 2 terms</figcaption></figure>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col"><span class="m">F<sub>3</sub></span></th><th scope="col"><span class="m">F<sub>4</sub></span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Literals</th><td>8</td><td>4</td></tr>
+<tr><th scope="row">AND gates</th><td>3</td><td>2</td></tr>
+<tr><th scope="row">Largest AND gate</th><td>3 inputs</td><td>2 inputs</td></tr>
+<tr><th scope="row">OR gate</th><td>3 inputs</td><td>2 inputs</td></tr>
+</tbody></table></div>
+<p>Both circuits give the same output, but <span class="m">F<sub>4</sub></span> is cheaper and more reliable. This is why we simplify.</p>
+</section>
+
+<section id="simplify">
+<h2>Worked example 2: simplify with algebra</h2>
+<h3>1. <span class="m">x + x′y</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x + x′y</td><td>Start</td></tr>
+<tr><td>= (x + x′)(x + y)</td><td>Distributive</td></tr>
+<tr><td>= 1 · (x + y)</td><td><span class="m">x + x′ = 1</span></td></tr>
+<tr><td>= x + y</td><td>Identity</td></tr>
+</tbody></table></div>
+<h3>2. <span class="m">x(x′ + y)</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x(x′ + y)</td><td>Start</td></tr>
+<tr><td>= xx′ + xy</td><td>Distributive</td></tr>
+<tr><td>= 0 + xy</td><td><span class="m">xx′ = 0</span></td></tr>
+<tr><td>= xy</td><td>Identity</td></tr>
+</tbody></table></div>
+<h3>3. <span class="m">x′y′z + x′yz + xy′</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x′y′z + x′yz + xy′</td><td>Start</td></tr>
+<tr><td>= x′z(y′ + y) + xy′</td><td>Take out <span class="m">x′z</span></td></tr>
+<tr><td>= x′z + xy′</td><td><span class="m">y′ + y = 1</span></td></tr>
+</tbody></table></div>
+<h3>4. <span class="m">xy + x′z + yz</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>xy + x′z + yz</td><td>Start</td></tr>
+<tr><td>= xy + x′z + yz(x + x′)</td><td>Multiply <span class="m">yz</span> by 1</td></tr>
+<tr><td>= xy + x′z + xyz + x′yz</td><td>Distributive</td></tr>
+<tr><td>= xy(1 + z) + x′z(1 + y)</td><td>Collect terms</td></tr>
+<tr><td>= xy + x′z</td><td><span class="m">1 + z = 1</span> and <span class="m">1 + y = 1</span></td></tr>
+</tbody></table></div>
+<p>The term <span class="m">yz</span> was not needed. This is the <b>consensus theorem</b>, used again in Lecture 3.</p>
+<h3>5. <span class="m">(x + y)(x′ + z)(y + z)</span></h3>
+<p>This is the dual of number 4, so the answer is the dual of its answer: (x + y)(x′ + z)(y + z) = (x + y)(x′ + z).</p>
+</section>
+
+<section id="complement">
+<h2>Complement of a function</h2>
+<p>The complement <span class="m">F′</span> is 1 where <span class="m">F</span> is 0, and 0 where <span class="m">F</span> is 1. De Morgan’s law works for any number of variables:</p>
+<div class="f"><p><span class="m">(A + B + C + D)′ = A′B′C′D′</span></p><p><span class="m">(ABCD)′ = A′ + B′ + C′ + D′</span></p></div>
+<p><b>Quick method:</b> take the dual of the function, then complement each literal. Put parentheses around each AND term first.</p>
+<h3>Worked example 3: <span class="m">F<sub>1</sub> = x′yz′ + x′y′z</span></h3>
+<ol><li>Add parentheses: <span class="m">(x′yz′) + (x′y′z)</span></li><li>Take the dual: <span class="m">(x′ + y + z′)(x′ + y′ + z)</span></li><li>Complement each literal: <span class="m">(x + y′ + z)(x + y + z′)</span></li></ol>
+<div class="f"><p>(x′yz′ + x′y′z)′ = (x + y′ + z)(x + y + z′)</p></div>
+<h3>Worked example 4: <span class="m">F<sub>2</sub> = x(y′z′ + yz)</span></h3>
+<ol><li>Add parentheses: <span class="m">x·((y′z′) + (yz))</span></li><li>Take the dual: <span class="m">x + (y′ + z′)(y + z)</span></li><li>Complement each literal: <span class="m">x′ + (y + z)(y′ + z′)</span></li></ol>
+<div class="f"><p>(x(y′z′ + yz))′ = x′ + (y + z)(y′ + z′)</p></div>
+<h3>Check</h3>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">z</span></th><th scope="col"><span class="m">F<sub>2</sub></span></th><th scope="col"><span class="m">x′ + (y + z)(y′ + z′)</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+</tbody></table></div>
+<p>In every row the two columns are opposite, so the answer is right.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Simplify <span class="m">F = AB + A(B + C) + B(B + C)</span>.</summary>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>AB + A(B + C) + B(B + C)</td><td>Start</td></tr>
+<tr><td>= AB + AB + AC + BB + BC</td><td>Distributive</td></tr>
+<tr><td>= AB + AC + B + BC</td><td><span class="m">AB + AB = AB</span> and <span class="m">BB = B</span></td></tr>
+<tr><td>= AC + B(A + 1 + C)</td><td>Collect the terms with <span class="m">B</span></td></tr>
+<tr><td>= AC + B</td><td><span class="m">1 + C = 1</span></td></tr>
+</tbody></table></div>
+</details>
+<details>
+<summary>Find the complement of <span class="m">F = xy′ + x′z</span> as a product of sums, then as a sum of products.</summary>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>(xy′ + x′z)′</td><td>Start</td></tr>
+<tr><td>= (x′ + y)(x + z′)</td><td>Dual, then complement each literal</td></tr>
+<tr><td>= x′x + x′z′ + xy + yz′</td><td>Multiply out</td></tr>
+<tr><td>= x′z′ + xy</td><td><span class="m">x′x = 0</span>, and <span class="m">yz′</span> is the consensus term</td></tr>
+</tbody></table></div>
+</details>
+<details>
+<summary>How many literals and terms are in <span class="m">F = AB′C + BD + CD + D</span>? Can it be shorter?</summary>
+<p>8 literals and 4 terms. By absorption <span class="m">BD + CD + D = D</span>, so <span class="m">AB′C + BD + CD + D = AB′C + D</span>: 4 literals and 2 terms.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="01-boolean-algebra-postulates-and-theorems.html">Previous: Boolean Algebra: Postulates and Theorems</a> <a href="03-canonical-forms-minterms-and-maxterms.html">Next: Canonical Forms: Minterms and Maxterms</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html" aria-current="page">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

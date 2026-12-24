@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 1: Boolean Algebra: Postulates and Theorems | DLD</title>
+<meta name="description" content="The six postulates, the basic theorems, and how to prove them.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 1</p>
+<h1>Boolean Algebra: Postulates and Theorems</h1>
+<p>The six postulates, the basic theorems, and how to prove them.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/01-boolean-algebra-postulates-and-theorems-slides.pdf" download>Lecture slides (PDF, 671 KB)</a></li>
+<li><a href="notes/01-boolean-algebra-postulates-and-theorems-notes.pdf" download>Lecture notes (PDF, 234 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#what">What is Boolean algebra?</a></li>
+<li><a href="#postulates">Huntington’s postulates</a></li>
+<li><a href="#proof">Four ways to prove</a></li>
+<li><a href="#theorems">Basic theorems</a></li>
+<li><a href="#precedence">Operator precedence</a></li>
+<li><a href="#venn">Venn diagrams</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="what">
+<h2>What is Boolean algebra?</h2>
+<p><b>Boolean algebra</b> is the mathematics of digital circuits. It uses only two values, 0 and 1. We use it to describe a circuit as an expression and to make that expression shorter. A shorter expression needs fewer gates.</p>
+<p>In 1904 E. V. Huntington gave the postulates of Boolean algebra. In 1938 Claude Shannon showed that the two-valued form, called <b>switching algebra</b>, describes digital circuits.</p>
+<ul><li><b>Elements:</b> <span class="m">B = {0, 1}</span></li><li><b>Variables:</b> <span class="m">x</span>, <span class="m">y</span>, <span class="m">A</span>, <span class="m">B</span>. Each one is 0 or 1.</li><li><b>Operators:</b> <span class="m"> + </span> (OR), <span class="m">·</span> (AND) and <span class="m">′</span> (NOT, the complement).</li></ul>
+<div class="t"><table class="tt b2">
+<caption>The three operators</caption>
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">x + y</span></th><th scope="col"><span class="m">x · y</span></th><th scope="col"><span class="m">x′</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="postulates">
+<h2>Huntington’s postulates</h2>
+<p>A postulate is accepted without proof. Everything else is proved from these six.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Postulate</th><th scope="col">With +</th><th scope="col">With ·</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Closure</td><td><span class="m">x + y</span> is 0 or 1</td><td><span class="m">x · y</span> is 0 or 1</td></tr>
+<tr><th scope="row">2</th><td>Identity</td><td><span class="m">x + 0 = x</span></td><td><span class="m">x · 1 = x</span></td></tr>
+<tr><th scope="row">3</th><td>Commutative</td><td><span class="m">x + y = y + x</span></td><td><span class="m">xy = yx</span></td></tr>
+<tr><th scope="row">4</th><td>Distributive</td><td><span class="m">x + yz = (x + y)(x + z)</span></td><td><span class="m">x(y + z) = xy + xz</span></td></tr>
+<tr><th scope="row">5</th><td>Complement</td><td><span class="m">x + x′ = 1</span></td><td><span class="m">xx′ = 0</span></td></tr>
+<tr><th scope="row">6</th><td>Distinct elements</td><td><span class="m">0 ≠ 1</span></td><td></td></tr>
+</tbody></table></div>
+<h3>How it differs from ordinary algebra</h3>
+<ul><li><span class="m">x + yz = (x + y)(x + z)</span> is true here, but not for ordinary numbers.</li><li>There is no subtraction and no division.</li><li>The complement <span class="m">x′</span> does not exist in ordinary algebra.</li><li><span class="m">1 + 1 = 1</span>, because <span class="m"> + </span> means OR.</li></ul>
+</section>
+
+<section id="proof">
+<h2>Four ways to prove</h2>
+<ol><li><b>Perfect induction:</b> show that both sides have the same truth table. With <i>n</i> variables the table has 2<sup>n</sup> rows, so this is good only for a few variables.</li><li><b>Axiomatic proof:</b> apply the postulates, and theorems already proved, until one side becomes the other.</li><li><b>Duality:</b> if a theorem is true, its dual is also true. To get the dual, swap AND with OR and swap 0 with 1. Do not change the variables.</li><li><b>Contradiction:</b> assume that the statement is false and show that this is impossible.</li></ol>
+<h3>Worked example: the distributive law by perfect induction</h3>
+<div class="t"><table class="tt b3">
+<caption><span class="m">x + yz = (x + y)(x + z)</span></caption>
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">z</span></th><th scope="col"><span class="m">yz</span></th><th scope="col"><span class="m">x + yz</span></th><th scope="col"><span class="m">x + y</span></th><th scope="col"><span class="m">x + z</span></th><th scope="col"><span class="m">(x + y)(x + z)</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p>The columns <span class="m">x + yz</span> and <span class="m">(x + y)(x + z)</span> are the same in all 8 rows, so the law is proved.</p>
+</section>
+
+<section id="theorems">
+<h2>Basic theorems</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Theorem</th><th scope="col">With +</th><th scope="col">With · (the dual)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Idempotent</th><td><span class="m">x + x = x</span></td><td><span class="m">xx = x</span></td></tr>
+<tr><th scope="row">Null</th><td><span class="m">x + 1 = 1</span></td><td><span class="m">x · 0 = 0</span></td></tr>
+<tr><th scope="row">Involution</th><td><span class="m">(x′)′ = x</span></td><td>the same</td></tr>
+<tr><th scope="row">Associative</th><td><span class="m">x + (y + z) = (x + y) + z</span></td><td><span class="m">x(yz) = (xy)z</span></td></tr>
+<tr><th scope="row">De Morgan</th><td><span class="m">(x + y)′ = x′y′</span></td><td><span class="m">(xy)′ = x′ + y′</span></td></tr>
+<tr><th scope="row">Absorption</th><td><span class="m">x + xy = x</span></td><td><span class="m">x(x + y) = x</span></td></tr>
+</tbody></table></div>
+<h3>Proof: <span class="m">x + x = x</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x + x</td><td>Start</td></tr>
+<tr><td>= (x + x) · 1</td><td>Postulate 2, <span class="m">x · 1 = x</span></td></tr>
+<tr><td>= (x + x)(x + x′)</td><td>Postulate 5, <span class="m">x + x′ = 1</span></td></tr>
+<tr><td>= x + xx′</td><td>Postulate 4, <span class="m">x + yz = (x + y)(x + z)</span></td></tr>
+<tr><td>= x + 0</td><td>Postulate 5, <span class="m">xx′ = 0</span></td></tr>
+<tr><td>= x</td><td>Postulate 2</td></tr>
+</tbody></table></div>
+<h3>Proof: <span class="m">x + 1 = 1</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x + 1</td><td>Start</td></tr>
+<tr><td>= 1 · (x + 1)</td><td>Postulate 2</td></tr>
+<tr><td>= (x + x′)(x + 1)</td><td>Postulate 5</td></tr>
+<tr><td>= x + x′ · 1</td><td>Postulate 4</td></tr>
+<tr><td>= x + x′</td><td>Postulate 2</td></tr>
+<tr><td>= 1</td><td>Postulate 5</td></tr>
+</tbody></table></div>
+<h3>Proof: absorption, <span class="m">x + xy = x</span></h3>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>x + xy</td><td>Start</td></tr>
+<tr><td>= x · 1 + xy</td><td>Postulate 2</td></tr>
+<tr><td>= x(1 + y)</td><td>Postulate 4</td></tr>
+<tr><td>= x · 1</td><td><span class="m">x + 1 = 1</span></td></tr>
+<tr><td>= x</td><td>Postulate 2</td></tr>
+</tbody></table></div>
+<p>By duality, <span class="m">x(x + y) = x</span> is also proved.</p>
+<h3>Proof: De Morgan’s law by truth table</h3>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">x + y</span></th><th scope="col"><span class="m">(x + y)′</span></th><th scope="col"><span class="m">x′</span></th><th scope="col"><span class="m">y′</span></th><th scope="col"><span class="m">x′y′</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p>The columns <span class="m">(x + y)′</span> and <span class="m">x′y′</span> are the same. By duality, <span class="m">(xy)′ = x′ + y′</span>.</p>
+</section>
+
+<section id="precedence">
+<h2>Operator precedence</h2>
+<ol><li>Parentheses</li><li>NOT</li><li>AND</li><li>OR</li></ol>
+<p>So <span class="m">x + yz′</span> means <span class="m">x + (y·(z′))</span>. Be careful with a complement over a product: <span class="m">(xy)′ = x′ + y′</span>. It is <b>not</b> <span class="m">x′y′</span>. For <span class="m">x = 1, y = 0</span> the first gives 1 and the second gives 0.</p>
+</section>
+
+<section id="venn">
+<h2>Venn diagrams</h2>
+<p>A circle is the area where the variable is 1. Overlap is AND, and the whole covered area is OR.</p>
+<figure class="dia" style="--w:420px"><svg viewBox="0 0 420 186" width="420" height="186" role="img" aria-label="Two Venn diagrams. Left: xy lies completely inside x. Right: the part of x that is also in y or z."><defs><clipPath id="cx"><circle cx="75" cy="70" r="46"/></clipPath></defs><circle cx="75" cy="70" r="46" style="fill:#dcebe8;stroke:none"/><circle cx="129" cy="70" r="46" clip-path="url(#cx)" style="fill:#8fbdb5;stroke:none"/><rect class="n" x="6" y="6" width="190" height="150"/><text x="101" y="178" text-anchor="middle">x + xy = x</text><circle class="n" cx="75" cy="70" r="46"/><circle class="n" cx="129" cy="70" r="46"/><text x="52" y="75" text-anchor="middle">x</text><text x="150" y="75" text-anchor="middle">y</text><text x="102" y="75" text-anchor="middle">xy</text><defs><clipPath id="c2"><circle cx="291" cy="58" r="40"/></clipPath></defs><g clip-path="url(#c2)"><circle cx="339" cy="58" r="40" style="fill:#8fbdb5;stroke:none"/><circle cx="315" cy="100" r="40" style="fill:#8fbdb5;stroke:none"/></g><rect class="n" x="220" y="6" width="190" height="150"/><text x="315" y="178" text-anchor="middle">x(y + z) = xy + xz</text><circle class="n" cx="291" cy="58" r="40"/><circle class="n" cx="339" cy="58" r="40"/><circle class="n" cx="315" cy="100" r="40"/><text x="272" y="54" text-anchor="middle">x</text><text x="358" y="54" text-anchor="middle">y</text><text x="315" y="128" text-anchor="middle">z</text></svg><figcaption>Left: the region xy is already inside x, so adding it changes nothing. Right: the dark region is x(y + z), and it is also xy together with xz.</figcaption></figure>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Write the dual of <span class="m">x + x′y = x + y</span>.</summary>
+<p>Swap AND with OR: <span class="m">x(x′ + y) = xy</span>. The original is true, so the dual is also true.</p>
+</details>
+<details>
+<summary>Prove <span class="m">xx = x</span> using the postulates.</summary>
+<div class="t"><table class="steps">
+<thead><tr><th scope="col">Step</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><td>xx</td><td>Start</td></tr>
+<tr><td>= xx + 0</td><td>Postulate 2</td></tr>
+<tr><td>= xx + xx′</td><td>Postulate 5</td></tr>
+<tr><td>= x(x + x′)</td><td>Postulate 4</td></tr>
+<tr><td>= x · 1</td><td>Postulate 5</td></tr>
+<tr><td>= x</td><td>Postulate 2</td></tr>
+</tbody></table></div>
+</details>
+<details>
+<summary>Check <span class="m">(xy)′ = x′ + y′</span> by perfect induction.</summary>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col"><span class="m">x</span></th><th scope="col"><span class="m">y</span></th><th scope="col"><span class="m">xy</span></th><th scope="col"><span class="m">(xy)′</span></th><th scope="col"><span class="m">x′ + y′</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p>The last two columns are equal in all four rows.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="index.html">Course page</a> <a href="02-boolean-functions-and-complements.html">Next: Boolean Functions and Complements</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html" aria-current="page">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

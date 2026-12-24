@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 12: D Flip-Flop | DLD</title>
+<meta name="description" content="One input that is copied to the output at the clock edge. The basic part of registers and memory.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 12</p>
+<h1>D Flip-Flop</h1>
+<p>One input that is copied to the output at the clock edge. The basic part of registers and memory.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/12-d-flip-flop-notes.pdf" download>Lecture notes (PDF, 147 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#what">What is a D flip-flop?</a></li>
+<li><a href="#make">Circuit: from SR or JK</a></li>
+<li><a href="#characteristic">Characteristic table</a></li>
+<li><a href="#kmap">K-map and characteristic equation</a></li>
+<li><a href="#excitation">Excitation table</a></li>
+<li><a href="#gates">D latch and master-slave D flip-flop</a></li>
+<li><a href="#timing">Worked example: latch or flip-flop?</a></li>
+<li><a href="#register">Use: a 4-bit register</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="what">
+<h2>What is a D flip-flop?</h2>
+<p>D means <b>data</b> (or delay). At the clock edge the flip-flop copies D to Q, and it keeps this value until the next edge. There is only one input, so there is no forbidden combination.</p>
+<figure class="dia" style="--w:450px"><svg viewBox="0 0 450 148" width="450" height="148" role="img" aria-label="Symbols of the D flip-flop for the rising edge and the falling edge"><path class="w" d="M42,35 L72,35"/><path class="w" d="M42,60 L72,60"/><path class="w" d="M152,35 L176,35"/><path class="w" d="M152,85 L176,85"/><path class="w" d="M262,35 L292,35"/><path class="w" d="M262,60 L284,60"/><path class="w" d="M372,35 L396,35"/><path class="w" d="M372,85 L396,85"/><rect class="g" x="72" y="10" width="80" height="100"/><text x="112" y="65" text-anchor="middle" class="b"></text><text x="78" y="40" text-anchor="start">D</text><path class="n" d="M72,53 L84,60 L72,67"/><text x="146" y="40" text-anchor="end">Q</text><text x="146" y="90" text-anchor="end">Q′</text><text x="36" y="40" text-anchor="end">D</text><text x="36" y="65" text-anchor="end">CLK</text><text x="182" y="40" text-anchor="start">Q</text><text x="182" y="90" text-anchor="start">Q′</text><text x="112" y="136" text-anchor="middle">Rising edge</text><rect class="g" x="292" y="10" width="80" height="100"/><text x="332" y="65" text-anchor="middle" class="b"></text><text x="298" y="40" text-anchor="start">D</text><circle class="g" cx="288" cy="60" r="4"/><path class="n" d="M292,53 L304,60 L292,67"/><text x="366" y="40" text-anchor="end">Q</text><text x="366" y="90" text-anchor="end">Q′</text><text x="256" y="40" text-anchor="end">D</text><text x="256" y="65" text-anchor="end">CLK</text><text x="402" y="40" text-anchor="start">Q</text><text x="402" y="90" text-anchor="start">Q′</text><text x="332" y="136" text-anchor="middle">Falling edge</text></svg><figcaption>Symbols</figcaption></figure>
+</section>
+
+<section id="make">
+<h2>Circuit: from SR or JK</h2>
+<p>Connect D to S, and <span class="m">D′</span> to R. Then S and R are always opposite, so 11 can never happen.</p>
+<figure class="dia" style="--w:400px"><svg viewBox="0 7 400 124" width="400" height="124" role="img" aria-label="D flip-flop from an SR flip-flop and an inverter"><path class="w" d="M50,42 L180,42"/><path class="w" d="M80,42 L80,98 L110,98"/><path class="w" d="M144,98 L180,98"/><path class="w" d="M50,70 L180,70"/><path class="w" d="M270,42 L330,42"/><path class="w" d="M270,98 L330,98"/><rect class="g" x="180" y="20" width="90" height="100"/><text x="225" y="75" text-anchor="middle" class="b">SR</text><text x="186" y="47" text-anchor="start">S</text><path class="n" d="M180,63 L192,70 L180,77"/><text x="186" y="103" text-anchor="start">R</text><text x="264" y="47" text-anchor="end">Q</text><text x="264" y="103" text-anchor="end">Q′</text><text x="44" y="47" text-anchor="end">D</text><path class="g" d="M110,86 L136,98 L110,110 Z"/><circle class="g" cx="140" cy="98" r="4"/><text x="44" y="75" text-anchor="end">CLK</text><text x="336" y="47" text-anchor="start">Q</text><text x="336" y="103" text-anchor="start">Q′</text><circle class="d" cx="80" cy="42" r="3.2"/></svg><figcaption><span class="m">S = D</span> and <span class="m">R = D′</span>. The same works with JK: <span class="m">J = D</span> and <span class="m">K = D′</span>.</figcaption></figure>
+</section>
+
+<section id="characteristic">
+<h2>Characteristic table</h2>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col">D</th><th scope="col"><span class="m">Q(t)</span></th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>Reset</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>Set</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="kmap">
+<h2>K-map and characteristic equation</h2>
+<div class="kmap"><svg viewBox="0 0 156 156" width="156" height="156" role="img" aria-label="K-map for Q(t+1)"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q</text><text x="30" y="47" text-anchor="end" class="b">D</text><text x="73" y="43" text-anchor="middle">0</text><text x="119" y="43" text-anchor="middle">1</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="z">0</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="v">1</text><text x="93" y="138" text-anchor="end" class="s">2</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">3</text><rect class="k k0" x="54" y="100" width="84" height="38" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 2, 3: <b><span class="m">D</span></b></li></ul><p><span class="m">Q(t+1) = D</span></p></div>
+<div class="f"><p><span class="m">Q(t+1) = D</span></p></div>
+<p>The next state does not depend on the present state.</p>
+</section>
+
+<section id="excitation">
+<h2>Excitation table</h2>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col"><span class="m">Q(t)</span></th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">D</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p>The D column is the same as the next state column, so <b>D = the state you want</b>. This makes design very easy.</p>
+</section>
+
+<section id="gates">
+<h2>D latch and master-slave D flip-flop</h2>
+<p>A <b>D latch</b> has an enable input E. While E = 1, Q follows D. While E = 0, Q holds.</p>
+<figure class="dia" style="--w:500px"><svg viewBox="0 37 500 163" width="500" height="163" role="img" aria-label="D latch with four NAND gates and an inverter"><path class="w" d="M354,76 L450,76"/><path class="w" d="M354,160 L450,160"/><path class="w" d="M370,76 L370,105 L266,105 L266,152 L300,152"/><path class="w" d="M384,160 L384,131 L284,131 L284,84 L300,84"/><path class="w" d="M224,68 L240,68 L300,68"/><path class="w" d="M224,168 L240,168 L300,168"/><path class="w" d="M40,118 L140,118 L140,76 L170,76"/><path class="w" d="M140,118 L140,160 L170,160"/><path class="w" d="M40,60 L170,60"/><path class="w" d="M64,60 L64,176 L90,176"/><path class="w" d="M124,176 L170,176"/><path class="g" d="M170,51.0 H199.0 A17.0,17.0 0 0 1 199.0,85.0 H170 Z"/><circle class="g" cx="220" cy="68" r="4"/><path class="g" d="M170,151.0 H199.0 A17.0,17.0 0 0 1 199.0,185.0 H170 Z"/><circle class="g" cx="220" cy="168" r="4"/><path class="g" d="M300,59.0 H329.0 A17.0,17.0 0 0 1 329.0,93.0 H300 Z"/><circle class="g" cx="350" cy="76" r="4"/><path class="g" d="M300,143.0 H329.0 A17.0,17.0 0 0 1 329.0,177.0 H300 Z"/><circle class="g" cx="350" cy="160" r="4"/><text x="456" y="81" text-anchor="start">Q</text><text x="456" y="165" text-anchor="start">Q′</text><text x="34" y="123" text-anchor="end">E</text><text x="34" y="65" text-anchor="end">D</text><path class="g" d="M90,164 L116,176 L90,188 Z"/><circle class="g" cx="120" cy="176" r="4"/><circle class="d" cx="64" cy="60" r="3.2"/><circle class="d" cx="140" cy="118" r="3.2"/><circle class="d" cx="370" cy="76" r="3.2"/><circle class="d" cx="384" cy="160" r="3.2"/></svg><figcaption>D latch with NAND gates</figcaption></figure>
+<p>Two D latches with opposite clocks make an <b>edge-triggered D flip-flop</b>:</p>
+<figure class="dia wide" style="--w:560px"><svg viewBox="0 27 560 180" width="560" height="180" role="img" aria-label="Master-slave D flip-flop from two D latches and an inverter"><path class="w" d="M50,190 L310,190 L310,125 L350,125"/><path class="w" d="M250,65 L350,65"/><path class="w" d="M50,65 L150,65"/><path class="w" d="M250,135 L262,135"/><path class="w" d="M75,190 L75,125 L100,125"/><path class="w" d="M134,125 L150,125"/><path class="w" d="M450,65 L490,65"/><path class="w" d="M450,135 L490,135"/><rect class="g" x="150" y="40" width="100" height="120"/><text x="200" y="105" text-anchor="middle" class="b">Master</text><text x="156" y="70" text-anchor="start">D</text><text x="156" y="130" text-anchor="start">C</text><text x="244" y="70" text-anchor="end">Q</text><text x="244" y="140" text-anchor="end">Q′</text><rect class="g" x="350" y="40" width="100" height="120"/><text x="400" y="105" text-anchor="middle" class="b">Slave</text><text x="356" y="70" text-anchor="start">D</text><text x="356" y="130" text-anchor="start">C</text><text x="444" y="70" text-anchor="end">Q</text><text x="444" y="140" text-anchor="end">Q′</text><text x="44" y="195" text-anchor="end">CLK</text><text x="44" y="70" text-anchor="end">D</text><path class="g" d="M100,113 L126,125 L100,137 Z"/><circle class="g" cx="130" cy="125" r="4"/><text x="496" y="70" text-anchor="start">Q</text><text x="496" y="140" text-anchor="start">Q′</text><text x="300" y="57" text-anchor="middle">D<tspan dy="4" font-size="75%">M</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="75" cy="190" r="3.2"/></svg><figcaption>Rising-edge D flip-flop from two D latches</figcaption></figure>
+<ol><li>CLK = 0: the master is open and follows D. The slave holds Q.</li><li>CLK goes to 1: the master closes with the last value of D. The slave opens and gives this value to Q.</li><li>While CLK = 1, D can change but Q does not, because the master is closed.</li></ol>
+</section>
+
+<section id="timing">
+<h2>Worked example: latch or flip-flop?</h2>
+<p>Both get the same CLK and D and start at 0.</p>
+<figure class="dia wide" style="--w:526px"><svg viewBox="0 0 526 186" width="526" height="186" role="img" aria-label="Timing of a D latch and a D flip-flop with the same input"><path class="e" d="M122,4 V164"/><path class="e" d="M234,4 V164"/><path class="e" d="M346,4 V164"/><path class="e" d="M458,4 V164"/><text x="56" y="28" text-anchor="end">CLK</text><path class="tw" d="M66,34 H122 V10 H178 V34 H234 V10 H290 V34 H346 V10 H402 V34 H458 V10 H514"/><text x="56" y="68" text-anchor="end">D</text><path class="tw" d="M66,74 H94 V50 H178 V74 H206 V50 H262 V74 H346 V50 H374 V74 H402 V50 H514"/><text x="56" y="108" text-anchor="end">Latch</text><path class="tw" d="M66,114 H122 V90 H262 V114 H346 V90 H374 V114 H458 V90 H514"/><text x="56" y="148" text-anchor="end">FF</text><path class="tw" d="M66,154 H122 V130 H346 V154 H458 V130 H514"/><text x="122" y="180" text-anchor="middle" class="s2">1</text><text x="234" y="180" text-anchor="middle" class="s2">2</text><text x="346" y="180" text-anchor="middle" class="s2">3</text><text x="458" y="180" text-anchor="middle" class="s2">4</text></svg><figcaption>The latch follows D while CLK = 1. The flip-flop reads D only at the dashed edges.</figcaption></figure>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Rising edge</th><th scope="col">D at the edge</th><th scope="col">Flip-flop after the edge</th><th scope="col">What the latch does while CLK = 1</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>1</td><td>1</td><td>stays 1</td></tr>
+<tr><th scope="row">2</th><td>1</td><td>1</td><td>1, then follows D to 0</td></tr>
+<tr><th scope="row">3</th><td>0</td><td>0</td><td>goes to 1 with D, then back to 0</td></tr>
+<tr><th scope="row">4</th><td>1</td><td>1</td><td>stays 1</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="register">
+<h2>Use: a 4-bit register</h2>
+<p>A <b>register</b> is a group of flip-flops with one clock. Four D flip-flops store a 4-bit number.</p>
+<figure class="dia wide" style="--w:660px"><svg viewBox="0 9 660 183" width="660" height="183" role="img" aria-label="Four D flip-flops with a common clock store a 4-bit number"><path class="w" d="M495,30 L495,80 L525,80"/><path class="w" d="M605,80 L620,80 L620,38"/><path class="w" d="M510,175 L510,115 L525,115"/><path class="w" d="M350,30 L350,80 L380,80"/><path class="w" d="M460,80 L475,80 L475,38"/><path class="w" d="M365,175 L365,115 L380,115"/><path class="w" d="M205,30 L205,80 L235,80"/><path class="w" d="M315,80 L330,80 L330,38"/><path class="w" d="M220,175 L220,115 L235,115"/><path class="w" d="M60,30 L60,80 L90,80"/><path class="w" d="M170,80 L185,80 L185,38"/><path class="w" d="M46,175 L510,175"/><path class="w" d="M75,175 L75,115 L90,115"/><rect class="g" x="525" y="60" width="80" height="80"/><text x="565" y="105" text-anchor="middle" class="b"></text><text x="531" y="85" text-anchor="start">D</text><path class="n" d="M525,108 L537,115 L525,122"/><text x="599" y="85" text-anchor="end">Q</text><text x="495" y="23" text-anchor="middle">D<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="620" y="56" text-anchor="middle"></text><text x="620" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="380" y="60" width="80" height="80"/><text x="420" y="105" text-anchor="middle" class="b"></text><text x="386" y="85" text-anchor="start">D</text><path class="n" d="M380,108 L392,115 L380,122"/><text x="454" y="85" text-anchor="end">Q</text><text x="350" y="23" text-anchor="middle">D<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="475" y="56" text-anchor="middle"></text><text x="475" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="235" y="60" width="80" height="80"/><text x="275" y="105" text-anchor="middle" class="b"></text><text x="241" y="85" text-anchor="start">D</text><path class="n" d="M235,108 L247,115 L235,122"/><text x="309" y="85" text-anchor="end">Q</text><text x="205" y="23" text-anchor="middle">D<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="330" y="56" text-anchor="middle"></text><text x="330" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="90" y="60" width="80" height="80"/><text x="130" y="105" text-anchor="middle" class="b"></text><text x="96" y="85" text-anchor="start">D</text><path class="n" d="M90,108 L102,115 L90,122"/><text x="164" y="85" text-anchor="end">Q</text><text x="60" y="23" text-anchor="middle">D<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="185" y="56" text-anchor="middle"></text><text x="185" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="40" y="180" text-anchor="end">CLK</text><circle class="d" cx="75" cy="175" r="3.2"/><circle class="d" cx="220" cy="175" r="3.2"/><circle class="d" cx="365" cy="175" r="3.2"/></svg><figcaption>4-bit register</figcaption></figure>
+<p>If <span class="m">D<sub>3</sub>D<sub>2</sub>D<sub>1</sub>D<sub>0</sub> = 1011</span> at the edge, then <span class="m">Q<sub>3</sub>Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub> = 1011</span> until the next edge.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>D is 1, 1, 0, 1, 0, 0 at six rising edges. Q starts at 0. Find Q after each edge.</summary>
+<p>Q = D at each edge: <b>1, 1, 0, 1, 0, 0</b>.</p>
+<figure class="dia" style="--w:482px"><svg viewBox="0 0 482 146" width="482" height="146" role="img" aria-label="Timing diagram of the D flip-flop"><path class="e" d="M96,4 V124"/><path class="e" d="M164,4 V124"/><path class="e" d="M232,4 V124"/><path class="e" d="M300,4 V124"/><path class="e" d="M368,4 V124"/><path class="e" d="M436,4 V124"/><text x="52" y="28" text-anchor="end">CLK</text><path class="tw" d="M62,34 H96 V10 H130 V34 H164 V10 H198 V34 H232 V10 H266 V34 H300 V10 H334 V34 H368 V10 H402 V34 H436 V10 H470"/><text x="52" y="68" text-anchor="end">D</text><path class="tw" d="M62,50 H198 V74 H266 V50 H334 V74 H470"/><text x="52" y="108" text-anchor="end">Q</text><path class="tw" d="M62,114 H96 V90 H232 V114 H300 V90 H368 V114 H470"/><text x="96" y="140" text-anchor="middle" class="s2">1</text><text x="164" y="140" text-anchor="middle" class="s2">2</text><text x="232" y="140" text-anchor="middle" class="s2">3</text><text x="300" y="140" text-anchor="middle" class="s2">4</text><text x="368" y="140" text-anchor="middle" class="s2">5</text><text x="436" y="140" text-anchor="middle" class="s2">6</text></svg></figure>
+</details>
+<details>
+<summary>How do you make a D flip-flop hold its value?</summary>
+<p>Connect D to its own output: D = Q. Then <span class="m">Q(t+1) = Q(t)</span>.</p>
+</details>
+<details>
+<summary>What happens if <span class="m">Q′</span> is connected to D?</summary>
+<p><span class="m">Q(t+1) = Q′</span>, so Q toggles at every clock edge. It becomes a T flip-flop with T = 1.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="11-jk-flip-flop.html">Previous: JK Flip-Flop</a> <a href="13-t-flip-flop-and-flip-flop-conversion.html">Next: T Flip-Flop and Flip-Flop Conversion</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html" aria-current="page">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

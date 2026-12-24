@@ -1,0 +1,52 @@
+/* Circuit diagrams, K-maps, timing diagrams and truth tables. style.css is the same as in the other courses. */
+
+/* Drawings: natural size. On a phone they shrink a little, and the wide ones scroll sideways. */
+.dia { margin: 0 0 18px; overflow-x: auto; }
+.dia figcaption { font-size: 15px; color: #56635f; }
+.dia svg, .kmap svg { display: block; font: 15px "Segoe UI", system-ui, Roboto, Arial, sans-serif; fill: #222; }
+.dia path, .dia rect, .dia circle, .kmap path, .kmap rect { fill: none; stroke: #222; stroke-width: 1.6; }
+.dia .g { fill: #fff; stroke: #12524d; stroke-width: 2; }
+.dia .n { stroke: #12524d; stroke-width: 2; }
+.dia .d { fill: #222; stroke: none; }
+.dia .u { stroke-dasharray: 4 3; }
+.dia .b, .kmap .b { font-weight: 600; }
+.m { white-space: nowrap; }
+
+/* K-maps: a coloured loop for each group, with the same colour in the list */
+.kmap { margin: 0 0 18px; }
+.kmap p { margin: 0 0 4px; }
+.kmap .c { stroke: #9aa8a4; stroke-width: 1; }
+.kmap .v { font-size: 18px; font-weight: 700; }
+.kmap .z { fill: #7b8784; }
+.kmap .x { fill: #7a4b00; font-weight: 600; }
+.kmap .s { font-size: 10px; fill: #56635f; }
+.kmap .k { stroke-width: 2.4; }
+.kmap .k0 { stroke: #c0392b; } .kmap .k1 { stroke: #1f5fbf; } .kmap .k2 { stroke: #1e8449; } .kmap .k3 { stroke: #8e44ad; }
+.leg { list-style: none; margin: 6px 0; padding: 0; font-size: 16px; }
+.leg i { display: inline-block; width: 18px; height: 12px; margin-right: 8px; border: 2.4px solid; border-radius: 4px; }
+.leg .k0 { border-color: #c0392b; } .leg .k1 { border-color: #1f5fbf; } .leg .k2 { border-color: #1e8449; } .leg .k3 { border-color: #8e44ad; }
+
+/* Timing diagrams */
+.dia .tw { stroke: #12524d; stroke-width: 2.2; }
+.dia .e { stroke: #b24a00; stroke-width: 1; stroke-dasharray: 4 4; }
+.dia .s2 { font-size: 13px; }
+
+/* Truth tables: centred, with a line between inputs and outputs */
+.tt th, .tt td { text-align: center; padding: 5px 13px; }
+.b1 :is(th,td):nth-child(1), .b2 :is(th,td):nth-child(2), .b3 :is(th,td):nth-child(3), .b4 :is(th,td):nth-child(4) { border-right: 2px solid #12524d; }
+.steps td:first-child { white-space: nowrap; }
+
+@media screen and (max-width: 800px) {
+  .tt th, .tt td { padding: 5px 9px; }
+  .dia svg { width: min(var(--w), max(100%, var(--w) * .72)); height: auto; }
+}
+@media screen and (max-width: 480px) {
+  .wide::before { content: "Scroll sideways to see the full drawing"; position: sticky; left: 0; font-size: 14px; color: #56635f; }
+}
+
+@media print {
+  .dia, .kmap { break-inside: avoid; overflow: visible; }
+  .dia svg { max-width: 100%; height: auto; }
+  tr { break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

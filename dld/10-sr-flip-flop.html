@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 10: SR Flip-Flop | DLD</title>
+<meta name="description" content="Adding a clock to the latch: circuit, characteristic table, K-map, characteristic equation and excitation table.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 10</p>
+<h1>SR Flip-Flop</h1>
+<p>Adding a clock to the latch: circuit, characteristic table, K-map, characteristic equation and excitation table.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/10-sr-flip-flop-notes.pdf" download>Lecture notes (PDF, 180 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#why">From latch to flip-flop</a></li>
+<li><a href="#diagram">Circuit diagram</a></li>
+<li><a href="#master">Edge-triggered: master and slave</a></li>
+<li><a href="#characteristic">Characteristic table</a></li>
+<li><a href="#kmap">K-map and characteristic equation</a></li>
+<li><a href="#excitation">Excitation table</a></li>
+<li><a href="#timing">Worked example: timing diagram</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="why">
+<h2>From latch to flip-flop</h2>
+<p>A latch reacts at any time. In a large circuit all parts must change together, so we add a <b>clock</b> (CLK), a signal that goes 0, 1, 0, 1 again and again.</p>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">Latch</th><th scope="col">Flip-flop</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reacts to</th><td>the level of its inputs</td><td>the edge of a clock</td></tr>
+<tr><th scope="row">Can change</th><td>any time it is enabled</td><td>only once in each clock cycle</td></tr>
+<tr><th scope="row">Symbol</th><td>no triangle</td><td>a small triangle at the clock input</td></tr>
+</tbody></table></div>
+<ul><li><b>Rising edge</b> (positive edge): the clock goes from 0 to 1.</li><li><b>Falling edge</b> (negative edge): the clock goes from 1 to 0. The symbol has a small circle.</li></ul>
+</section>
+
+<section id="diagram">
+<h2>Circuit diagram</h2>
+<p>Put two NAND gates before a NAND latch. When CLK = 0 both of them give 1, so the latch holds. When CLK = 1, S and R can work.</p>
+<figure class="dia" style="--w:460px"><svg viewBox="0 37 460 160" width="460" height="160" role="img" aria-label="Clocked SR flip-flop with four NAND gates"><path class="w" d="M314,76 L410,76"/><path class="w" d="M314,160 L410,160"/><path class="w" d="M330,76 L330,105 L226,105 L226,152 L260,152"/><path class="w" d="M344,160 L344,131 L244,131 L244,84 L260,84"/><path class="w" d="M184,68 L200,68 L260,68"/><path class="w" d="M184,168 L200,168 L260,168"/><path class="w" d="M40,118 L100,118 L100,76 L130,76"/><path class="w" d="M100,118 L100,160 L130,160"/><path class="w" d="M40,60 L130,60"/><path class="w" d="M40,176 L130,176"/><path class="g" d="M130,51.0 H159.0 A17.0,17.0 0 0 1 159.0,85.0 H130 Z"/><circle class="g" cx="180" cy="68" r="4"/><path class="g" d="M130,151.0 H159.0 A17.0,17.0 0 0 1 159.0,185.0 H130 Z"/><circle class="g" cx="180" cy="168" r="4"/><path class="g" d="M260,59.0 H289.0 A17.0,17.0 0 0 1 289.0,93.0 H260 Z"/><circle class="g" cx="310" cy="76" r="4"/><path class="g" d="M260,143.0 H289.0 A17.0,17.0 0 0 1 289.0,177.0 H260 Z"/><circle class="g" cx="310" cy="160" r="4"/><text x="416" y="81" text-anchor="start">Q</text><text x="416" y="165" text-anchor="start">Q′</text><text x="34" y="123" text-anchor="end">CLK</text><text x="34" y="65" text-anchor="end">S</text><text x="34" y="181" text-anchor="end">R</text><circle class="d" cx="100" cy="118" r="3.2"/><circle class="d" cx="330" cy="76" r="3.2"/><circle class="d" cx="344" cy="160" r="3.2"/></svg><figcaption>Clocked SR flip-flop with four NAND gates</figcaption></figure>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col">CLK</th><th scope="col">S</th><th scope="col">R</th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>X</td><td>X</td><td><span class="m">Q(t)</span></td><td>Hold</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td><span class="m">Q(t)</span></td><td>Hold</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>Reset</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>Set</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>X</td><td>Not allowed</td></tr>
+</tbody></table></div>
+<p>Many books call this circuit the <b>clocked SR flip-flop</b>. Other books call it a <b>gated SR latch</b>, because Q can change during the whole time that CLK = 1, not only at the edge.</p>
+</section>
+
+<section id="master">
+<h2>Edge-triggered: master and slave</h2>
+<p>To change only at an edge, use two of these circuits. The inverter makes sure that only one of them is open at a time.</p>
+<figure class="dia wide" style="--w:560px"><svg viewBox="0 27 560 180" width="560" height="180" role="img" aria-label="Master-slave SR flip-flop. The master gets the inverted clock and the slave gets the clock."><path class="w" d="M50,190 L310,190 L310,100 L350,100"/><path class="w" d="M250,65 L350,65"/><path class="w" d="M50,65 L150,65"/><path class="w" d="M50,135 L150,135"/><path class="w" d="M250,135 L350,135"/><path class="w" d="M75,190 L75,100 L100,100"/><path class="w" d="M134,100 L150,100"/><path class="w" d="M450,65 L490,65"/><path class="w" d="M450,135 L490,135"/><rect class="g" x="150" y="40" width="100" height="120"/><text x="200" y="105" text-anchor="middle" class="b">Master</text><text x="156" y="70" text-anchor="start">S</text><text x="156" y="140" text-anchor="start">R</text><text x="156" y="105" text-anchor="start">C</text><text x="244" y="70" text-anchor="end">Q</text><text x="244" y="140" text-anchor="end">Q′</text><rect class="g" x="350" y="40" width="100" height="120"/><text x="400" y="105" text-anchor="middle" class="b">Slave</text><text x="356" y="70" text-anchor="start">S</text><text x="356" y="140" text-anchor="start">R</text><text x="356" y="105" text-anchor="start">C</text><text x="444" y="70" text-anchor="end">Q</text><text x="444" y="140" text-anchor="end">Q′</text><text x="44" y="195" text-anchor="end">CLK</text><text x="44" y="70" text-anchor="end">S</text><text x="44" y="140" text-anchor="end">R</text><path class="g" d="M100,88 L126,100 L100,112 Z"/><circle class="g" cx="130" cy="100" r="4"/><text x="496" y="70" text-anchor="start">Q</text><text x="496" y="140" text-anchor="start">Q′</text><circle class="d" cx="75" cy="190" r="3.2"/></svg><figcaption>Master-slave SR flip-flop</figcaption></figure>
+<ol><li>CLK = 0: the <b>master</b> is open and reads S and R. The slave is closed, so Q does not change.</li><li>CLK goes to 1: the master closes and keeps its value. The <b>slave</b> opens and copies it to Q.</li></ol>
+<p>So Q changes only at the rising edge. Keep S and R steady while CLK = 0, because the master is open during that time.</p>
+<figure class="dia" style="--w:450px"><svg viewBox="0 0 450 148" width="450" height="148" role="img" aria-label="Symbols of the SR flip-flop for the rising edge and the falling edge"><path class="w" d="M42,35 L72,35"/><path class="w" d="M42,85 L72,85"/><path class="w" d="M42,60 L72,60"/><path class="w" d="M152,35 L176,35"/><path class="w" d="M152,85 L176,85"/><path class="w" d="M262,35 L292,35"/><path class="w" d="M262,85 L292,85"/><path class="w" d="M262,60 L284,60"/><path class="w" d="M372,35 L396,35"/><path class="w" d="M372,85 L396,85"/><rect class="g" x="72" y="10" width="80" height="100"/><text x="112" y="65" text-anchor="middle" class="b"></text><text x="78" y="40" text-anchor="start">S</text><path class="n" d="M72,53 L84,60 L72,67"/><text x="78" y="90" text-anchor="start">R</text><text x="146" y="40" text-anchor="end">Q</text><text x="146" y="90" text-anchor="end">Q′</text><text x="36" y="40" text-anchor="end">S</text><text x="36" y="90" text-anchor="end">R</text><text x="36" y="65" text-anchor="end">CLK</text><text x="182" y="40" text-anchor="start">Q</text><text x="182" y="90" text-anchor="start">Q′</text><text x="112" y="136" text-anchor="middle">Rising edge</text><rect class="g" x="292" y="10" width="80" height="100"/><text x="332" y="65" text-anchor="middle" class="b"></text><text x="298" y="40" text-anchor="start">S</text><circle class="g" cx="288" cy="60" r="4"/><path class="n" d="M292,53 L304,60 L292,67"/><text x="298" y="90" text-anchor="start">R</text><text x="366" y="40" text-anchor="end">Q</text><text x="366" y="90" text-anchor="end">Q′</text><text x="256" y="40" text-anchor="end">S</text><text x="256" y="90" text-anchor="end">R</text><text x="256" y="65" text-anchor="end">CLK</text><text x="402" y="40" text-anchor="start">Q</text><text x="402" y="90" text-anchor="start">Q′</text><text x="332" y="136" text-anchor="middle">Falling edge</text></svg><figcaption>Symbols</figcaption></figure>
+</section>
+
+<section id="characteristic">
+<h2>Characteristic table</h2>
+<div class="t"><table class="tt b3">
+<thead><tr><th scope="col">S</th><th scope="col">R</th><th scope="col"><span class="m">Q(t)</span></th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>Hold</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>Hold</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>Reset</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>Reset</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>Set</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td><td>Set</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>X</td><td>Not allowed</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>X</td><td>Not allowed</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="kmap">
+<h2>K-map and characteristic equation</h2>
+<p>Put the <span class="m">Q(t+1)</span> column in a K-map with the variables S, R and Q. The rows with SR = 11 never happen, so cells 6 and 7 are don’t cares.</p>
+<div class="kmap"><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for Q(t+1)"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">RQ</text><text x="30" y="47" text-anchor="end" class="b">S</text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="v">1</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="z">0</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="v">1</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="x">X</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="x">X</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="54" y="100" width="176" height="38" rx="8"/><rect class="k k1" x="103" y="57" width="32" height="78" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 4, 5, 6, 7: <b><span class="m">S</span></b></li><li><i class="k1"></i>Cells 1, 5: <b><span class="m">R′Q</span></b></li></ul><p><span class="m">Q(t+1) = S + R′Q</span></p></div>
+<div class="f"><p><span class="m">Q(t+1) = S + R′Q</span>, with the condition <span class="m">SR = 0</span></p></div>
+<p>In words: the next state is 1 if we set it, or if it was 1 and we do not reset it.</p>
+</section>
+
+<section id="excitation">
+<h2>Excitation table</h2>
+<p>The <b>characteristic table</b> asks: “I know the inputs. What is the next state?” The <b>excitation table</b> asks the opposite: “I know the present state and the state I want next. What inputs do I need?” We use it to design counters. X means 0 or 1, it does not matter.</p>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col"><span class="m">Q(t)</span></th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">S</th><th scope="col">R</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>X</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>X</td><td>0</td></tr>
+</tbody></table></div>
+<p><b>Check</b> the row 1 → 1 with the equation: S = X, R = 0, Q = 1 gives <span class="m">Q(t+1) = S + 1·1 = 1</span> for both values of S.</p>
+</section>
+
+<section id="timing">
+<h2>Worked example: timing diagram</h2>
+<p>The flip-flop is rising-edge triggered and starts at Q = 0.</p>
+<figure class="dia" style="--w:482px"><svg viewBox="0 0 482 186" width="482" height="186" role="img" aria-label="Timing diagram of the SR flip-flop"><path class="e" d="M96,4 V164"/><path class="e" d="M164,4 V164"/><path class="e" d="M232,4 V164"/><path class="e" d="M300,4 V164"/><path class="e" d="M368,4 V164"/><path class="e" d="M436,4 V164"/><text x="52" y="28" text-anchor="end">CLK</text><path class="tw" d="M62,34 H96 V10 H130 V34 H164 V10 H198 V34 H232 V10 H266 V34 H300 V10 H334 V34 H368 V10 H402 V34 H436 V10 H470"/><text x="52" y="68" text-anchor="end">S</text><path class="tw" d="M62,50 H130 V74 H334 V50 H402 V74 H470"/><text x="52" y="108" text-anchor="end">R</text><path class="tw" d="M62,114 H198 V90 H266 V114 H402 V90 H470"/><text x="52" y="148" text-anchor="end">Q</text><path class="tw" d="M62,154 H96 V130 H232 V154 H368 V130 H436 V154 H470"/><text x="96" y="180" text-anchor="middle" class="s2">1</text><text x="164" y="180" text-anchor="middle" class="s2">2</text><text x="232" y="180" text-anchor="middle" class="s2">3</text><text x="300" y="180" text-anchor="middle" class="s2">4</text><text x="368" y="180" text-anchor="middle" class="s2">5</text><text x="436" y="180" text-anchor="middle" class="s2">6</text></svg><figcaption>Q changes only at the dashed lines, the rising edges</figcaption></figure>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Edge</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+<tbody>
+<tr><th scope="row">S</th><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">R</th><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Action</th><td>set</td><td>hold</td><td>reset</td><td>hold</td><td>set</td><td>reset</td></tr>
+<tr><th scope="row">Q after</th><td><b>1</b></td><td><b>1</b></td><td><b>0</b></td><td><b>0</b></td><td><b>1</b></td><td><b>0</b></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Use the characteristic equation to find the next state for S = 0, R = 0, Q = 1.</summary>
+<p><span class="m">Q(t+1) = S + R′Q</span> = 0 + 1·1 = <b>1</b>. The state is held.</p>
+</details>
+<details>
+<summary>What S and R are needed to go from 1 to 0?</summary>
+<p>S = 0 and R = 1.</p>
+</details>
+<details>
+<summary>Draw the K-map again, but take the don’t cares as 0. What is the equation?</summary>
+<div class="kmap"><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for Q(t+1)"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">RQ</text><text x="30" y="47" text-anchor="end" class="b">S</text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="v">1</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="z">0</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="v">1</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="z">0</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="z">0</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="54" y="100" width="84" height="38" rx="8"/><rect class="k k1" x="103" y="57" width="32" height="78" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 4, 5: <b><span class="m">SR′</span></b></li><li><i class="k1"></i>Cells 1, 5: <b><span class="m">R′Q</span></b></li></ul><p><span class="m">Q(t+1) = SR′ + R′Q</span></p></div>
+<p>It is correct, but longer: 4 literals and not 3. This is why we use the don’t cares.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="09-sequential-circuits-and-the-sr-latch.html">Previous: Sequential Circuits and the SR Latch</a> <a href="11-jk-flip-flop.html">Next: JK Flip-Flop</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html" aria-current="page">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

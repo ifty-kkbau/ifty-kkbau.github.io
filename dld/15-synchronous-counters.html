@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 15: Synchronous Counters | DLD</title>
+<meta name="description" content="One clock for all flip-flops, and a design method that works for any count.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 15</p>
+<h1>Synchronous Counters</h1>
+<p>One clock for all flip-flops, and a design method that works for any count.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/15-synchronous-counters-notes.pdf" download>Lecture notes (PDF, 330 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#what">What is a synchronous counter?</a></li>
+<li><a href="#method">Design procedure</a></li>
+<li><a href="#up">Worked example 1: 3-bit up counter with T flip-flops</a></li>
+<li><a href="#mod6">Worked example 2: MOD-6 counter with JK flip-flops</a></li>
+<li><a href="#ring">Ring and Johnson counters</a></li>
+<li><a href="#compare">Asynchronous or synchronous?</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="what">
+<h2>What is a synchronous counter?</h2>
+<p>All flip-flops get the <b>same clock</b>, so all outputs change together. There is no ripple. A small combinational circuit tells each flip-flop what to do at the next edge.</p>
+</section>
+
+<section id="method">
+<h2>Design procedure</h2>
+<ol><li>Write the count sequence and find the number of flip-flops.</li><li>Choose the flip-flop type. T and JK are usual.</li><li>Write the state table: present state and next state.</li><li>Add the flip-flop inputs with the <b>excitation table</b>.</li><li>Make a K-map for each input. Unused states are don’t cares.</li><li>Draw the circuit.</li><li>Check the unused states.</li></ol>
+<div class="t"><table class="tt b2">
+<caption>Excitation table to use here</caption>
+<thead><tr><th scope="col"><span class="m">Q(t)</span></th><th scope="col"><span class="m">Q(t+1)</span></th><th scope="col">J</th><th scope="col">K</th><th scope="col">T</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>X</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>X</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>X</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>X</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="up">
+<h2>Worked example 1: 3-bit up counter with T flip-flops</h2>
+<p>Count 0, 1, 2, …, 7, and back to 0. There are 8 states, so we need 3 flip-flops.</p>
+<figure class="dia" style="--w:356px"><svg viewBox="0 0 356 162" width="356" height="162" role="img" aria-label="State diagram of a 3-bit up counter: 000 to 111 and back to 000"><path class="w" d="M64.0,36.0 L106.0,36.0"/><path class="d" d="M106.0,36.0 L97.0,40.5 L97.0,31.5 Z"/><path class="w" d="M156.0,36.0 L198.0,36.0"/><path class="d" d="M198.0,36.0 L189.0,40.5 L189.0,31.5 Z"/><path class="w" d="M248.0,36.0 L290.0,36.0"/><path class="d" d="M290.0,36.0 L281.0,40.5 L281.0,31.5 Z"/><path class="w" d="M316.0,60.0 L316.0,100.0"/><path class="d" d="M316.0,100.0 L311.5,91.0 L320.5,91.0 Z"/><path class="w" d="M292.0,126.0 L250.0,126.0"/><path class="d" d="M250.0,126.0 L259.0,121.5 L259.0,130.5 Z"/><path class="w" d="M200.0,126.0 L158.0,126.0"/><path class="d" d="M158.0,126.0 L167.0,121.5 L167.0,130.5 Z"/><path class="w" d="M108.0,126.0 L66.0,126.0"/><path class="d" d="M66.0,126.0 L75.0,121.5 L75.0,130.5 Z"/><path class="w" d="M40.0,102.0 L40.0,62.0"/><path class="d" d="M40.0,62.0 L44.5,71.0 L35.5,71.0 Z"/><circle class="g" cx="40" cy="36" r="24"/><text x="40" y="41" text-anchor="middle">000</text><circle class="g" cx="132" cy="36" r="24"/><text x="132" y="41" text-anchor="middle">001</text><circle class="g" cx="224" cy="36" r="24"/><text x="224" y="41" text-anchor="middle">010</text><circle class="g" cx="316" cy="36" r="24"/><text x="316" y="41" text-anchor="middle">011</text><circle class="g" cx="316" cy="126" r="24"/><text x="316" y="131" text-anchor="middle">100</text><circle class="g" cx="224" cy="126" r="24"/><text x="224" y="131" text-anchor="middle">101</text><circle class="g" cx="132" cy="126" r="24"/><text x="132" y="131" text-anchor="middle">110</text><circle class="g" cx="40" cy="126" r="24"/><text x="40" y="131" text-anchor="middle">111</text></svg><figcaption>State diagram, <span class="m">Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub></span></figcaption></figure>
+<div class="t"><table class="tt b3">
+<caption>Present state, next state (<span class="m">Q⁺</span> means <span class="m">Q(t+1)</span>), and flip-flop inputs</caption>
+<thead><tr><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th><th scope="col"><span class="m">Q<sub>2</sub>⁺</span></th><th scope="col"><span class="m">Q<sub>1</sub>⁺</span></th><th scope="col"><span class="m">Q<sub>0</sub>⁺</span></th><th scope="col"><span class="m">T<sub>2</sub></span></th><th scope="col"><span class="m">T<sub>1</sub></span></th><th scope="col"><span class="m">T<sub>0</sub></span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p>T is 1 where the bit changes. For example, from 011 to 100 all three bits change, so all three T are 1.</p>
+<div class="pair"><div class="kmap"><p><b><span class="m">T<sub>2</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for T2"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="z">0</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="v">1</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="z">0</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="z">0</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="v">1</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="z">0</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="146" y="54" width="38" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 3, 7: <b><span class="m">Q<sub>1</sub> Q<sub>0</sub></span></b></li></ul><p><span class="m">T<sub>2</sub> = Q<sub>1</sub>Q<sub>0</sub></span></p></div>
+<div class="kmap"><p><b><span class="m">T<sub>1</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for T1"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="v">1</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="v">1</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="z">0</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="v">1</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="z">0</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="100" y="54" width="84" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 1, 3, 5, 7: <b><span class="m">Q<sub>0</sub></span></b></li></ul><p><span class="m">T<sub>1</sub> = Q<sub>0</sub></span></p></div>
+<div class="kmap"><p><b><span class="m">T<sub>0</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for T0"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="v">1</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="v">1</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="v">1</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="v">1</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="v">1</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="v">1</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="v">1</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="54" y="54" width="176" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 0, 1, 2, 3, 4, 5, 6, 7: <b><span class="m">1</span></b></li></ul><p><span class="m">T<sub>0</sub> = 1</span></p></div>
+</div>
+<figure class="dia wide" style="--w:600px"><svg viewBox="0 16 600 201" width="600" height="201" role="img" aria-label="3-bit synchronous up counter. T0 is 1, T1 is Q0, and T2 is Q1 AND Q0. All clocks are connected."><path class="w" d="M170,125 L178,125"/><path class="w" d="M170,82 L190,82"/><path class="w" d="M190,82 L190,38"/><path class="w" d="M60,200 L60,125 L90,125"/><path class="w" d="M340,125 L348,125"/><path class="w" d="M340,82 L360,82"/><path class="w" d="M360,82 L360,38"/><path class="w" d="M238,200 L238,125 L260,125"/><path class="w" d="M540,125 L548,125"/><path class="w" d="M540,82 L560,82"/><path class="w" d="M560,82 L560,38"/><path class="w" d="M438,200 L438,125 L460,125"/><path class="w" d="M44,200 L438,200"/><path class="w" d="M74,82 L90,82"/><path class="w" d="M190,82 L260,82"/><path class="w" d="M360,82 L360,74 L385,74"/><path class="w" d="M205,82 L205,172 L374,172 L374,90 L385,90"/><path class="w" d="M431,82 L460,82"/><rect class="g" x="90" y="60" width="80" height="90"/><text x="130" y="110" text-anchor="middle" class="b"></text><text x="96" y="87" text-anchor="start">T</text><path class="n" d="M90,118 L102,125 L90,132"/><text x="164" y="87" text-anchor="end">Q</text><text x="164" y="130" text-anchor="end">Q′</text><text x="190" y="56" text-anchor="middle"></text><text x="190" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="260" y="60" width="80" height="90"/><text x="300" y="110" text-anchor="middle" class="b"></text><text x="266" y="87" text-anchor="start">T</text><path class="n" d="M260,118 L272,125 L260,132"/><text x="334" y="87" text-anchor="end">Q</text><text x="334" y="130" text-anchor="end">Q′</text><text x="360" y="56" text-anchor="middle"></text><text x="360" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="460" y="60" width="80" height="90"/><text x="500" y="110" text-anchor="middle" class="b"></text><text x="466" y="87" text-anchor="start">T</text><path class="n" d="M460,118 L472,125 L460,132"/><text x="534" y="87" text-anchor="end">Q</text><text x="534" y="130" text-anchor="end">Q′</text><text x="560" y="56" text-anchor="middle"></text><text x="560" y="30" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="38" y="205" text-anchor="end">CLK</text><text x="68" y="87" text-anchor="end">1</text><path class="g" d="M385,65.0 H414.0 A17.0,17.0 0 0 1 414.0,99.0 H385 Z"/><circle class="d" cx="60" cy="200" r="3.2"/><circle class="d" cx="190" cy="82" r="3.2"/><circle class="d" cx="205" cy="82" r="3.2"/><circle class="d" cx="238" cy="200" r="3.2"/><circle class="d" cx="360" cy="82" r="3.2"/></svg><figcaption>3-bit synchronous up counter</figcaption></figure>
+<p>The rule for more bits: a flip-flop toggles when <b>all lower bits are 1</b>. So <span class="m">T<sub>3</sub> = Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub></span>.</p>
+</section>
+
+<section id="mod6">
+<h2>Worked example 2: MOD-6 counter with JK flip-flops</h2>
+<p>Count 0, 1, 2, 3, 4, 5, and back to 0. We need 3 flip-flops. The states 6 and 7 are not used, so they are don’t cares.</p>
+<div class="t"><table class="tt b3">
+<caption>Present state, next state (<span class="m">Q⁺</span> means <span class="m">Q(t+1)</span>), and flip-flop inputs</caption>
+<thead><tr><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th><th scope="col"><span class="m">Q<sub>2</sub>⁺</span></th><th scope="col"><span class="m">Q<sub>1</sub>⁺</span></th><th scope="col"><span class="m">Q<sub>0</sub>⁺</span></th><th scope="col"><span class="m">J<sub>2</sub></span></th><th scope="col"><span class="m">K<sub>2</sub></span></th><th scope="col"><span class="m">J<sub>1</sub></span></th><th scope="col"><span class="m">K<sub>1</sub></span></th><th scope="col"><span class="m">J<sub>0</sub></span></th><th scope="col"><span class="m">K<sub>0</sub></span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>X</td><td>0</td><td>X</td><td>1</td><td>X</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>X</td><td>1</td><td>X</td><td>X</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>X</td><td>X</td><td>0</td><td>1</td><td>X</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>X</td><td>X</td><td>1</td><td>X</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>X</td><td>0</td><td>0</td><td>X</td><td>1</td><td>X</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>X</td><td>1</td><td>0</td><td>X</td><td>X</td><td>1</td></tr>
+</tbody></table></div>
+<div class="pair"><div class="kmap"><p><b><span class="m">J<sub>2</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for J2"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="z">0</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="v">1</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="x">X</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="x">X</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="x">X</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="x">X</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="146" y="54" width="38" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 3, 7: <b><span class="m">Q<sub>1</sub> Q<sub>0</sub></span></b></li></ul><p><span class="m">J<sub>2</sub> = Q<sub>1</sub>Q<sub>0</sub></span></p></div>
+<div class="kmap"><p><b><span class="m">K<sub>2</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for K2"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="x">X</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="x">X</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="x">X</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="x">X</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="z">0</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="v">1</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="x">X</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="x">X</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="100" y="54" width="84" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 1, 3, 5, 7: <b><span class="m">Q<sub>0</sub></span></b></li></ul><p><span class="m">K<sub>2</sub> = Q<sub>0</sub></span></p></div>
+</div>
+<div class="pair"><div class="kmap"><p><b><span class="m">J<sub>1</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for J1"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="z">0</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="v">1</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="x">X</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="x">X</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="z">0</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="z">0</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="x">X</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="x">X</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="100" y="54" width="84" height="38" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 1, 3: <b><span class="m">Q<sub>2</sub>′ Q<sub>0</sub></span></b></li></ul><p><span class="m">J<sub>1</sub> = Q<sub>2</sub>′Q<sub>0</sub></span></p></div>
+<div class="kmap"><p><b><span class="m">K<sub>1</sub></span></b></p><svg viewBox="0 0 248 156" width="248" height="156" role="img" aria-label="K-map for K1"><path class="n" d="M20,20 L50,50"/><text x="44" y="21" text-anchor="start" class="b">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan> Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="30" y="47" text-anchor="end" class="b">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="73" y="43" text-anchor="middle">00</text><text x="119" y="43" text-anchor="middle">01</text><text x="165" y="43" text-anchor="middle">11</text><text x="211" y="43" text-anchor="middle">10</text><text x="42" y="78" text-anchor="end">0</text><text x="42" y="124" text-anchor="end">1</text><rect class="c" x="50" y="50" width="46" height="46"/><text x="73" y="79" text-anchor="middle" class="x">X</text><text x="93" y="92" text-anchor="end" class="s">0</text><rect class="c" x="96" y="50" width="46" height="46"/><text x="119" y="79" text-anchor="middle" class="x">X</text><text x="139" y="92" text-anchor="end" class="s">1</text><rect class="c" x="142" y="50" width="46" height="46"/><text x="165" y="79" text-anchor="middle" class="v">1</text><text x="185" y="92" text-anchor="end" class="s">3</text><rect class="c" x="188" y="50" width="46" height="46"/><text x="211" y="79" text-anchor="middle" class="z">0</text><text x="231" y="92" text-anchor="end" class="s">2</text><rect class="c" x="50" y="96" width="46" height="46"/><text x="73" y="125" text-anchor="middle" class="x">X</text><text x="93" y="138" text-anchor="end" class="s">4</text><rect class="c" x="96" y="96" width="46" height="46"/><text x="119" y="125" text-anchor="middle" class="x">X</text><text x="139" y="138" text-anchor="end" class="s">5</text><rect class="c" x="142" y="96" width="46" height="46"/><text x="165" y="125" text-anchor="middle" class="x">X</text><text x="185" y="138" text-anchor="end" class="s">7</text><rect class="c" x="188" y="96" width="46" height="46"/><text x="211" y="125" text-anchor="middle" class="x">X</text><text x="231" y="138" text-anchor="end" class="s">6</text><rect class="k k0" x="100" y="54" width="84" height="84" rx="8"/></svg><ul class="leg"><li><i class="k0"></i>Cells 1, 3, 5, 7: <b><span class="m">Q<sub>0</sub></span></b></li></ul><p><span class="m">K<sub>1</sub> = Q<sub>0</sub></span></p></div>
+</div>
+<p>The columns <span class="m">J<sub>0</sub></span> and <span class="m">K<sub>0</sub></span> have only 1 and X, so <span class="m">J<sub>0</sub> = 1</span> and <span class="m">K<sub>0</sub> = 1</span>.</p>
+<div class="f"><p><span class="m">J<sub>2</sub> = Q<sub>1</sub>Q<sub>0</sub></span>, <span class="m">K<sub>2</sub> = Q<sub>0</sub></span></p><p><span class="m">J<sub>1</sub> = Q<sub>2</sub>′Q<sub>0</sub></span>, <span class="m">K<sub>1</sub> = Q<sub>0</sub></span></p><p><span class="m">J<sub>0</sub> = 1</span>, <span class="m">K<sub>0</sub> = 1</span></p></div>
+<figure class="dia wide" style="--w:690px"><svg viewBox="0 12 690 255" width="690" height="255" role="img" aria-label="MOD-6 synchronous counter with three JK flip-flops and two AND gates"><path class="w" d="M48,250 L48,140 L90,140"/><path class="w" d="M180,170 L188,170"/><path class="w" d="M276,250 L276,140 L300,140"/><path class="w" d="M390,170 L398,170"/><path class="w" d="M486,250 L486,140 L510,140"/><path class="w" d="M40,250 L486,250"/><path class="w" d="M74,110 L90,110"/><path class="w" d="M74,170 L90,170"/><path class="w" d="M271,110 L300,110"/><path class="w" d="M481,110 L510,110"/><path class="w" d="M180,110 L196,110"/><path class="w" d="M196,110 L196,34"/><path class="w" d="M196,110 L196,118 L225,118"/><path class="w" d="M196,118 L196,170 L300,170"/><path class="w" d="M196,170 L196,215 L422,215 L422,118 L435,118"/><path class="w" d="M422,170 L510,170"/><path class="w" d="M390,110 L406,110"/><path class="w" d="M406,110 L406,34"/><path class="w" d="M406,102 L435,102"/><path class="w" d="M600,110 L626,110"/><path class="w" d="M626,110 L626,34"/><path class="w" d="M600,170 L650,170 L650,56 L210,56 L210,102 L225,102"/><rect class="g" x="90" y="90" width="90" height="100"/><text x="135" y="145" text-anchor="middle" class="b"></text><text x="96" y="115" text-anchor="start">J</text><path class="n" d="M90,133 L102,140 L90,147"/><text x="96" y="175" text-anchor="start">K</text><text x="174" y="115" text-anchor="end">Q</text><text x="174" y="175" text-anchor="end">Q′</text><rect class="g" x="300" y="90" width="90" height="100"/><text x="345" y="145" text-anchor="middle" class="b"></text><text x="306" y="115" text-anchor="start">J</text><path class="n" d="M300,133 L312,140 L300,147"/><text x="306" y="175" text-anchor="start">K</text><text x="384" y="115" text-anchor="end">Q</text><text x="384" y="175" text-anchor="end">Q′</text><rect class="g" x="510" y="90" width="90" height="100"/><text x="555" y="145" text-anchor="middle" class="b"></text><text x="516" y="115" text-anchor="start">J</text><path class="n" d="M510,133 L522,140 L510,147"/><text x="516" y="175" text-anchor="start">K</text><text x="594" y="115" text-anchor="end">Q</text><text x="594" y="175" text-anchor="end">Q′</text><text x="34" y="255" text-anchor="end">CLK</text><text x="68" y="115" text-anchor="end">1</text><text x="68" y="175" text-anchor="end">1</text><path class="g" d="M225,93.0 H254.0 A17.0,17.0 0 0 1 254.0,127.0 H225 Z"/><path class="g" d="M435,93.0 H464.0 A17.0,17.0 0 0 1 464.0,127.0 H435 Z"/><text x="196" y="52" text-anchor="middle"></text><text x="406" y="52" text-anchor="middle"></text><text x="626" y="52" text-anchor="middle"></text><text x="196" y="26" text-anchor="middle">Q<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="406" y="26" text-anchor="middle">Q<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="626" y="26" text-anchor="middle">Q<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="48" cy="250" r="3.2"/><circle class="d" cx="196" cy="110" r="3.2"/><circle class="d" cx="196" cy="118" r="3.2"/><circle class="d" cx="196" cy="170" r="3.2"/><circle class="d" cx="276" cy="250" r="3.2"/><circle class="d" cx="406" cy="102" r="3.2"/><circle class="d" cx="422" cy="170" r="3.2"/></svg><figcaption>MOD-6 synchronous counter</figcaption></figure>
+<h3>Check the unused states</h3>
+<p>A fault may put the counter in state 6 or 7. Put these states in the equations:</p>
+<ul><li>From 110: <span class="m">J<sub>2</sub> = 0</span>, <span class="m">K<sub>2</sub> = 0</span> hold; <span class="m">J<sub>1</sub> = 0</span>, <span class="m">K<sub>1</sub> = 0</span> hold; <span class="m">J<sub>0</sub> = K<sub>0</sub> = 1</span> toggle. The next state is 111.</li><li>From 111: <span class="m">J<sub>2</sub> = 1</span>, <span class="m">K<sub>2</sub> = 1</span> toggle; <span class="m">J<sub>1</sub> = 0</span>, <span class="m">K<sub>1</sub> = 1</span> reset; <span class="m">J<sub>0</sub> = K<sub>0</sub> = 1</span> toggle. The next state is 000.</li></ul>
+<figure class="dia" style="--w:448px"><svg viewBox="0 0 448 162" width="448" height="162" role="img" aria-label="State diagram of the MOD-6 counter. The unused states 110 and 111 lead back to 000."><path class="w" d="M248.0,36.0 L290.0,36.0"/><path class="d" d="M290.0,36.0 L281.0,40.5 L281.0,31.5 Z"/><path class="w" d="M340.0,36.0 L382.0,36.0"/><path class="d" d="M382.0,36.0 L373.0,40.5 L373.0,31.5 Z"/><path class="w" d="M408.0,60.0 L408.0,100.0"/><path class="d" d="M408.0,100.0 L403.5,91.0 L412.5,91.0 Z"/><path class="w" d="M384.0,126.0 L342.0,126.0"/><path class="d" d="M342.0,126.0 L351.0,121.5 L351.0,130.5 Z"/><path class="w" d="M292.0,126.0 L250.0,126.0"/><path class="d" d="M250.0,126.0 L259.0,121.5 L259.0,130.5 Z"/><path class="w" d="M224.0,102.0 L224.0,62.0"/><path class="d" d="M224.0,62.0 L228.5,71.0 L219.5,71.0 Z"/><path class="w" d="M64.0,36.0 L106.0,36.0"/><path class="d" d="M106.0,36.0 L97.0,40.5 L97.0,31.5 Z"/><path class="w" d="M156.0,36.0 L198.0,36.0"/><path class="d" d="M198.0,36.0 L189.0,40.5 L189.0,31.5 Z"/><circle class="g" cx="224" cy="36" r="24"/><text x="224" y="41" text-anchor="middle">000</text><circle class="g" cx="316" cy="36" r="24"/><text x="316" y="41" text-anchor="middle">001</text><circle class="g" cx="408" cy="36" r="24"/><text x="408" y="41" text-anchor="middle">010</text><circle class="g" cx="408" cy="126" r="24"/><text x="408" y="131" text-anchor="middle">011</text><circle class="g" cx="316" cy="126" r="24"/><text x="316" y="131" text-anchor="middle">100</text><circle class="g" cx="224" cy="126" r="24"/><text x="224" y="131" text-anchor="middle">101</text><circle class="g u" cx="40" cy="36" r="24"/><text x="40" y="41" text-anchor="middle">110</text><circle class="g u" cx="132" cy="36" r="24"/><text x="132" y="41" text-anchor="middle">111</text></svg><figcaption>The dashed states are not used. 110 goes to 111, and 111 goes to 000.</figcaption></figure>
+<p>The counter returns to the normal count by itself. It is <b>self-correcting</b>.</p>
+</section>
+
+<section id="ring">
+<h2>Ring and Johnson counters</h2>
+<p>These are made of D flip-flops in a line. At each edge the bits move one place to the right.</p>
+<ul><li><b>Ring counter:</b> the last output <span class="m">Q<sub>0</sub></span> goes back to the first input. Start with one 1. <i>n</i> flip-flops give <i>n</i> states.</li><li><b>Johnson counter:</b> <span class="m">Q<sub>0</sub>′</span> goes back to the first input. <i>n</i> flip-flops give 2<i>n</i> states.</li></ul>
+<div class="pair"><div><p><b>4-bit ring counter, 4 states</b></p><div class="t"><table class="tt">
+<thead><tr><th scope="col">Pulse</th><th scope="col"><span class="m">Q<sub>3</sub></span></th><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">3</th><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">4</th><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+</div><div><p><b>4-bit Johnson counter, 8 states</b></p><div class="t"><table class="tt">
+<thead><tr><th scope="col">Pulse</th><th scope="col"><span class="m">Q<sub>3</sub></span></th><th scope="col"><span class="m">Q<sub>2</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">2</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">4</th><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">5</th><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">6</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">7</th><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">8</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+</div></div>
+</section>
+
+<section id="compare">
+<h2>Asynchronous or synchronous?</h2>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">Asynchronous (ripple)</th><th scope="col">Synchronous</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clock</th><td>only to the first flip-flop</td><td>to all flip-flops</td></tr>
+<tr><th scope="row">Outputs change</th><td>one after another</td><td>together</td></tr>
+<tr><th scope="row">Total delay</th><td><i>n</i> × flip-flop delay</td><td>one flip-flop delay + gate delay</td></tr>
+<tr><th scope="row">Speed</th><td>slow</td><td>fast</td></tr>
+<tr><th scope="row">Wrong values for a short time</th><td>yes</td><td>no wrong counts from ripple</td></tr>
+<tr><th scope="row">Circuit</th><td>very simple</td><td>needs more gates</td></tr>
+<tr><th scope="row">Example ICs</th><td>7490, 7493</td><td>74161, 74163</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Design a 2-bit synchronous down counter with T flip-flops: 3, 2, 1, 0, and back to 3.</summary>
+<div class="t"><table class="tt b2">
+<thead><tr><th scope="col"><span class="m">Q<sub>1</sub></span></th><th scope="col"><span class="m">Q<sub>0</sub></span></th><th scope="col"><span class="m">Q<sub>1</sub>⁺</span></th><th scope="col"><span class="m">Q<sub>0</sub>⁺</span></th><th scope="col"><span class="m">T<sub>1</sub></span></th><th scope="col"><span class="m">T<sub>0</sub></span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p><span class="m">T<sub>0</sub> = 1</span> and <span class="m">T<sub>1</sub> = Q<sub>0</sub>′</span>.</p>
+</details>
+<details>
+<summary>Write the T inputs of a synchronous BCD counter (0 to 9).</summary>
+<p><span class="m">T<sub>0</sub> = 1</span>, <span class="m">T<sub>1</sub> = Q<sub>3</sub>′Q<sub>0</sub></span>, <span class="m">T<sub>2</sub> = Q<sub>1</sub>Q<sub>0</sub></span> and <span class="m">T<sub>3</sub> = Q<sub>3</sub>Q<sub>0</sub> + Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub></span>.</p>
+<p>Check at 9 = 1001: <span class="m">T<sub>0</sub> = 1</span>, <span class="m">T<sub>1</sub> = 0</span>, <span class="m">T<sub>2</sub> = 0</span>, <span class="m">T<sub>3</sub> = 1</span>. Bits 0 and 3 change, so the next state is 0000.</p>
+</details>
+<details>
+<summary>How many flip-flops are needed for a MOD-10 synchronous counter, a 10-state ring counter and a 10-state Johnson counter?</summary>
+<p>Synchronous: <b>4</b>, because 2<sup>4</sup> ≥ 10. Ring: <b>10</b>. Johnson: <b>5</b>.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="14-asynchronous-ripple-counters.html">Previous: Asynchronous (Ripple) Counters</a> <a href="index.html">Course page</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html" aria-current="page">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

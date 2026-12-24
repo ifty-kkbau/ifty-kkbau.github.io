@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 6: Ripple Carry and Carry Lookahead Adders | DLD</title>
+<meta name="description" content="Adding 4-bit numbers, why the carry is slow, and how lookahead makes it fast.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Digital Logic Design</a>
+<p>Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 6</p>
+<h1>Ripple Carry and Carry Lookahead Adders</h1>
+<p>Adding 4-bit numbers, why the carry is slow, and how lookahead makes it fast.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="slides/06-ripple-carry-and-carry-lookahead-adders-slides.pdf" download>Lecture slides (PDF, 342 KB)</a></li>
+<li><a href="notes/06-ripple-carry-and-carry-lookahead-adders-notes.pdf" download>Lecture notes (PDF, 206 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#msi">SSI, MSI and LSI</a></li>
+<li><a href="#ripple">Ripple carry adder</a></li>
+<li><a href="#delay">The problem: carry delay</a></li>
+<li><a href="#excess3">Worked example 2: BCD to excess-3 with an adder IC</a></li>
+<li><a href="#lookahead">Carry lookahead adder</a></li>
+<li><a href="#compare">Which one is faster?</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="msi">
+<h2>SSI, MSI and LSI</h2>
+<p>An <b>integrated circuit (IC)</b> has many gates in one package. ICs are grouped by the number of gates. The usual limits are:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Name</th><th scope="col">Gates in one IC</th><th scope="col">Examples</th></tr></thead>
+<tbody>
+<tr><th scope="row">SSI, small scale</th><td>fewer than 10</td><td>AND, OR and NOT gates</td></tr>
+<tr><th scope="row">MSI, medium scale</th><td>about 10 to 100</td><td>adders, decoders, multiplexers, counters</td></tr>
+<tr><th scope="row">LSI, large scale</th><td>about 100 to a few thousand</td><td>memory, simple processors, PLA</td></tr>
+</tbody></table></div>
+<p>When we use ICs, the cost depends on the <b>number of ICs</b> and the <b>wires between them</b>, not on the number of gates. So first look for an MSI part that already does the job. Four parts are used very often: decoders, multiplexers, ROM and PLA.</p>
+</section>
+
+<section id="ripple">
+<h2>Ripple carry adder</h2>
+<p>A full adder adds one column. To add two <i>n</i>-bit numbers, connect <i>n</i> full adders. The carry out of each one goes to the carry in of the next. This is a <b>binary parallel adder</b> or <b>ripple carry adder</b>. The IC 7483 is a 4-bit adder.</p>
+<figure class="dia wide" style="--w:640px"><svg viewBox="0 13 640 177" width="640" height="177" role="img" aria-label="Four full adders in a row. Each carry out goes to the carry in of the adder on its left."><path class="w" d="M512,34 L512,70"/><path class="w" d="M548,34 L548,70"/><path class="w" d="M596,100 L570,100"/><path class="w" d="M530,130 L530,160"/><path class="w" d="M372,34 L372,70"/><path class="w" d="M408,34 L408,70"/><path class="w" d="M490,100 L430,100"/><path class="w" d="M390,130 L390,160"/><path class="w" d="M232,34 L232,70"/><path class="w" d="M268,34 L268,70"/><path class="w" d="M350,100 L290,100"/><path class="w" d="M250,130 L250,160"/><path class="w" d="M92,34 L92,70"/><path class="w" d="M128,34 L128,70"/><path class="w" d="M210,100 L150,100"/><path class="w" d="M110,130 L110,160"/><path class="w" d="M70,100 L30,100"/><text x="596" y="93" text-anchor="middle">C<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="490" y="70" width="80" height="60"/><text x="530" y="105" text-anchor="middle" class="b">FA</text><text x="512" y="27" text-anchor="middle">A<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="548" y="27" text-anchor="middle">B<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="530" y="178" text-anchor="middle">S<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="460" y="92" text-anchor="middle">C<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="350" y="70" width="80" height="60"/><text x="390" y="105" text-anchor="middle" class="b">FA</text><text x="372" y="27" text-anchor="middle">A<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="408" y="27" text-anchor="middle">B<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="390" y="178" text-anchor="middle">S<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="320" y="92" text-anchor="middle">C<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="210" y="70" width="80" height="60"/><text x="250" y="105" text-anchor="middle" class="b">FA</text><text x="232" y="27" text-anchor="middle">A<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="268" y="27" text-anchor="middle">B<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="250" y="178" text-anchor="middle">S<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="180" y="92" text-anchor="middle">C<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><rect class="g" x="70" y="70" width="80" height="60"/><text x="110" y="105" text-anchor="middle" class="b">FA</text><text x="92" y="27" text-anchor="middle">A<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="128" y="27" text-anchor="middle">B<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="110" y="178" text-anchor="middle">S<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="36" y="105" text-anchor="start"></text><text x="18" y="105" text-anchor="middle">C<tspan dy="4" font-size="75%">4</tspan><tspan dy="-4">&#8203;</tspan></text></svg><figcaption>4-bit ripple carry adder</figcaption></figure>
+<h3>Worked example 1: 1011 + 0110</h3>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Column i</th><th scope="col"><span class="m">A<sub>i</sub></span></th><th scope="col"><span class="m">B<sub>i</sub></span></th><th scope="col"><span class="m">C<sub>i</sub></span></th><th scope="col"><span class="m">S<sub>i</sub></span></th><th scope="col"><span class="m">C<sub>i+1</sub></span></th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<p>Read the carry and then the sum from column 3 to column 0: <mark>1 0001</mark>. Check: 11 + 6 = 17.</p>
+</section>
+
+<section id="delay">
+<h2>The problem: carry delay</h2>
+<p>All bits of A and B arrive together, but each full adder must wait for the carry from the one before it. The carry moves like a wave.</p>
+<div class="f"><p>Total delay = number of stages × delay of one stage</p></div>
+<p>If one full adder takes 20 ns, a 3-bit adder needs 3 × 20 = 60 ns, a 4-bit adder needs 4 × 20 = <mark>80 ns</mark>, and a 32-bit adder needs 640 ns.</p>
+</section>
+
+<section id="excess3">
+<h2>Worked example 2: BCD to excess-3 with an adder IC</h2>
+<p>Excess-3 code is the BCD digit plus 3. With gates we need a truth table, four K-maps and several gates. With an adder IC we only add 0011.</p>
+<figure class="dia" style="--w:470px"><svg viewBox="0 7 470 234" width="470" height="234" role="img" aria-label="A 4-bit adder with the BCD digit ABCD on input A, the constant 0011 on input B and carry in 0. The sum is the excess-3 code wxyz."><path class="w" d="M90,30 L150,30"/><path class="w" d="M90,125 L150,125"/><path class="w" d="M290,60 L350,60"/><path class="w" d="M90,50 L150,50"/><path class="w" d="M90,145 L150,145"/><path class="w" d="M290,90 L350,90"/><path class="w" d="M90,70 L150,70"/><path class="w" d="M90,165 L150,165"/><path class="w" d="M290,120 L350,120"/><path class="w" d="M90,90 L150,90"/><path class="w" d="M90,185 L150,185"/><path class="w" d="M290,150 L350,150"/><path class="w" d="M90,215 L150,215"/><path class="w" d="M290,200 L350,200"/><rect class="g" x="150" y="20" width="140" height="210"/><text x="220" y="121.5" text-anchor="middle" class="b">4-bit</text><text x="220" y="138.5" text-anchor="middle" class="b">adder</text><text x="156" y="35" text-anchor="start">A<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="55" text-anchor="start">A<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="75" text-anchor="start">A<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="95" text-anchor="start">A<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="130" text-anchor="start">B<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="150" text-anchor="start">B<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="170" text-anchor="start">B<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="190" text-anchor="start">B<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="156" y="220" text-anchor="start">C<tspan dy="4" font-size="75%">in</tspan><tspan dy="-4">&#8203;</tspan></text><text x="284" y="65" text-anchor="end">S<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><text x="284" y="95" text-anchor="end">S<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="284" y="125" text-anchor="end">S<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="284" y="155" text-anchor="end">S<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="284" y="205" text-anchor="end">C<tspan dy="4" font-size="75%">out</tspan><tspan dy="-4">&#8203;</tspan></text><text x="84" y="35" text-anchor="end">A</text><text x="84" y="130" text-anchor="end">0</text><text x="356" y="65" text-anchor="start">w</text><text x="84" y="55" text-anchor="end">B</text><text x="84" y="150" text-anchor="end">0</text><text x="356" y="95" text-anchor="start">x</text><text x="84" y="75" text-anchor="end">C</text><text x="84" y="170" text-anchor="end">1</text><text x="356" y="125" text-anchor="start">y</text><text x="84" y="95" text-anchor="end">D</text><text x="84" y="190" text-anchor="end">1</text><text x="356" y="155" text-anchor="start">z</text><text x="84" y="220" text-anchor="end">0</text><text x="356" y="205" text-anchor="start">not used</text></svg><figcaption>BCD to excess-3 code converter</figcaption></figure>
+<p>Example: the digit 5 is 0101. 0101 + 0011 = <mark>1000</mark>, the excess-3 code of 5.</p>
+</section>
+
+<section id="lookahead">
+<h2>Carry lookahead adder</h2>
+<p>There are two ways to add faster: use faster gates, or calculate all the carries at the same time. The second way is <b>carry lookahead</b>. For each column define:</p>
+<ul><li><b>Generate</b> <span class="m">G<sub>i</sub> = A<sub>i</sub>B<sub>i</sub></span>. The column makes a carry by itself.</li><li><b>Propagate</b> <span class="m">P<sub>i</sub> = A<sub>i</sub>  ⊕  B<sub>i</sub></span>. The column passes a carry from right to left.</li></ul>
+<div class="f"><p><span class="m">S<sub>i</sub> = P<sub>i</sub>  ⊕  C<sub>i</sub></span></p><p><span class="m">C<sub>i+1</sub> = G<sub>i</sub>  + P<sub>i</sub>C<sub>i</sub></span></p></div>
+<p>Now put each carry into the next equation:</p>
+<div class="f"><p><span class="m">C<sub>1</sub> = G<sub>0</sub> + P<sub>0</sub>C<sub>0</sub></span></p><p>C<sub>2</sub> = G<sub>1</sub> + P<sub>1</sub>C<sub>1</sub> = G<sub>1</sub> + P<sub>1</sub>G<sub>0</sub> + P<sub>1</sub>P<sub>0</sub>C<sub>0</sub></p><p>C<sub>3</sub> = G<sub>2</sub> + P<sub>2</sub>G<sub>1</sub> + P<sub>2</sub>P<sub>1</sub>G<sub>0</sub> + P<sub>2</sub>P<sub>1</sub>P<sub>0</sub>C<sub>0</sub></p><p>C<sub>4</sub> = G<sub>3</sub> + P<sub>3</sub>G<sub>2</sub> + P<sub>3</sub>P<sub>2</sub>G<sub>1</sub> + P<sub>3</sub>P<sub>2</sub>P<sub>1</sub>G<sub>0</sub> + P<sub>3</sub>P<sub>2</sub>P<sub>1</sub>P<sub>0</sub>C<sub>0</sub></p></div>
+<p>No equation needs another carry, only <span class="m">C<sub>0</sub></span>. Each one is a sum of products, so it takes two levels of gates: AND, then OR.</p>
+<figure class="dia wide" style="--w:600px"><svg viewBox="0 9 600 458" width="600" height="458" role="img" aria-label="Lookahead circuit: AND gates and OR gates make C1, C2 and C3 directly from the P, G and C0 inputs"><path class="w" d="M30,72 L280,72"/><path class="w" d="M60,88 L280,88"/><path class="w" d="M326,80 L370,80 L370,89 L430,89"/><path class="w" d="M90,105 L430,105"/><path class="w" d="M30,148 L280,148"/><path class="w" d="M60,160 L280,160"/><path class="w" d="M120,172 L280,172"/><path class="w" d="M90,207 L280,207"/><path class="w" d="M120,223 L280,223"/><path class="w" d="M326,160 L370,160 L370,203 L430,203"/><path class="w" d="M326,215 L430,215"/><path class="w" d="M150,250 L370,250 L370,227 L430,227"/><path class="w" d="M30,282 L280,282"/><path class="w" d="M60,294 L280,294"/><path class="w" d="M120,306 L280,306"/><path class="w" d="M180,318 L280,318"/><path class="w" d="M90,353 L280,353"/><path class="w" d="M120,365 L280,365"/><path class="w" d="M180,377 L280,377"/><path class="w" d="M150,412 L280,412"/><path class="w" d="M180,428 L280,428"/><path class="w" d="M326,300 L390,300 L390,353 L430,353"/><path class="w" d="M326,365 L430,365"/><path class="w" d="M326,420 L370,420 L370,377 L430,377"/><path class="w" d="M210,455 L390,455 L390,389 L430,389"/><path class="w" d="M30,30 L30,282"/><path class="w" d="M60,30 L60,294"/><path class="w" d="M90,30 L90,353"/><path class="w" d="M120,30 L120,365"/><path class="w" d="M150,30 L150,412"/><path class="w" d="M180,30 L180,428"/><path class="w" d="M210,30 L210,455"/><path class="w" d="M476,97 L530,97"/><path class="w" d="M476,215 L530,215"/><path class="w" d="M476,371 L530,371"/><text x="30" y="23" text-anchor="middle">C<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="60" y="23" text-anchor="middle">P<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="90" y="23" text-anchor="middle">G<tspan dy="4" font-size="75%">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="120" y="23" text-anchor="middle">P<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="150" y="23" text-anchor="middle">G<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="180" y="23" text-anchor="middle">P<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="210" y="23" text-anchor="middle">G<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><path class="g" d="M280,63.0 H309.0 A17.0,17.0 0 0 1 309.0,97.0 H280 Z"/><path class="g" d="M430,80.0 Q457.6,80.0 476,97 Q457.6,114.0 430,114.0 Q444,97 430,80.0 Z"/><path class="n" d="M430,89 h5.4"/><path class="n" d="M430,105 h5.4"/><path class="g" d="M280,140.0 H306.0 A20.0,20.0 0 0 1 306.0,180.0 H280 Z"/><path class="g" d="M280,198.0 H309.0 A17.0,17.0 0 0 1 309.0,232.0 H280 Z"/><path class="g" d="M430,195.0 Q457.6,195.0 476,215 Q457.6,235.0 430,235.0 Q444,215 430,195.0 Z"/><path class="n" d="M430,203 h4.5"/><path class="n" d="M430,215 h7.0"/><path class="n" d="M430,227 h4.5"/><path class="g" d="M280,274.0 H302 A24,26.0 0 0 1 302,326.0 H280 Z"/><path class="g" d="M280,345.0 H306.0 A20.0,20.0 0 0 1 306.0,385.0 H280 Z"/><path class="g" d="M280,403.0 H309.0 A17.0,17.0 0 0 1 309.0,437.0 H280 Z"/><path class="g" d="M430,345.0 Q457.6,345.0 476,371 Q457.6,397.0 430,397.0 Q444,371 430,345.0 Z"/><path class="n" d="M430,353 h3.6"/><path class="n" d="M430,365 h6.6"/><path class="n" d="M430,377 h6.6"/><path class="n" d="M430,389 h3.6"/><text x="536" y="102" text-anchor="start">C<tspan dy="4" font-size="75%">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="536" y="220" text-anchor="start">C<tspan dy="4" font-size="75%">2</tspan><tspan dy="-4">&#8203;</tspan></text><text x="536" y="376" text-anchor="start">C<tspan dy="4" font-size="75%">3</tspan><tspan dy="-4">&#8203;</tspan></text><circle class="d" cx="30" cy="72" r="3.2"/><circle class="d" cx="30" cy="148" r="3.2"/><circle class="d" cx="60" cy="88" r="3.2"/><circle class="d" cx="60" cy="160" r="3.2"/><circle class="d" cx="90" cy="105" r="3.2"/><circle class="d" cx="90" cy="207" r="3.2"/><circle class="d" cx="120" cy="172" r="3.2"/><circle class="d" cx="120" cy="223" r="3.2"/><circle class="d" cx="120" cy="306" r="3.2"/><circle class="d" cx="150" cy="250" r="3.2"/><circle class="d" cx="180" cy="318" r="3.2"/><circle class="d" cx="180" cy="377" r="3.2"/></svg><figcaption>The lookahead circuit for <span class="m">C<sub>1</sub></span>, <span class="m">C<sub>2</sub></span> and <span class="m">C<sub>3</sub></span>. The IC 74182 does this job.</figcaption></figure>
+<h3>Worked example 3: 1011 + 0110 with lookahead</h3>
+<div class="t"><table class="tt">
+<thead><tr><th scope="col">Column i</th><th scope="col"><span class="m">A<sub>i</sub></span></th><th scope="col"><span class="m">B<sub>i</sub></span></th><th scope="col"><span class="m">P<sub>i</sub></span></th><th scope="col"><span class="m">G<sub>i</sub></span></th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+</tbody></table></div>
+<ol><li><span class="m">C<sub>1</sub> = G<sub>0</sub> + P<sub>0</sub>C<sub>0</sub></span> = 0 + 1·0 = 0</li><li><span class="m">C<sub>2</sub> = G<sub>1</sub> + P<sub>1</sub>G<sub>0</sub> + P<sub>1</sub>P<sub>0</sub>C<sub>0</sub></span> = 1 + 0 + 0 = 1</li><li><span class="m">C<sub>3</sub> = G<sub>2</sub> + P<sub>2</sub>G<sub>1</sub> + …</span> = 0 + 1·1 = 1</li><li>C<sub>4</sub> = G<sub>3</sub> + P<sub>3</sub>G<sub>2</sub> + P<sub>3</sub>P<sub>2</sub>G<sub>1</sub> + … = 0 + 0 + 1·1·1 = 1</li><li><span class="m">S<sub>i</sub> = P<sub>i</sub>  ⊕  C<sub>i</sub></span>: <span class="m">S<sub>3</sub>S<sub>2</sub>S<sub>1</sub>S<sub>0</sub></span> = (1⊕1)(1⊕1)(0⊕0)(1⊕0) = 0001</li></ol>
+<p>The answer is <mark>1 0001</mark> = 17, the same as before.</p>
+</section>
+
+<section id="compare">
+<h2>Which one is faster?</h2>
+<p>Count one delay for each gate that a signal passes. P and G need 1, the carry needs 2, and the last XOR needs 1.</p>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col">Ripple carry</th><th scope="col">Carry lookahead</th></tr></thead>
+<tbody>
+<tr><th scope="row">Carry <span class="m">C<sub>4</sub></span> is ready after</th><td>1 + 4 × 2 = 9 gate delays</td><td>1 + 2 = 3 gate delays</td></tr>
+<tr><th scope="row">Sum <span class="m">S<sub>3</sub></span> is ready after</th><td>1 + 3 × 2 + 1 = 8 gate delays</td><td>1 + 2 + 1 = 4 gate delays</td></tr>
+<tr><th scope="row">More bits</th><td>Delay grows with each bit</td><td>Delay grows slowly</td></tr>
+<tr><th scope="row">Circuit</th><td>Small and simple</td><td>Larger, with wide gates</td></tr>
+<tr><th scope="row">Used for</th><td>Short numbers, low cost</td><td>Fast processors</td></tr>
+</tbody></table></div>
+<p>Wide AND gates are not practical for many bits, so real adders use lookahead in groups of 4 bits.</p>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Add 0111 + 0101 with a ripple carry adder. Show the carries.</summary>
+<p>Column 0: 1 + 1 = 0, carry 1. Column 1: 1 + 0 + 1 = 0, carry 1. Column 2: 1 + 1 + 1 = 1, carry 1. Column 3: 0 + 0 + 1 = 1, carry 0. The sum is <b>1100</b> = 12. Check: 7 + 5 = 12.</p>
+</details>
+<details>
+<summary>For A = 1101 and B = 0011 find all <span class="m">P<sub>i</sub></span> and <span class="m">G<sub>i</sub></span>.</summary>
+<p><span class="m">P<sub>3</sub>P<sub>2</sub>P<sub>1</sub>P<sub>0</sub></span> = 1101 ⊕ 0011 = <b>1110</b>. <span class="m">G<sub>3</sub>G<sub>2</sub>G<sub>1</sub>G<sub>0</sub></span> = 1101 · 0011 = <b>0001</b>. Column 0 generates a carry and the others pass it on, so all carries are 1. Check: 13 + 3 = 16 = 1 0000.</p>
+</details>
+<details>
+<summary>One full adder takes 15 ns. How long does an 8-bit ripple carry adder take?</summary>
+<p>8 × 15 = <b>120 ns</b>.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="05-adders-and-subtractors.html">Previous: Adders and Subtractors</a> <a href="07-decoders-and-encoders.html">Next: Decoders and Encoders</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-boolean-algebra-postulates-and-theorems.html">Boolean Algebra: Postulates and Theorems</a></li>
+<li><a href="02-boolean-functions-and-complements.html">Boolean Functions and Complements</a></li>
+<li><a href="03-canonical-forms-minterms-and-maxterms.html">Canonical Forms: Minterms and Maxterms</a></li>
+<li><a href="04-karnaugh-maps.html">Karnaugh Maps (K-Maps)</a></li>
+<li><a href="05-adders-and-subtractors.html">Adders and Subtractors</a></li>
+<li><a href="06-ripple-carry-and-carry-lookahead-adders.html" aria-current="page">Ripple Carry and Carry Lookahead Adders</a></li>
+<li><a href="07-decoders-and-encoders.html">Decoders and Encoders</a></li>
+<li><a href="08-multiplexers-and-demultiplexers.html">Multiplexers and Demultiplexers</a></li>
+<li><a href="09-sequential-circuits-and-the-sr-latch.html">Sequential Circuits and the SR Latch</a></li>
+<li><a href="10-sr-flip-flop.html">SR Flip-Flop</a></li>
+<li><a href="11-jk-flip-flop.html">JK Flip-Flop</a></li>
+<li><a href="12-d-flip-flop.html">D Flip-Flop</a></li>
+<li><a href="13-t-flip-flop-and-flip-flop-conversion.html">T Flip-Flop and Flip-Flop Conversion</a></li>
+<li><a href="14-asynchronous-ripple-counters.html">Asynchronous (Ripple) Counters</a></li>
+<li><a href="15-synchronous-counters.html">Synchronous Counters</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>
