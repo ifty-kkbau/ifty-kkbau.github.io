@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14: Naïve Bayes Classifier | DWM</title>
+<meta name="description" content="Bayes’ theorem, the independence assumption, and a prediction worked by hand.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 14</p>
+<h1>Naïve Bayes Classifier</h1>
+<p>Bayes’ theorem, the independence assumption, and a prediction worked by hand.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/14-naive-bayes-classifier-notes.pdf" download>Lecture notes (PDF, 290 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#idea">The idea</a></li>
+<li><a href="#theorem">Bayes’ theorem</a></li>
+<li><a href="#naive">Why “naïve”?</a></li>
+<li><a href="#example">Worked example: Sunny and Weak</a></li>
+<li><a href="#zero">The zero problem and Laplace smoothing</a></li>
+<li><a href="#use">Where it is used</a></li>
+<li><a href="#formulas">Formulas to remember</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="idea">
+<h2>The idea</h2>
+<p><b>Naïve Bayes</b> is a classifier that uses probability. It starts with a first belief about each class and then changes that belief with every piece of evidence. At the end it chooses the class with the higher score.</p>
+<p>Think of guessing whether a friend will play football today. First, how often do they play at all? That is the <b>prior</b>. Then you see that it is sunny. On the days they played, how often was it sunny? And on the days they did not? That is the <b>likelihood</b>. You combine the two.</p>
+</section>
+
+<section id="theorem">
+<h2>Bayes’ theorem</h2>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>)</mo></mrow></mfrac></math></div><div class="t"><table>
+<thead><tr><th scope="col">Term</th><th scope="col">Name</th><th scope="col">In our example</th></tr></thead>
+<tbody>
+<tr><td><math><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo></math></td><td>Prior</td><td>How often Play = Yes, before we look at the weather</td></tr>
+<tr><td><math><mi>P</mi><mo>(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo>)</mo></math></td><td>Likelihood</td><td>On Yes days, how often do we see this weather and wind?</td></tr>
+<tr><td><math><mi>P</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></td><td>Evidence</td><td>How often this weather and wind occur at all</td></tr>
+<tr><td><math><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo></math></td><td>Posterior</td><td>Chance of Yes, now that we know the weather and wind</td></tr>
+</tbody></table></div>
+<h3>Where does it come from?</h3>
+<p>The chance that C and X happen together can be written in two ways, and both must be equal:</p>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo></math></div>
+<p>Divide both sides by P(X) and you have the theorem. It is useful because it turns the question around. <math><mi>P</mi><mo>(</mo><mi>Yes</mi><mo>∣</mo><mi>Sunny</mi><mo>)</mo></math> is what we want, but <math><mi>P</mi><mo>(</mo><mi>Sunny</mi><mo>∣</mo><mi>Yes</mi><mo>)</mo></math> is easy to count from a table.</p>
+</section>
+
+<section id="naive">
+<h2>Why “naïve”?</h2>
+<p>X has several features, such as weather <em>and</em> wind. To count every combination we would need a lot of data. So we <b>assume that the features are independent inside each class</b>, and simply multiply:</p>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo>)</mo></math><math display="block"><mo>=</mo><mi>P</mi><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>∣</mo><mi>C</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>∣</mo><mi>C</mi><mo>)</mo><mo>×</mo><mo>…</mo><mo>×</mo><mi>P</mi><mo>(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>∣</mo><mi>C</mi><mo>)</mo></math></div>
+<p>This is naïve because real features often depend on each other. The method still works well in practice, because we only need the right class to get the <em>highest</em> score. The score itself does not have to be exact.</p>
+<p>P(X) is the same for every class, so it cannot change the winner and we leave it out. The sign ∝ means “proportional to”:</p>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>∝</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo><msub><mo>∏</mo><mi>i</mi></msub><mi>P</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>C</mi><mo>)</mo></math></div>
+</section>
+
+<section id="example">
+<h2>Worked example: Sunny and Weak</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Weather</th><th scope="col">Wind</th><th scope="col">Play</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Sunny</td><td>Weak</td><td>No</td></tr>
+<tr><th scope="row">2</th><td>Sunny</td><td>Strong</td><td>No</td></tr>
+<tr><th scope="row">3</th><td>Overcast</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">4</th><td>Rainy</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">5</th><td>Rainy</td><td>Strong</td><td>Yes</td></tr>
+<tr><th scope="row">6</th><td>Overcast</td><td>Strong</td><td>Yes</td></tr>
+<tr><th scope="row">7</th><td>Sunny</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">8</th><td>Rainy</td><td>Strong</td><td>No</td></tr>
+</tbody></table></div>
+<p><b>Question:</b> predict Play when Weather = Sunny and Wind = Weak.</p>
+<h3>Step 1. Prior probabilities</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Class</th><th scope="col">Rows</th><th scope="col">Count</th><th scope="col">Prior</th></tr></thead>
+<tbody>
+<tr><th scope="row">Yes</th><td>3, 4, 5, 6, 7</td><td>5</td><td>5/8 = 0.625</td></tr>
+<tr><th scope="row">No</th><td>1, 2, 8</td><td>3</td><td>3/8 = 0.375</td></tr>
+</tbody></table></div>
+<h3>Step 2. Conditional probabilities</h3>
+<p>Look only at the rows of one class, and count inside them.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Given Yes (5 rows)</th><th scope="col">Given No (3 rows)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sunny</th><td>row 7: 1/5</td><td>rows 1, 2: 2/3</td></tr>
+<tr><th scope="row">Weak</th><td>rows 3, 4, 7: 3/5</td><td>row 1: 1/3</td></tr>
+</tbody></table></div>
+<h3>Step 3. Multiply</h3>
+<div class="f"><math display="block"><mi>score</mi><mo>(</mo><mi>Yes</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>Yes</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>Sunny</mi><mo>∣</mo><mi>Yes</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>Weak</mi><mo>∣</mo><mi>Yes</mi><mo>)</mo></math><math display="block"><mo>=</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>5</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>5</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>15</mn></mrow><mrow><mn>200</mn></mrow></mfrac><mo>=</mo><mn>0.0750</mn></math></div><div class="f"><math display="block"><mi>score</mi><mo>(</mo><mi>No</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>No</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>Sunny</mi><mo>∣</mo><mi>No</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>Weak</mi><mo>∣</mo><mi>No</mi><mo>)</mo></math><math display="block"><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>6</mn></mrow><mrow><mn>72</mn></mrow></mfrac><mo>=</mo><mn>0.0833</mn></math></div>
+<h3>Step 4. Compare</h3>
+<p>0.0833 is larger than 0.0750, so the prediction is <mark>Play = No</mark>.</p>
+<h3>Step 5. Turn the scores into probabilities</h3>
+<p>The two scores do not add up to 1, because we left out P(X). Divide each by their sum, 0.0750 + 0.0833 = 0.1583:</p>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>Yes</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>0.0750</mn></mrow><mrow><mn>0.1583</mn></mrow></mfrac><mo>=</mo><mn>0.474</mn></math><math display="block"><mi>P</mi><mo>(</mo><mi>No</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>0.0833</mn></mrow><mrow><mn>0.1583</mn></mrow></mfrac><mo>=</mo><mn>0.526</mn></math></div>
+<p>So No wins by a little: 52.6% against 47.4%.</p>
+<h3>What the numbers say</h3>
+<ul><li>The prior prefers <b>Yes</b> (5 against 3).</li><li>Weak wind also prefers <b>Yes</b> (3/5 against 1/3).</li><li>Sunny strongly prefers <b>No</b> (2/3 against 1/5), and it is enough to win.</li></ul>
+<p>In the table, Sunny and Weak occurs twice: row 1 is No and row 7 is Yes. So the data itself is undecided here, and a close result makes sense.</p>
+</section>
+
+<section id="zero">
+<h2>The zero problem and Laplace smoothing</h2>
+<p>Now predict for <b>Overcast and Strong</b>. No Overcast day has Play = No, so <math><mi>P</mi><mo>(</mo><mi>Overcast</mi><mo>∣</mo><mi>No</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>=</mo><mn>0</mn></math>, and the whole No score becomes 0:</p>
+<div class="f"><math display="block"><mi>score</mi><mo>(</mo><mi>Yes</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>5</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>5</mn></mrow></mfrac><mo>=</mo><mn>0.1000</mn></math><math display="block"><mi>score</mi><mo>(</mo><mi>No</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>=</mo><mn>0</mn></math></div>
+<p>One missing case wipes out all other evidence, and the model says that No is impossible. Eight days are not enough to say that. <b>Laplace smoothing</b> adds 1 to every count:</p>
+<div class="f"><math display="block"><mi>P</mi><mo>(</mo><mi>x</mi><mo>∣</mo><mi>C</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>count</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>C</mi><mo>)</mo><mo>+</mo><mn>1</mn></mrow><mrow><mi>count</mi><mo>(</mo><mi>C</mi><mo>)</mo><mo>+</mo><mi>k</mi></mrow></mfrac></math></div>
+<p>k is the number of different values of the feature: 3 for Weather and 2 for Wind.</p>
+<div class="f"><math display="block"><mi>score</mi><mo>(</mo><mi>Yes</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow><mrow><mn>5</mn><mo>+</mo><mn>3</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow><mrow><mn>5</mn><mo>+</mo><mn>2</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>7</mn></mrow></mfrac><mo>=</mo><mn>0.1004</mn></math></div><div class="f"><math display="block"><mi>score</mi><mo>(</mo><mi>No</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>0</mn><mo>+</mo><mn>1</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>3</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>2</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>5</mn></mrow></mfrac><mo>=</mo><mn>0.0375</mn></math></div>
+<p>The answer is still Yes, but No is no longer impossible.</p>
+<p><b>Be careful:</b> smoothing can change a close result. For Sunny and Weak it gives Yes = 5/8 × 2/8 × 4/7 = 0.0893 and No = 3/8 × 3/6 × 2/5 = 0.0750, so the prediction becomes Yes. In an exam, use smoothing only if the question asks for it, or say that you used it.</p>
+</section>
+
+<section id="use">
+<h2>Where it is used</h2>
+<p>Spam filters, sentiment analysis and document classification. Each word is a feature, and the words of <a href="10-information-retrieval-and-tf-idf.html">Lecture 10</a> become the evidence. With many features the product gets extremely small, so programs add logarithms in place of multiplying. For numeric features, such as temperature, a normal distribution is often used for each class (Gaussian Naïve Bayes).</p>
+<h3>Decision tree or Naïve Bayes?</h3>
+<div class="t"><table>
+<thead><tr><th scope="col"></th><th scope="col"><a href="13-decision-tree.html">Decision tree</a></th><th scope="col">Naïve Bayes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Way of thinking</th><td>Asks questions one by one</td><td>Adds up all the evidence at once</td></tr>
+<tr><th scope="row">Result</th><td>A rule you can read</td><td>A score for each class</td></tr>
+<tr><th scope="row">Assumption</th><td>None about independence</td><td>Features are independent inside a class</td></tr>
+<tr><th scope="row">Small data</th><td>Overfits easily</td><td>Often works well</td></tr>
+<tr><th scope="row">Missing combination</th><td>Uses the majority of the group</td><td>Needs smoothing</td></tr>
+<tr><th scope="row">Sunny and Weak, in this course</th><td>No (Weather tree)</td><td>No (without smoothing)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="formulas">
+<h2>Formulas to remember</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Name</th><th scope="col">Formula</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bayes’ theorem</th><td><math><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>)</mo></mrow></mfrac></math></td></tr>
+<tr><th scope="row">Naïve Bayes</th><td><math><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo>)</mo><mo>∝</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo><msub><mo>∏</mo><mi>i</mi></msub><mi>P</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>C</mi><mo>)</mo></math></td></tr>
+<tr><th scope="row">Laplace smoothing</th><td><math><mi>P</mi><mo>(</mo><mi>x</mi><mo>∣</mo><mi>C</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>count</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>C</mi><mo>)</mo><mo>+</mo><mn>1</mn></mrow><mrow><mi>count</mi><mo>(</mo><mi>C</mi><mo>)</mo><mo>+</mo><mi>k</mi></mrow></mfrac></math></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Use the same table without smoothing. Predict Play when Weather = Rainy and Wind = Strong.</summary>
+<p>Yes: 5/8 × 2/5 × 2/5 = 0.1000.</p><p>No: 3/8 × 1/3 × 2/3 = 0.0833.</p><p>Prediction: <b>Yes</b>, and its probability is 0.1000 / 0.1833 ≈ 0.55.</p>
+</details><details>
+<summary>40% of emails are spam. The word “free” is in 50% of spam and in 5% of other mail. An email contains “free”. What is the chance that it is spam?</summary>
+<p>Spam: 0.4 × 0.5 = 0.20. Not spam: 0.6 × 0.05 = 0.03.</p><p>0.20 / (0.20 + 0.03) = <b>0.87</b>, so 87%.</p>
+</details><details>
+<summary>Why can we leave out P(X)?</summary>
+<p>It is the same number for every class. Dividing all scores by the same number does not change which one is the largest.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="13-decision-tree.html">Previous: Decision Tree</a> <a href="index.html">Course page</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+<li><a href="13-decision-tree.html">Decision Tree</a></li>
+<li><a href="14-naive-bayes-classifier.html" aria-current="page">Naïve Bayes Classifier</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>

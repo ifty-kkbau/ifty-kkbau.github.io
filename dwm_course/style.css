@@ -31,6 +31,10 @@ th { background: #f1f5f4; }
 .pair { display: flex; flex-wrap: wrap; gap: 0 32px; }
 pre, .f { background: #f1f5f4; padding: 12px 16px; margin: 0 0 16px; overflow-x: auto; }
 .f p { margin: 0; }
+math { font-size: 1.1em; }
+.f math { width: fit-content; margin: 10px 0; }
+mfrac { padding: 0 2px; }
+mfrac > * { padding: 2px 1px; }
 details { border: 1px solid #ccd5d2; padding: 10px 16px; margin-bottom: 12px; }
 summary { cursor: pointer; font-weight: 600; }
 .prevnext { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 40px; }

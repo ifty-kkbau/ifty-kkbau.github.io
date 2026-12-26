@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 13: Decision Tree | DWM</title>
+<meta name="description" content="Entropy, information gain and Gini index, and a tree built step by step.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+
+<header>
+<a href="index.html">Data Warehousing and Mining</a>
+<p>CSE-061 4125 · Imran Ifty, Lecturer, CSE, KKBAU</p>
+</header>
+
+<div class="page">
+
+<main>
+<p>Lecture 13</p>
+<h1>Decision Tree</h1>
+<p>Entropy, information gain and Gini index, and a tree built step by step.</p>
+
+<section class="noprint">
+<h2>Downloads</h2>
+<ul>
+<li><a href="notes/13-decision-tree-notes.pdf" download>Lecture notes (PDF, 274 KB)</a></li>
+</ul>
+</section>
+
+<section class="noprint">
+<h2>Contents</h2>
+<ul>
+<li><a href="#idea">The idea</a></li>
+<li><a href="#entropy">Entropy: how mixed is a group?</a></li>
+<li><a href="#gain">Information gain: how good is a question?</a></li>
+<li><a href="#example">Worked example: play football or not?</a></li>
+<li><a href="#compare">Why Weather and not Wind?</a></li>
+<li><a href="#gini">Gini index: another measure</a></li>
+<li><a href="#stop">When to stop, and overfitting</a></li>
+<li><a href="#formulas">Formulas to remember</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</section>
+
+<section id="idea">
+<h2>The idea</h2>
+<p><b>Classification</b> means predicting a class, such as Yes or No, from past examples whose class is known. A <b>decision tree</b> does it by asking questions, one after another, like a doctor who asks “Fever?” and then “Cough?” before giving an answer.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Part</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row">Root</th><td>The first question, about the most useful attribute</td></tr>
+<tr><th scope="row">Branch</th><td>One possible answer</td></tr>
+<tr><th scope="row">Internal node</th><td>A further question</td></tr>
+<tr><th scope="row">Leaf</th><td>The final class</td></tr>
+</tbody></table></div>
+<h3>Which question comes first?</h3>
+<p>A good question splits the data into groups that are <b>pure</b>, which means that almost everyone in a group has the same class. If all Overcast days are Yes, then after hearing “Overcast” there is nothing left to guess. So we need a number for how mixed a group is. That number is entropy.</p>
+</section>
+
+<section id="entropy">
+<h2>Entropy: how mixed is a group?</h2>
+<div class="f"><math display="block"><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∑</mo><msub><mi>p</mi><mi>i</mi></msub><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mi>i</mi></msub></math></div>
+<p><math><msub><mi>p</mi><mi>i</mi></msub></math> is the fraction of the group that belongs to class i. Entropy measures <b>uncertainty</b>:</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Group of 8</th><th scope="col">Entropy</th><th scope="col">How easy is it to guess?</th></tr></thead>
+<tbody>
+<tr><th scope="row">8 Yes, 0 No</th><td>0</td><td>Certain. Nothing to learn.</td></tr>
+<tr><th scope="row">7 Yes, 1 No</th><td>0.544</td><td>Quite easy</td></tr>
+<tr><th scope="row">5 Yes, 3 No</th><td>0.954</td><td>Hard</td></tr>
+<tr><th scope="row">4 Yes, 4 No</th><td>1</td><td>Like tossing a coin. The maximum for two classes.</td></tr>
+</tbody></table></div>
+<p><b>Why the logarithm?</b> A rare event surprises us more than a common one. The surprise of an event with probability p is <math><mo>−</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi></math>: it is 0 when p = 1 and grows as p gets smaller. Entropy is the average surprise. The minus sign makes the result positive, because the logarithm of a fraction is negative.</p>
+<p><b>On a calculator:</b> <math><msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi>log</mi><mn>10</mn></msub><mi>x</mi></mrow><mrow><msub><mi>log</mi><mn>10</mn></msub><mn>2</mn></mrow></mfrac></math>. For a pure group we take <math><mn>0</mn><msub><mi>log</mi><mn>2</mn></msub><mn>0</mn><mo>=</mo><mn>0</mn></math>.</p>
+</section>
+
+<section id="gain">
+<h2>Information gain: how good is a question?</h2>
+<div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>−</mo><msub><mo>∑</mo><mi>v</mi></msub><mfrac><mrow><msub><mi>n</mi><mi>v</mi></msub></mrow><mrow><mi>n</mi></mrow></mfrac><mi>H</mi><mo>(</mo><msub><mi>S</mi><mi>v</mi></msub><mo>)</mo></math></div>
+<p>S is all the data, with n rows. Attribute A splits it into groups <math><msub><mi>S</mi><mi>v</mi></msub></math> with <math><msub><mi>n</mi><mi>v</mi></msub></math> rows each. In words:</p>
+<div class="f"><p>gain = uncertainty before the question − average uncertainty after it</p></div>
+<p>The average is weighted, because a big group matters more than a small one. The attribute with the <b>largest gain</b> becomes the question.</p>
+</section>
+
+<section id="example">
+<h2>Worked example: play football or not?</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Weather</th><th scope="col">Play</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Sunny</td><td>No</td></tr>
+<tr><th scope="row">2</th><td>Sunny</td><td>No</td></tr>
+<tr><th scope="row">3</th><td>Overcast</td><td>Yes</td></tr>
+<tr><th scope="row">4</th><td>Rainy</td><td>Yes</td></tr>
+<tr><th scope="row">5</th><td>Rainy</td><td>Yes</td></tr>
+<tr><th scope="row">6</th><td>Overcast</td><td>Yes</td></tr>
+<tr><th scope="row">7</th><td>Sunny</td><td>Yes</td></tr>
+<tr><th scope="row">8</th><td>Rainy</td><td>No</td></tr>
+</tbody></table></div>
+<h3>Step 1. Entropy of the whole data</h3>
+<p>There are 8 rows: 5 Yes and 3 No.</p>
+<div class="f"><math display="block"><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mn>0.625</mn><mo>×</mo><mn>0.6781</mn><mo>+</mo><mn>0.375</mn><mo>×</mo><mn>1.4150</mn></math><math display="block"><mo>=</mo><mn>0.4238</mn><mo>+</mo><mn>0.5306</mn><mo>=</mo><mn>0.9544</mn></math></div>
+<p>H(S) = <mark>0.9544</mark>. This is close to 1, so the data is very mixed.</p>
+<h3>Step 2. Entropy of each weather</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Weather</th><th scope="col">Rows</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sunny</th><td>1, 2, 7</td><td>1</td><td>2</td><td>0.9183</td></tr>
+<tr><th scope="row">Overcast</th><td>3, 6</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Rainy</th><td>4, 5, 8</td><td>2</td><td>1</td><td>0.9183</td></tr>
+</tbody></table></div>
+<p>Sunny has 1 Yes and 2 No:</p>
+<div class="f"><math display="block"><mi>H</mi><mo>(</mo><mi>Sunny</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mn>0.5283</mn><mo>+</mo><mn>0.3900</mn><mo>=</mo><mn>0.9183</mn></math></div>
+<p>Rainy has 2 Yes and 1 No. The same two fractions appear, so its entropy is also 0.9183. Overcast is all Yes, so its entropy is 0.</p>
+<h3>Step 3. Information gain</h3>
+<p>First the weighted average after the split:</p>
+<div class="f"><math display="block"><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.3444</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0.3444</mn><mo>=</mo><mn>0.6887</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Weather</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.6887</mn></math><math display="block"><mo>=</mo><mn>0.2657</mn></math></div>
+<p>Gain = <mark>0.2657</mark>. Knowing the weather removes about 0.27 of the 0.95 bits of uncertainty.</p>
+<p class="small">0.3444 + 0.3444 looks like 0.6888. The unrounded sum is 0.68872, so 0.6887 is correct.</p>
+<h3>Step 4. Draw the tree</h3>
+<p>Each leaf takes the <b>majority class</b> of its group.</p>
+<div class="tree" role="img" aria-label="Decision tree. Root: Weather. Sunny leads to No, Overcast leads to Yes, Rainy leads to Yes.">
+<div class="node">Weather?</div>
+<div class="branches">
+<div><span>Sunny</span><div class="leaf"><b>No</b><br>1 Yes, 2 No</div></div>
+<div><span>Overcast</span><div class="leaf"><b>Yes</b><br>2 Yes, 0 No</div></div>
+<div><span>Rainy</span><div class="leaf"><b>Yes</b><br>2 Yes, 1 No</div></div>
+</div>
+</div>
+<h3>Step 5. Use the tree and check it</h3>
+<ul><li>IF Weather = Sunny THEN Play = No</li><li>IF Weather = Overcast THEN Play = Yes</li><li>IF Weather = Rainy THEN Play = Yes</li></ul>
+<p>Only Overcast is pure. Row 7 (Sunny, Yes) and row 8 (Rainy, No) go against the majority, so the tree is right on <mark>6 of 8</mark> rows, which is 75%.</p>
+</section>
+
+<section id="compare">
+<h2>Why Weather and not Wind?</h2>
+<p>With one attribute there is no choice. Add a second one, Wind, for the same 8 days (the full table is in <a href="14-naive-bayes-classifier.html#example">Lecture 14</a>):</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Wind</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weak</th><td>3</td><td>1</td><td>0.8113</td></tr>
+<tr><th scope="row">Strong</th><td>2</td><td>2</td><td>1</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Wind</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.8113</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>1</mn><mo>)</mo><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.9056</mn><mo>=</mo><mn>0.0488</mn></math></div>
+<p>0.2657 is larger than 0.0488, so <b>Weather is the root</b>. For a bigger data set, repeat the same calculation inside every group that is not pure.</p>
+</section>
+
+<section id="gini">
+<h2>Gini index: another measure</h2>
+<div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>∑</mo><msup><msub><mi>p</mi><mi>i</mi></msub><mn>2</mn></msup></math></div>
+<p>Gini is the chance of being wrong if we label a random row by picking a class at random in the same proportions. It is 0 for a pure group and 0.5 at most for two classes. It needs no logarithm.</p>
+<div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>−</mo><mo>(</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup></math><math display="block"><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.3906</mn><mo>−</mo><mn>0.1406</mn><mo>=</mo><mn>0.4688</mn></math></div><div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>Sunny</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>−</mo><mo>(</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>=</mo><mn>0.4444</mn></math><math display="block"><mi>Gini</mi><mo>(</mo><mi>Rainy</mi><mo>)</mo><mo>=</mo><mn>0.4444</mn></math><math display="block"><mi>Gini</mi><mo>(</mo><mi>Overcast</mi><mo>)</mo><mo>=</mo><mn>0</mn></math></div><p>Average after the split, weighted as before:</p><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.4444</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.4444</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.3333</mn></math><math display="block"><mi>decrease</mi><mo>=</mo><mn>0.4688</mn><mo>−</mo><mn>0.3333</mn><mo>=</mo><mn>0.1354</mn></math></div>
+<p class="small">The last line uses the unrounded values 0.46875 − 0.33333 = 0.13542.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Algorithm</th><th scope="col">Chooses the split by</th></tr></thead>
+<tbody>
+<tr><th scope="row">ID3</th><td>Information gain</td></tr>
+<tr><th scope="row">C4.5</th><td>Gain ratio (gain divided by the entropy of the split itself)</td></tr>
+<tr><th scope="row">CART</th><td>Gini index, always two branches</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="stop">
+<h2>When to stop, and overfitting</h2>
+<p>Stop splitting when the group is pure, when no attribute is left, or when the group is too small.</p>
+<p>A tree that keeps splitting learns the noise too. This is <b>overfitting</b>. Imagine splitting on the row number: every group has one row, so every group is pure and the gain is the maximum, 0.9544. But it tells nothing about day 9. Two cures are to stop early, or to grow the tree and then cut weak branches (<b>pruning</b>).</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Good</th><th scope="col">Weak</th></tr></thead>
+<tbody>
+<tr><td>Easy to read and explain</td><td>Overfits easily</td></tr>
+<tr><td>Works with categories and numbers</td><td>A small change in the data can change the tree</td></tr>
+<tr><td>No normalization needed</td><td>Gain prefers attributes with many values</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="formulas">
+<h2>Formulas to remember</h2>
+<div class="t"><table>
+<thead><tr><th scope="col">Name</th><th scope="col">Formula</th></tr></thead>
+<tbody>
+<tr><th scope="row">Entropy</th><td><math><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∑</mo><msub><mi>p</mi><mi>i</mi></msub><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mi>i</mi></msub></math></td></tr>
+<tr><th scope="row">Information gain</th><td><math><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>A</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>−</mo><msub><mo>∑</mo><mi>v</mi></msub><mfrac><mrow><msub><mi>n</mi><mi>v</mi></msub></mrow><mrow><mi>n</mi></mrow></mfrac><mi>H</mi><mo>(</mo><msub><mi>S</mi><mi>v</mi></msub><mo>)</mo></math></td></tr>
+<tr><th scope="row">Gini index</th><td><math><mi>Gini</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>∑</mo><msup><msub><mi>p</mi><mi>i</mi></msub><mn>2</mn></msup></math></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<details>
+<summary>Find the entropy and the Gini index of a group with 6 Yes and 2 No.</summary>
+<p>Entropy = 0.75 × 0.4150 + 0.25 × 2 = 0.3113 + 0.5 = <b>0.8113</b>.</p><p>Gini = 1 − 0.75² − 0.25² = 1 − 0.5625 − 0.0625 = <b>0.375</b>.</p>
+</details><details>
+<summary>10 emails: 5 spam, 5 not spam. 5 contain the word “offer”, and 4 of those are spam. Of the other 5, only 1 is spam. Find the information gain of “offer”.</summary>
+<p>Before: 5 and 5, so H = 1.</p><p>“Offer” group: 4 spam, 1 not. H = 0.8 × 0.3219 + 0.2 × 2.3219 = 0.7219. The other group has 1 and 4, so also 0.7219.</p><p>Gain = 1 − (0.5 × 0.7219 + 0.5 × 0.7219) = <b>0.2781</b>.</p>
+</details><details>
+<summary>Use the football tree: what does it predict for a Rainy day?</summary>
+<p><b>Yes</b>, because 2 of the 3 Rainy days were Yes.</p>
+</details>
+</section>
+
+<p class="prevnext noprint"><a href="slides/12-dbscan-clustering.html">Previous: DBSCAN: Density-Based Clustering</a> <a href="14-naive-bayes-classifier.html">Next: Naïve Bayes Classifier</a></p>
+</main>
+
+<nav aria-label="Course">
+<p><a href="../index.html">All courses</a><br>
+<a href="index.html">Course page</a></p>
+<h2>Lectures</h2>
+<ol>
+<li><a href="01-introduction-to-data-mining.html">Introduction to Data Mining</a></li>
+<li><a href="02-data-preprocessing.html">Data Preprocessing</a></li>
+<li><a href="03-binning-and-data-smoothing.html">Binning and Data Smoothing</a></li>
+<li><a href="04-quartiles-and-box-plots.html">Quartiles, Outliers and Box Plots</a></li>
+<li><a href="05-data-warehouse-oltp-olap.html">Data Warehouse, OLTP and OLAP</a></li>
+<li><a href="06-star-and-snowflake-schema.html">Star Schema and Snowflake Schema</a></li>
+<li><a href="07-olap-cube-and-operations.html">OLAP Cube and Operations</a></li>
+<li><a href="08-similarity-and-distance-measures.html">Similarity and Distance Measures</a></li>
+<li><a href="09-association-rules-and-apriori.html">Association Rules and the Apriori Algorithm</a></li>
+<li><a href="10-information-retrieval-and-tf-idf.html">Information Retrieval and TF-IDF</a></li>
+<li><a href="slides/11-k-means-clustering.html">K-Means Clustering</a></li>
+<li><a href="slides/12-dbscan-clustering.html">DBSCAN: Density-Based Clustering</a></li>
+<li><a href="13-decision-tree.html" aria-current="page">Decision Tree</a></li>
+<li><a href="14-naive-bayes-classifier.html">Naïve Bayes Classifier</a></li>
+</ol>
+</nav>
+
+</div>
+
+<footer>
+<p>Computer Science &amp; Engineering, Khulna Khan Bahadur Ahsanullah University</p>
+</footer>
+
+</body>
+</html>
