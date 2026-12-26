@@ -24,16 +24,18 @@
 .lab { position: absolute; white-space: nowrap; }
 .lab.ax { font-weight: 600; }
 
-/* Decision tree: root, three branches, leaves */
-.tree { max-width: 520px; margin: 0 0 22px; text-align: center; font-size: 15px; line-height: 1.4; }
-.node { display: inline-block; background: #12524d; color: #fff; font-weight: 600; padding: 8px 20px; position: relative; margin-bottom: 20px; }
+/* Decision tree: a node, then its branches. Branches can hold another node. */
+.tree { max-width: 600px; margin: 0 0 22px; text-align: center; font-size: 15px; line-height: 1.4; }
+.node { display: inline-block; background: #12524d; color: #fff; font-weight: 600; padding: 8px 14px; position: relative; margin-bottom: 20px; }
 .node::after { content: ""; position: absolute; left: 50%; top: 100%; height: 20px; border-left: 2px solid #12524d; }
-.branches { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
-.branches::before { content: ""; position: absolute; top: 0; left: 16.67%; right: 16.67%; border-top: 2px solid #12524d; }
-.branches > div { padding: 0 5px; }
+.branches { display: grid; position: relative; }
+.branches::before { content: ""; position: absolute; top: 0; border-top: 2px solid #12524d; }
+.three { grid-template-columns: 1fr 1fr 1fr; } .three::before { left: 16.67%; right: 16.67%; }
+.wide { grid-template-columns: 2fr 1fr 2fr; } .wide::before { left: 20%; right: 20%; }
+.two { grid-template-columns: 1fr 1fr; } .two::before { left: 25%; right: 25%; }
 .branches span { display: inline-block; position: relative; padding: 18px 0 4px; font-weight: 600; }
 .branches span::before { content: ""; position: absolute; left: 50%; top: 0; height: 16px; border-left: 2px solid #12524d; }
-.leaf { border: 1px solid #12524d; padding: 8px 4px; }
+.leaf { border: 1px solid #12524d; padding: 8px 2px; margin: 0 3px; }
 
 /* Box plots, drawn with percentages on a shared scale */
 .plot { max-width: 720px; margin: 0 0 22px; padding: 0 18px 0 96px; }
@@ -56,6 +58,7 @@
   .schema { display: flex; flex-direction: column; align-items: stretch; gap: 10px; font-size: 15px; }
   .schema i { display: none; }
   .ent.fact { order: -1; }
+  .tree { font-size: 14px; }
   .plot { padding-left: 14px; }
   .row { height: 104px; }
   .row .name { left: -14px; top: 0; }

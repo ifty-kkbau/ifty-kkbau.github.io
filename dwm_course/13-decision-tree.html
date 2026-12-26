@@ -25,7 +25,7 @@
 <section class="noprint">
 <h2>Downloads</h2>
 <ul>
-<li><a href="notes/13-decision-tree-notes.pdf" download>Lecture notes (PDF, 274 KB)</a></li>
+<li><a href="notes/13-decision-tree-notes.pdf" download>Lecture notes (PDF, 380 KB)</a></li>
 </ul>
 </section>
 
@@ -35,8 +35,7 @@
 <li><a href="#idea">The idea</a></li>
 <li><a href="#entropy">Entropy: how mixed is a group?</a></li>
 <li><a href="#gain">Information gain: how good is a question?</a></li>
-<li><a href="#example">Worked example: play football or not?</a></li>
-<li><a href="#compare">Why Weather and not Wind?</a></li>
+<li><a href="#example">Worked example: 8 days, 4 columns</a></li>
 <li><a href="#gini">Gini index: another measure</a></li>
 <li><a href="#stop">When to stop, and overfitting</a></li>
 <li><a href="#formulas">Formulas to remember</a></li>
@@ -84,70 +83,154 @@
 </section>
 
 <section id="example">
-<h2>Worked example: play football or not?</h2>
+<h2>Worked example: 8 days, 4 columns</h2>
+<p>Three features (Weather, Humidity, Wind) and one class (Play). The day number is only a label, so we never split on it.</p>
 <div class="t"><table>
-<thead><tr><th scope="col">No.</th><th scope="col">Weather</th><th scope="col">Play</th></tr></thead>
+<thead><tr><th scope="col">Day</th><th scope="col">Weather</th><th scope="col">Humidity</th><th scope="col">Wind</th><th scope="col">Play</th></tr></thead>
 <tbody>
-<tr><th scope="row">1</th><td>Sunny</td><td>No</td></tr>
-<tr><th scope="row">2</th><td>Sunny</td><td>No</td></tr>
-<tr><th scope="row">3</th><td>Overcast</td><td>Yes</td></tr>
-<tr><th scope="row">4</th><td>Rainy</td><td>Yes</td></tr>
-<tr><th scope="row">5</th><td>Rainy</td><td>Yes</td></tr>
-<tr><th scope="row">6</th><td>Overcast</td><td>Yes</td></tr>
-<tr><th scope="row">7</th><td>Sunny</td><td>Yes</td></tr>
-<tr><th scope="row">8</th><td>Rainy</td><td>No</td></tr>
+<tr><th scope="row">1</th><td>Sunny</td><td>High</td><td>Weak</td><td>No</td></tr>
+<tr><th scope="row">2</th><td>Sunny</td><td>High</td><td>Strong</td><td>No</td></tr>
+<tr><th scope="row">3</th><td>Overcast</td><td>High</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">4</th><td>Rainy</td><td>High</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">5</th><td>Rainy</td><td>Normal</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">6</th><td>Overcast</td><td>Normal</td><td>Strong</td><td>Yes</td></tr>
+<tr><th scope="row">7</th><td>Sunny</td><td>Normal</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">8</th><td>Rainy</td><td>Normal</td><td>Strong</td><td>No</td></tr>
 </tbody></table></div>
+<p><b>The plan:</b> find the entropy, find the gain of every feature, split on the best one, and repeat inside each group that is still mixed.</p>
+<p><b>About rounding:</b> numbers are calculated with full precision and shown with 4 decimals. If you use the rounded numbers, the last digit may differ by 1.</p>
 <h3>Step 1. Entropy of the whole data</h3>
-<p>There are 8 rows: 5 Yes and 3 No.</p>
+<p>There are 8 days: 5 Yes (3, 4, 5, 6, 7) and 3 No (1, 2, 8).</p>
 <div class="f"><math display="block"><mi>H</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mn>0.625</mn><mo>×</mo><mn>0.6781</mn><mo>+</mo><mn>0.375</mn><mo>×</mo><mn>1.4150</mn></math><math display="block"><mo>=</mo><mn>0.4238</mn><mo>+</mo><mn>0.5306</mn><mo>=</mo><mn>0.9544</mn></math></div>
-<p>H(S) = <mark>0.9544</mark>. This is close to 1, so the data is very mixed.</p>
-<h3>Step 2. Entropy of each weather</h3>
+<h3>Step 2. Entropies we will need</h3>
+<p>Every group below has one of these mixtures, so calculate each only once. The order of Yes and No does not matter.</p>
 <div class="t"><table>
-<thead><tr><th scope="col">Weather</th><th scope="col">Rows</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<thead><tr><th scope="col">Mixture</th><th scope="col">Calculation</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">All the same</th><td>no uncertainty</td><td>0</td></tr>
+<tr><th scope="row">1 and 1</th><td>0.5 × 1 + 0.5 × 1</td><td>1</td></tr>
+<tr><th scope="row">2 and 2</th><td>0.5 × 1 + 0.5 × 1</td><td>1</td></tr>
+<tr><th scope="row">2 and 1</th><td>0.6667 × 0.5850 + 0.3333 × 1.5850</td><td>0.9183</td></tr>
+<tr><th scope="row">3 and 1</th><td>0.75 × 0.4150 + 0.25 × 2</td><td>0.8113</td></tr>
+<tr><th scope="row">4 and 1</th><td>0.8 × 0.3219 + 0.2 × 2.3219</td><td>0.7219</td></tr>
+</tbody></table></div>
+<h3>Step 3. Information gain of all three features</h3>
+<h4>Weather</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Weather</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
 <tbody>
 <tr><th scope="row">Sunny</th><td>1, 2, 7</td><td>1</td><td>2</td><td>0.9183</td></tr>
 <tr><th scope="row">Overcast</th><td>3, 6</td><td>2</td><td>0</td><td>0</td></tr>
 <tr><th scope="row">Rainy</th><td>4, 5, 8</td><td>2</td><td>1</td><td>0.9183</td></tr>
-</tbody></table></div>
-<p>Sunny has 1 Yes and 2 No:</p>
-<div class="f"><math display="block"><mi>H</mi><mo>(</mo><mi>Sunny</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math><math display="block"><mo>=</mo><mn>0.5283</mn><mo>+</mo><mn>0.3900</mn><mo>=</mo><mn>0.9183</mn></math></div>
-<p>Rainy has 2 Yes and 1 No. The same two fractions appear, so its entropy is also 0.9183. Overcast is all Yes, so its entropy is 0.</p>
-<h3>Step 3. Information gain</h3>
-<p>First the weighted average after the split:</p>
-<div class="f"><math display="block"><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.3444</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0.3444</mn><mo>=</mo><mn>0.6887</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Weather</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.6887</mn></math><math display="block"><mo>=</mo><mn>0.2657</mn></math></div>
-<p>Gain = <mark>0.2657</mark>. Knowing the weather removes about 0.27 of the 0.95 bits of uncertainty.</p>
-<p class="small">0.3444 + 0.3444 looks like 0.6888. The unrounded sum is 0.68872, so 0.6887 is correct.</p>
-<h3>Step 4. Draw the tree</h3>
-<p>Each leaf takes the <b>majority class</b> of its group.</p>
-<div class="tree" role="img" aria-label="Decision tree. Root: Weather. Sunny leads to No, Overcast leads to Yes, Rainy leads to Yes.">
-<div class="node">Weather?</div>
-<div class="branches">
-<div><span>Sunny</span><div class="leaf"><b>No</b><br>1 Yes, 2 No</div></div>
-<div><span>Overcast</span><div class="leaf"><b>Yes</b><br>2 Yes, 0 No</div></div>
-<div><span>Rainy</span><div class="leaf"><b>Yes</b><br>2 Yes, 1 No</div></div>
-</div>
-</div>
-<h3>Step 5. Use the tree and check it</h3>
-<ul><li>IF Weather = Sunny THEN Play = No</li><li>IF Weather = Overcast THEN Play = Yes</li><li>IF Weather = Rainy THEN Play = Yes</li></ul>
-<p>Only Overcast is pure. Row 7 (Sunny, Yes) and row 8 (Rainy, No) go against the majority, so the tree is right on <mark>6 of 8</mark> rows, which is 75%.</p>
-</section>
-
-<section id="compare">
-<h2>Why Weather and not Wind?</h2>
-<p>With one attribute there is no choice. Add a second one, Wind, for the same 8 days (the full table is in <a href="14-naive-bayes-classifier.html#example">Lecture 14</a>):</p>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.6887</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Weather</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.6887</mn></math><math display="block"><mo>=</mo><mn>0.2657</mn></math></div>
+<h4>Humidity</h4>
 <div class="t"><table>
-<thead><tr><th scope="col">Wind</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<thead><tr><th scope="col">Humidity</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
 <tbody>
-<tr><th scope="row">Weak</th><td>3</td><td>1</td><td>0.8113</td></tr>
-<tr><th scope="row">Strong</th><td>2</td><td>2</td><td>1</td></tr>
-</tbody></table></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Wind</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.8113</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>1</mn><mo>)</mo><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.9056</mn><mo>=</mo><mn>0.0488</mn></math></div>
-<p>0.2657 is larger than 0.0488, so <b>Weather is the root</b>. For a bigger data set, repeat the same calculation inside every group that is not pure.</p>
+<tr><th scope="row">High</th><td>1, 2, 3, 4</td><td>2</td><td>2</td><td>1</td></tr>
+<tr><th scope="row">Normal</th><td>5, 6, 7, 8</td><td>3</td><td>1</td><td>0.8113</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>1</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.8113</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.9056</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Humidity</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.9056</mn></math><math display="block"><mo>=</mo><mn>0.0488</mn></math></div>
+<h4>Wind</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Wind</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weak</th><td>1, 3, 4, 5, 7</td><td>4</td><td>1</td><td>0.7219</td></tr>
+<tr><th scope="row">Strong</th><td>2, 6, 8</td><td>1</td><td>2</td><td>0.9183</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.7219</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.9183</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.7956</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>S</mi><mo>,</mo><mi>Wind</mi><mo>)</mo><mo>=</mo><mn>0.9544</mn><mo>−</mo><mn>0.7956</mn></math><math display="block"><mo>=</mo><mn>0.1589</mn></math></div>
+<h3>Step 4. Choose the root</h3>
+<div class="t"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Gain</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weather</th><td><mark>0.2657</mark></td></tr>
+<tr><th scope="row">Wind</th><td>0.1589</td></tr>
+<tr><th scope="row">Humidity</th><td>0.0488</td></tr>
+</tbody></table></div>
+<p>Weather has the largest gain, so <mark>Weather is the root</mark>. The tree so far:</p>
+<div class="tree" role="img" aria-label="Tree after the first split. Weather is the root. Overcast is Yes. Sunny and Rainy need another question.">
+<div class="node">Weather?</div>
+<div class="branches three">
+<div><span>Sunny</span><div class="leaf"><b>?</b><br>1 Yes, 2 No</div></div>
+<div><span>Overcast</span><div class="leaf"><b>Yes</b><br>2 Yes, 0 No</div></div>
+<div><span>Rainy</span><div class="leaf"><b>?</b><br>2 Yes, 1 No</div></div>
+</div>
+</div>
+<p>Overcast is pure, so it becomes a leaf: Yes. Sunny and Rainy are still mixed, so each needs one more question.</p>
+<h3>Step 5. Split the Sunny group</h3>
+<p>Use only days 1, 2 and 7. Weather is the same for all of them, so only Humidity and Wind are left. The group has 1 Yes and 2 No, so its entropy is 0.9183.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Day</th><th scope="col">Humidity</th><th scope="col">Wind</th><th scope="col">Play</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>High</td><td>Weak</td><td>No</td></tr>
+<tr><th scope="row">2</th><td>High</td><td>Strong</td><td>No</td></tr>
+<tr><th scope="row">7</th><td>Normal</td><td>Weak</td><td>Yes</td></tr>
+</tbody></table></div>
+<h4>Humidity</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Humidity</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">High</th><td>1, 2</td><td>0</td><td>2</td><td>0</td></tr>
+<tr><th scope="row">Normal</th><td>7</td><td>1</td><td>0</td><td>0</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>Sunny</mi><mo>,</mo><mi>Humidity</mi><mo>)</mo><mo>=</mo><mn>0.9183</mn><mo>−</mo><mn>0</mn></math><math display="block"><mo>=</mo><mn>0.9183</mn></math></div>
+<h4>Wind</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Wind</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weak</th><td>1, 7</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Strong</th><td>2</td><td>0</td><td>1</td><td>0</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>1</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.6667</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>Sunny</mi><mo>,</mo><mi>Wind</mi><mo>)</mo><mo>=</mo><mn>0.9183</mn><mo>−</mo><mn>0.6667</mn></math><math display="block"><mo>=</mo><mn>0.2516</mn></math></div>
+<p>0.9183 is larger than 0.2516, so <mark>Sunny asks Humidity</mark>. High gives No and Normal gives Yes. Both groups are pure.</p>
+<h3>Step 6. Split the Rainy group</h3>
+<p>Use only days 4, 5 and 8. The group has 2 Yes and 1 No, so its entropy is also 0.9183.</p>
+<div class="t"><table>
+<thead><tr><th scope="col">Day</th><th scope="col">Humidity</th><th scope="col">Wind</th><th scope="col">Play</th></tr></thead>
+<tbody>
+<tr><th scope="row">4</th><td>High</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">5</th><td>Normal</td><td>Weak</td><td>Yes</td></tr>
+<tr><th scope="row">8</th><td>Normal</td><td>Strong</td><td>No</td></tr>
+</tbody></table></div>
+<h4>Humidity</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Humidity</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">High</th><td>4</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Normal</th><td>5, 8</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>1</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.6667</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>Rainy</mi><mo>,</mo><mi>Humidity</mi><mo>)</mo><mo>=</mo><mn>0.9183</mn><mo>−</mo><mn>0.6667</mn></math><math display="block"><mo>=</mo><mn>0.2516</mn></math></div>
+<h4>Wind</h4>
+<div class="t"><table>
+<thead><tr><th scope="col">Wind</th><th scope="col">Days</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Entropy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weak</th><td>4, 5</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Strong</th><td>8</td><td>0</td><td>1</td><td>0</td></tr>
+</tbody></table></div><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0</mn></math></div><div class="f"><math display="block"><mi>IG</mi><mo>(</mo><mi>Rainy</mi><mo>,</mo><mi>Wind</mi><mo>)</mo><mo>=</mo><mn>0.9183</mn><mo>−</mo><mn>0</mn></math><math display="block"><mo>=</mo><mn>0.9183</mn></math></div>
+<p>This time Wind has the larger gain, so <mark>Rainy asks Wind</mark>. Weak gives Yes and Strong gives No. Both groups are pure, and the tree is finished.</p>
+<h3>Step 7. The final decision tree</h3>
+<div class="tree" role="img" aria-label="Final decision tree. Weather is the root. Sunny asks Humidity: High is No, Normal is Yes. Overcast is Yes. Rainy asks Wind: Weak is Yes, Strong is No.">
+<div class="node">Weather?</div>
+<div class="branches wide">
+<div><span>Sunny</span><br><div class="node">Humidity?</div>
+<div class="branches two">
+<div><span>High</span><div class="leaf"><b>No</b><br>days 1,&nbsp;2</div></div>
+<div><span>Normal</span><div class="leaf"><b>Yes</b><br>day 7</div></div>
+</div></div>
+<div><span>Overcast</span><div class="leaf"><b>Yes</b><br>days 3,&nbsp;6</div></div>
+<div><span>Rainy</span><br><div class="node">Wind?</div>
+<div class="branches two">
+<div><span>Weak</span><div class="leaf"><b>Yes</b><br>days 4,&nbsp;5</div></div>
+<div><span>Strong</span><div class="leaf"><b>No</b><br>day 8</div></div>
+</div></div>
+</div>
+</div>
+<p>Different branches may ask different questions. Humidity matters on sunny days, and wind matters on rainy days.</p>
+<h3>Step 8. Read the rules and use the tree</h3>
+<ul><li>IF Weather = Overcast THEN Play = Yes</li><li>IF Weather = Sunny AND Humidity = High THEN Play = No</li><li>IF Weather = Sunny AND Humidity = Normal THEN Play = Yes</li><li>IF Weather = Rainy AND Wind = Weak THEN Play = Yes</li><li>IF Weather = Rainy AND Wind = Strong THEN Play = No</li></ul>
+<p><b>A new day:</b> Sunny, Normal humidity, Strong wind. This day is not in the table. Start at the root: Weather is Sunny, so go left. Humidity is Normal, so the answer is <mark>Play = Yes</mark>. Wind is never asked.</p>
+<p><b>Check:</b> the tree gives the right answer for all 8 days in the table. This does not prove that it is right for every new day, because it has seen only 8 examples.</p>
 </section>
 
 <section id="gini">
 <h2>Gini index: another measure</h2>
 <div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>∑</mo><msup><msub><mi>p</mi><mi>i</mi></msub><mn>2</mn></msup></math></div>
-<p>Gini is the chance of being wrong if we label a random row by picking a class at random in the same proportions. It is 0 for a pure group and 0.5 at most for two classes. It needs no logarithm.</p>
+<p>Gini is the chance of being wrong if we label a random row by picking a class at random in the same proportions. It is 0 for a pure group and 0.5 at most for two classes. It needs no logarithm. For the Weather split of the same 8 days:</p>
 <div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>S</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>−</mo><mo>(</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup></math><math display="block"><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.3906</mn><mo>−</mo><mn>0.1406</mn><mo>=</mo><mn>0.4688</mn></math></div><div class="f"><math display="block"><mi>Gini</mi><mo>(</mo><mi>Sunny</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo>(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>−</mo><mo>(</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><msup><mo>)</mo><mn>2</mn></msup><mo>=</mo><mn>0.4444</mn></math><math display="block"><mi>Gini</mi><mo>(</mo><mi>Rainy</mi><mo>)</mo><mo>=</mo><mn>0.4444</mn></math><math display="block"><mi>Gini</mi><mo>(</mo><mi>Overcast</mi><mo>)</mo><mo>=</mo><mn>0</mn></math></div><p>Average after the split, weighted as before:</p><div class="f"><math display="block"><mi>average</mi><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.4444</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0</mn><mo>)</mo><mo>+</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>(</mo><mn>0.4444</mn><mo>)</mo></math><math display="block"><mo>=</mo><mn>0.3333</mn></math><math display="block"><mi>decrease</mi><mo>=</mo><mn>0.4688</mn><mo>−</mo><mn>0.3333</mn><mo>=</mo><mn>0.1354</mn></math></div>
 <p class="small">The last line uses the unrounded values 0.46875 − 0.33333 = 0.13542.</p>
 <div class="t"><table>
@@ -192,8 +275,11 @@
 <summary>10 emails: 5 spam, 5 not spam. 5 contain the word “offer”, and 4 of those are spam. Of the other 5, only 1 is spam. Find the information gain of “offer”.</summary>
 <p>Before: 5 and 5, so H = 1.</p><p>“Offer” group: 4 spam, 1 not. H = 0.8 × 0.3219 + 0.2 × 2.3219 = 0.7219. The other group has 1 and 4, so also 0.7219.</p><p>Gain = 1 − (0.5 × 0.7219 + 0.5 × 0.7219) = <b>0.2781</b>.</p>
 </details><details>
-<summary>Use the football tree: what does it predict for a Rainy day?</summary>
-<p><b>Yes</b>, because 2 of the 3 Rainy days were Yes.</p>
+<summary>Use the final tree: Rainy, High humidity, Strong wind. Play or not?</summary>
+<p>Rainy asks Wind. Strong gives <b>No</b>. This day is not in the table, but the tree can still answer.</p>
+</details><details>
+<summary>In step 5, why do we not calculate the gain of Weather again?</summary>
+<p>Every day in the group is Sunny. Splitting on Weather would give the same group back, so the gain is <b>0</b>.</p>
 </details>
 </section>
 
